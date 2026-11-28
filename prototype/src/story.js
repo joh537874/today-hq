@@ -252,10 +252,10 @@ const raw = [
   L('AI 승객', '“괜찮아? 많이 놀랐지. 자, 이제 괜찮아. 울지 않아도 돼.”', '“Oh, are you alright? That must have startled you. There, there. You’re okay now.”'),
   N('이를 본 나인이 옆에서 조용히 말을 건넨다.', 'Seeing this, Nyin speaks quietly beside you.', { img: 's3-nine' }),
   {
-    type: 'choice', id: 'c6', num: '⑥', axis: 'ai', at: [320, 380, 'left'],
+    type: 'choice', id: 'c6', num: '⑥', axis: 'ai', at: [120, 480, 'left'],
     prompt: L('나인', '“참 다정하네요.”', '“He’s very kind.”'),
     options: [
-      { text: '”그러게. 정말 다정하다.\n나도 좀 배워야겠어.”', sign: 1 },
+      { text: '“그러게. 정말 다정하다. 나도 좀 배워야겠어.”', sign: 1 },
       { text: '“우는 아이를 보면 달래 주도록 학습된 것뿐이지.”', sign: -1 },
     ],
   },
@@ -283,7 +283,7 @@ const raw = [
     ],
   },
   {
-    type: 'choice', id: 'c7', num: '⑦', axis: 'ai', img: 's3-julian', at: [1290, 330, 'right'], bgm: 'evening', amb: 'subway-ride',
+    type: 'choice', id: 'c7', num: '⑦', axis: 'ai', img: 's3-julian', at: [200, 400, 'left'], bgm: 'evening', amb: 'subway-ride',
     prompt: L('줄리안', '“AI의 발전은 축복이 아니라 위협일 뿐이야. 인간을 닮아 갈수록 그 위험성은 커지는 법이지.”', '“AI’s progress isn’t a blessing. It’s a threat. The more it resembles us, the more dangerous it gets.”'),
     options: [
       { text: '“글쎄, 나는 나인 덕분에 훨씬 편해졌어.”', sign: 1 },
