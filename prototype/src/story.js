@@ -357,7 +357,9 @@ const raw = [
   { when: ifFinal('outlier'), ...L(ME, '”난 그냥 돌아갈래.”', '”I just want to go back.”') },
   { when: ifFinal('outlier'), ...N('당신은 귀에 부착된 휴미터를 떼어 바닥에 내던진다. 그리고는 뒤돌아 집으로 향한다. 이제 공식적으로 가장 인간답지 않은 사람이 되었다. 하지만 정말 그럴까?', 'You rip the Humeter from your ear and hurl it to the ground. Then you turn and head home. Officially, you are now the least human person there is. But is that really true?') },
 
-  // ───────── 5장 · 엔딩 (엔딩 영상 → 마지막 질문 → 결과 화면, Figma 2254 · 2255 · 2262)
+  // ───────── 5장 · 엔딩 (결과 화면 → 엔딩 영상 → 마지막 질문 → 내 루트 · 다른 결말 보기, Figma 2262 · 2254 · 2255)
+  // 결과 화면은 내 결말에서만 나온다. 다른 결말을 고르면 그 아래 영상부터 재생한다(App.jsx endingStart).
+  { chapter: 5, type: 'result', bgm: 'result', amb: null },
   // 결말 영상(32초). 포옹 장면에 영어 대사 두 마디가 있다(13.4~15.7초). 나머지는 음악만 있다.
   {
     chapter: 5, when: ifFinal('adapter'), type: 'video', src: 'scene/end-adapter.mp4', img: 'e-adapter-party', bgm: null, amb: null,
@@ -391,8 +393,9 @@ const raw = [
     ],
   },
 
-  { type: 'after', bgm: 'result', amb: null },
-  { type: 'result', bgm: 'result', amb: null },
+  // 마지막 질문은 내 결말에서만 나온다. 다른 결말을 다시 볼 때(replay)는 영상만 보고 카드로 돌아간다.
+  { type: 'after', when: (s) => !s.replay, bgm: 'result', amb: null },
+  { type: 'recap', bgm: 'result', amb: null },
 ]
 
 // ───────── 관리자 뷰어의 문장 편집

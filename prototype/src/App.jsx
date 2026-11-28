@@ -15,10 +15,10 @@ const cut = (name) => `${BASE}cut/${name}.jpg`
 const PASSIVE = ['narr', 'line']
 const TITLE_BGM = 'night'
 
-const initial = { started: false, idx: 0, ai: 0, hq: 0, picks: [], route: null, final: null, mine: null, history: [] }
-// 엔딩 영상의 첫 비트. 다른 결말을 고르면 여기서부터 그 결말을 재생한다.
+const initial = { started: false, idx: 0, ai: 0, hq: 0, picks: [], route: null, final: null, mine: null, replay: false, history: [] }
+// 엔딩 영상의 첫 비트. 다른 결말을 고르면 여기서부터 그 결말을 재생한다(결과 화면은 건너뛴다).
 // 이름에 따라 자막 페이지 수가 달라지므로 그때그때 찾는다.
-const endingStart = () => BEATS.findIndex((b) => b.chapter === 5)
+const endingStart = () => BEATS.findIndex((b) => b.chapter === 5 && b.type !== 'result')
 
 // from 위치부터 조건(when)이 맞는 첫 비트로 이동한다. route 비트에서 4장 루트를 정한다.
 function enter(state, from) {
@@ -84,7 +84,8 @@ function reducer(state, a) {
       return s
     }
     case 'JUMP': return a.state
-    case 'REPLAY': return enter({ ...state, history: [...state.history, snap(state)], final: a.key }, endingStart())
+    // 다른 결말은 영상만 본다. replay가 켜져 있으면 영상 뒤에 내 루트를 건너뛰고 결말 카드로 돌아온다.
+    case 'REPLAY': return enter({ ...state, history: [...state.history, snap(state)], final: a.key, replay: true }, endingStart())
     case 'JUMP_ENDING': {
       // S키 어드민 전용: 선택 8개를 첫 번째 옵션으로 채우고 지정된 엔딩 결과 화면으로 바로 간다.
       const mockPicks = Object.entries(CHOICE_MAP).map(([id, b]) => ({
@@ -159,7 +160,7 @@ function AppInner() {
   }, [state.started, state.idx])
 
   // 이름 입력 중에는 ← 키를 글자 지우기로 쓰므로 버튼을 두지 않는다. 영상·나레이션은 되돌리기가 없다.
-  const canBack = state.started && (state.history.length > 0 || beat.type === 'result') && !['name', 'video', 'voice', 'notice', 'news'].includes(beat.type)
+  const canBack = state.started && (state.history.length > 0 || beat.type === 'result' || beat.type === 'recap') && !['name', 'video', 'voice', 'notice', 'news'].includes(beat.type)
   return (
     <>
     {ADMIN && <AdminPanel state={state} cfg={cfg} setCfg={setCfg} dispatch={dispatch} instant={instant} setInstant={setInstant} />}
@@ -168,6 +169,7 @@ function AppInner() {
         {!state.started && <Title onStart={() => dispatch({ type: 'START' })} onSkip={() => dispatch({ type: 'JUMP_ENDING', key: 'adapter' })} />}
         {state.started && beat.type === 'after' && <After key={state.final} state={state} dispatch={dispatch} />}
         {state.started && beat.type === 'result' && <Result key={state.final} state={state} dispatch={dispatch} />}
+        {state.started && beat.type === 'recap' && <Recap key={state.final} state={state} dispatch={dispatch} />}
         {state.started && beat.type === 'video' && <OpeningVideo key={state.idx} beat={beat} dispatch={dispatch} muted={muted} />}
         {state.started && beat.type === 'news' && <NewsVideo key={state.idx} beat={beat} dispatch={dispatch} muted={muted} />}
         {state.started && beat.type === 'notice' && <Notice key={state.idx} beat={beat} dispatch={dispatch} />}
@@ -183,7 +185,7 @@ function AppInner() {
             <span>{muted ? 'Sound Off' : 'Sound On'}</span><em>M</em>
           </button>
         </div>
-        {state.started && !['after', 'result', 'video', 'voice', 'name', 'notice', 'news'].includes(beat.type) && <Film state={state} beat={beat} dispatch={dispatch} />}
+        {state.started && !['after', 'result', 'recap', 'video', 'voice', 'name', 'notice', 'news'].includes(beat.type) && <Film state={state} beat={beat} dispatch={dispatch} />}
       </div>
       <Cursor scale={scale} minX={ADMIN ? PANEL_W : 0} />
     </div>
@@ -952,51 +954,75 @@ function After({ state, dispatch }) {
   )
 }
 
-/* ───────── 결과 화면 (Figma 2262) → 다른 결말 보기 (2263~2266) */
+/* ───────── 결과 화면 (Figma 2262). 이어서 엔딩 영상이 나온다. */
 
-function Result({ state, dispatch }) {
-  const [view, setView] = useState('result')
-  const [pressed, press] = usePress()
-  const end = ENDINGS[state.final]
-  const toChoices = () => press('next', () => setView('choices'))
-  useKeys((e) => {
-    if (e.key === 'Escape' || e.key === 'ArrowLeft' || e.key === 'Backspace') {
-      if (view === 'cards') setView('branches')
-      else if (view === 'branches') setView('choices')
-      else if (view === 'choices') setView('result')
-      else dispatch({ type: 'BACK' })
-    }
-    if (view === 'result' && (e.code === 'Space' || e.code === 'Enter')) toChoices()
-  })
-  if (view === 'cards') return <Cards state={state} dispatch={dispatch} />
+function ResultBack({ end }) {
   const ps = end.portraitStyle
   return (
-    <div className="result" style={{ '--tint': end.tint, '--base': end.base, '--base-t': end.base.replace('rgb(', 'rgba(').replace(')', ',0)') }}>
+    <>
       <div className="result-photo-wrap" style={ps ? { width: ps.width, height: ps.height, left: ps.left, top: ps.top } : undefined}>
         {end.photoGradient && <div style={{ position: 'absolute', inset: 0, backgroundImage: end.photoGradient }} />}
         <img className="result-photo" src={`${BASE}ending/${end.portrait}.jpg`} alt="" />
       </div>
       <div className="result-tint" />
       <div className="result-fade" />
-      {view === 'result' && <ChapterTag chapter={5} />}
-      {view === 'result' && <div className="result-quote" style={end.quotePos ? { left: end.quotePos.left, top: end.quotePos.top } : undefined}>{end.quote}</div>}
-      {view === 'result' && <footer className="caption-bar result-bar">
+    </>
+  )
+}
+
+const resultVars = (end) => ({ '--tint': end.tint, '--base': end.base, '--base-t': end.base.replace('rgb(', 'rgba(').replace(')', ',0)') })
+
+function Result({ state, dispatch }) {
+  const [pressed, press] = usePress()
+  const end = ENDINGS[state.final]
+  const next = () => press('next', () => dispatch({ type: 'NEXT' }))
+  useKeys((e) => {
+    if (e.key === 'Escape' || e.key === 'ArrowLeft' || e.key === 'Backspace') dispatch({ type: 'BACK' })
+    if (e.code === 'Space' || e.code === 'Enter') next()
+  })
+  return (
+    <div className="result" style={resultVars(end)}>
+      <ResultBack end={end} />
+      <ChapterTag chapter={5} />
+      <div className="result-quote" style={end.quotePos ? { left: end.quotePos.left, top: end.quotePos.top } : undefined}>{end.quote}</div>
+      <footer className="caption-bar result-bar">
         <div className="result-text">
           <h1>{end.name}</h1>
           <p>{end.desc}</p>
         </div>
-        <ContinueButton on={pressed === 'next'} onClick={toChoices} />
-      </footer>}
-      {(view === 'choices' || view === 'branches') && (
-        <div className="mychoices">
-          <div className="mychoices-overlay" />
-          <ChapterTag chapter={6} />
-          <div className="mychoices-slider" style={{ transform: view === 'branches' ? 'translateX(-1920px)' : undefined }}>
-            <div className="mychoices-page"><Choices state={state} sliding={view === 'branches'} onNext={() => setView('branches')} /></div>
-            <div className="mychoices-page"><BranchTree state={state} dispatch={dispatch} onRestart={() => dispatch({ type: 'RESTART' })} onCards={() => setView('cards')} /></div>
-          </div>
+        <ContinueButton on={pressed === 'next'} onClick={next} />
+      </footer>
+    </div>
+  )
+}
+
+/* ───────── 엔딩 영상 뒤: 내 루트(나의 선택 → 분기 트리) → 다른 결말 보기 (2263~2266)
+   다른 결말 영상을 보고 돌아온 경우(state.replay)에는 내 루트를 건너뛰고 결말 카드부터 연다.
+   내 루트는 방금 본 결말(final)이 아니라 내가 고른 결말(mine)을 기준으로 그린다. */
+
+function Recap({ state, dispatch }) {
+  const [view, setView] = useState(state.replay ? 'cards' : 'choices')
+  const mine = { ...state, final: state.mine ?? state.final }
+  const end = ENDINGS[mine.final]
+  useKeys((e) => {
+    if (e.key === 'Escape' || e.key === 'ArrowLeft' || e.key === 'Backspace') {
+      if (view === 'cards') setView('branches')
+      else if (view === 'branches') setView('choices')
+      else dispatch({ type: 'BACK' })
+    }
+  })
+  if (view === 'cards') return <Cards state={state} dispatch={dispatch} />
+  return (
+    <div className="result" style={resultVars(end)}>
+      <ResultBack end={end} />
+      <div className="mychoices">
+        <div className="mychoices-overlay" />
+        <ChapterTag chapter={6} />
+        <div className="mychoices-slider" style={{ transform: view === 'branches' ? 'translateX(-1920px)' : undefined }}>
+          <div className="mychoices-page"><Choices state={mine} sliding={view === 'branches'} onNext={() => setView('branches')} /></div>
+          <div className="mychoices-page"><BranchTree state={mine} dispatch={dispatch} onRestart={() => dispatch({ type: 'RESTART' })} onCards={() => setView('cards')} /></div>
         </div>
-      )}
+      </div>
     </div>
   )
 }
