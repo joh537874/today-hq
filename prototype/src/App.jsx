@@ -1,5 +1,5 @@
 import React, { useEffect, useReducer, useRef, useState } from 'react'
-import { BEATS, CHAPTERS, ENDINGS, ENDING_ORDER, WHO_EN, CHOICE_LABELS, CHOICE_MAP } from './story.js'
+import { BEATS, CHAPTERS, ENDINGS, ENDING_ORDER, WHO_EN, CHOICE_LABELS, CHOICE_MAP, NAME, NAME_MAX, DEFAULT_NAME, applyName } from './story.js'
 import { useTypewriter } from './ui.jsx'
 import { setBgm, setAmb, setVib, sfx, stopAll, setMuted, isMuted, ui, charge } from './sound.js'
 import { isAdmin, PANEL_W, AdminPanel, buildState, defaultCfg, loadAdmin, saveAdmin } from './Admin.jsx'
@@ -147,7 +147,7 @@ function AppInner() {
     if (!state.started) {
       stopAll()
       // 타이틀 배경음. 브라우저는 첫 입력 전에는 소리를 막으므로, 첫 클릭·키 입력에 맞춰 서서히 올린다.
-      // 시작 뒤 안내 화면(notice)도 같은 곡이라 끊기지 않고 이어지다가, 오프닝 영상에서 줄어든다.
+      // 시작하면 바로 오프닝 영상으로 넘어가며 줄어든다.
       const on = () => setBgm(TITLE_BGM)
       window.addEventListener('pointerdown', on, { once: true })
       window.addEventListener('keydown', on, { once: true })
@@ -174,6 +174,8 @@ function AppInner() {
         {state.started && beat.type === 'news' && <NewsVideo key={state.idx} beat={beat} dispatch={dispatch} muted={muted} />}
         {state.started && beat.type === 'notice' && <Notice key={state.idx} beat={beat} dispatch={dispatch} />}
         {state.started && beat.type === 'voice' && <VoiceOver key={state.idx} beat={beat} dispatch={dispatch} muted={muted} />}
+        {/* 관리자 뷰어는 비트 순번을 기본 이름 기준으로 계산해 두므로, 이름을 바꾸지 않고 넘어가기만 한다. */}
+        {state.started && beat.type === 'name' && <NameEntry key={state.idx} beat={beat} onDone={(name) => { if (!ADMIN) applyName(name); dispatch({ type: 'NEXT' }) }} />}
         <div className="top-ctrl">
           {/* 되돌리기. 화면마다 ← 키 처리가 다르므로(결과 화면은 안쪽 단계부터 되돌린다) 같은 키 입력을 보낸다. */}
           {canBack && (
@@ -262,8 +264,14 @@ const CHOICE_MS = 900
 
 // 사진 한 장이 화면 전체를 덮는다. 컷이 바뀌면 이전 컷 위로 새 컷이 서서히 겹쳐 올라온다.
 // overlay는 지금 컷 층 안에 함께 그린다(스캐너 표시처럼 사진 속 위치에 붙어 같이 움직여야 하는 것).
-function Photo({ name, overlay = null }) {
+// vid는 그 컷 위에 까는 배경 영상이다. 영상을 컷 층 안에 넣어, 다음 컷으로 넘어갈 때 영상의 마지막 장면이 이전 층으로 남아
+// 새 컷과 겹쳐 바뀌게 한다. 영상을 층 밖에 따로 두면 비트가 바뀌는 순간 영상만 먼저 사라져, 새 컷이 올라오는 1.2초 동안
+// 아래에 깔린 포스터 컷(도시 영상의 경우 밤 컷)이 다시 드러난다.
+function Photo({ name, overlay = null, vid = null, onVidEnd }) {
   const [layers, setLayers] = useState([name])
+  // 컷 이름 → 그 컷에 깔았던 영상. 이전 층이 사라질 때까지 영상을 붙들어 두는 데 쓴다.
+  const vids = useRef({})
+  vids.current[name] = vid
   useEffect(() => {
     setLayers((l) => (l[l.length - 1] === name ? l : [...l.slice(-1), name]))
     const t = setTimeout(() => setLayers((l) => l.slice(-1)), 1300)
@@ -271,8 +279,10 @@ function Photo({ name, overlay = null }) {
   }, [name])
   return layers.map((n, i) => (
     <div key={n} className={`photo ${i === layers.length - 1 && layers.length > 1 ? 'photo-new' : ''}`} style={{ backgroundImage: `url(${cut(n)})` }}>
+      {vids.current[n] && <BgVideo key={vids.current[n]} src={vids.current[n]} onEnd={n === name ? onVidEnd : undefined} />}
       {/* 거실 TV의 뉴스 화면은 사진 한 장처럼 사진과 함께 나타나야 하므로 같은 층에 넣는다 */}
-      {n === 'p-call-bg' && <TvStill />}
+      {TV_CUTS.includes(n) && <TvStill />}
+      {SHINE[n] && <Shine {...SHINE[n]} />}
       {n === name && overlay}
     </div>
   ))
@@ -283,6 +293,18 @@ function Photo({ name, overlay = null }) {
 // 자막 없는 영상 컷(type: 'clip')은 영상이 끝나면 다음으로 넘어간다.
 function BgVideo({ src, onEnd }) {
   return <video className="photo photo-video" src={`${BASE}${src}`} autoPlay muted playsInline preload="auto" onEnded={onEnd} />
+}
+
+// 컷 속 손글씨 위로 빛이 한 번씩 훑고 지나간다. 컷 이름 → 글자 자리(1920×1080 컷 기준 중심 cx·cy, 폭 w, 높이 h, 기울기 deg).
+// 컷 층 안에 그려 사진의 확대·등장 움직임을 함께 따른다. 스캐너(overlay)와는 별도 요소다.
+// s2-letter-write: 편지 마지막 줄의 오타 'birthay'(①번 선택의 대상). 사진을 확대해 측정했다.
+const SHINE = {
+  's2-letter-write': { x: 835, y: 620, w: 220, h: 126, mask: 'ui/birthay-mask.png' },
+}
+// mask는 컷에서 글자 획만 뽑아 낸 그림이다. 빛이 사각형이 아니라 글자의 선을 따라 지나간다.
+function Shine({ x, y, w, h, mask }) {
+  const m = `url(${BASE}${mask})`
+  return <div className="shine" style={{ left: x, top: y, width: w, height: h }}><i style={{ WebkitMaskImage: m, maskImage: m }} /></div>
 }
 
 // 좌상단 "01 | Prologue"
@@ -307,6 +329,10 @@ function Scanner({ cx, cy, rx, ry, p, done, onDown }) {
   const color = mint(p)
   return (
     <svg className={`scan ${done ? 'done' : ''} ${p > 0 ? 'holding' : ''}`} viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+      {/* 누를 곳을 알리는 깜빡이는 원: 가운데 점에서 테두리 밖으로 번지는 원 둘. 누르는 동안과 완료 뒤에는 CSS로 감춘다. */}
+      <ellipse className="scan-pulse" cx={cx} cy={cy} rx={rx} ry={ry} />
+      <ellipse className="scan-pulse late" cx={cx} cy={cy} rx={rx} ry={ry} />
+      <circle className="scan-dot" cx={cx} cy={cy} r={Math.max(9, Math.min(rx, ry) * 0.16)} />
       <ellipse className="scan-orbit" cx={cx} cy={cy} rx={rx} ry={ry} pathLength="100" />
       {p > 0 && <ellipse className="scan-fill" cx={cx} cy={cy} rx={rx} ry={ry} pathLength="100" strokeDasharray={`${p * 100} 100`}
         style={{ stroke: color, filter: `drop-shadow(0 0 ${8 + p * 10}px ${color}) drop-shadow(0 0 4px ${color})` }} />}
@@ -368,14 +394,18 @@ function Sentences({ full, shown = full.length }) {
   })
 }
 
-// 휴미터 알림. 대본의 '(▼9) · 관리국 기준 갱신' 같은 화면 표시를 대사 대신 화면 우상단에 띄운다.
+// 휴미터 알림. 대본의 '(▼9) · 관리국 기준 갱신' 같은 화면 표시를 대사 대신 화면 가운데 유리 카드로 띄운다.
 function Hud({ hq, delta, note }) {
   return (
     <div className="hud">
       <span className="hud-label">HQ</span>
       <b>{hq}</b>
-      {delta ? <span className={`hud-delta ${delta < 0 ? 'down' : 'up'}`}>{delta < 0 ? '▼' : '▲'}{Math.abs(delta)}</span> : null}
-      {note && <em>{note}</em>}
+      {(delta || note) && (
+        <div className="hud-sub">
+          {delta ? <span className={`hud-delta ${delta < 0 ? 'down' : 'up'}`}>{delta < 0 ? '▼' : '▲'}{Math.abs(delta)}</span> : null}
+          {note && <em>{note}</em>}
+        </div>
+      )}
     </div>
   )
 }
@@ -383,26 +413,37 @@ function Hud({ hq, delta, note }) {
 /* ───────── 영상 (버튼 없이 재생만 한다. 자막은 영상에 굽지 않고 cues로 얹는다.
    흰 배경 구간의 자막은 cue에 tone: 'dark'를 주어 어두운 글씨로 띄운다) */
 
+// 결말 영상(beat.ending)은 자막을 띄우지 않고, 끝의 END_FADE초 동안 화면과 소리를 함께 검은 화면으로 줄인다.
+// 결말 영상의 cues는 관리자 뷰어의 문장 순번(FIELDS)을 유지하려고 story.js에 남겨 두었다.
+const END_FADE = 1.6
 function OpeningVideo({ beat, dispatch, muted }) {
   const ref = useRef(null)
+  const black = useRef(null)
+  const cues = beat.ending ? null : beat.cues
   const [cue, setCue] = useState(-1)
   const next = () => dispatch({ type: 'NEXT' })
   useEffect(() => {
     const v = ref.current
     // 소리 재생이 막히면 음소거로라도 재생한다.
     v.play().catch(() => { v.muted = true; v.play().catch(() => {}) })
-    if (!beat.cues) return
+    if (!cues && !beat.ending) return
     // 영상 시간에 맞춰 자막을 바꾼다.
     let raf = 0
     const tick = () => {
       const t = v.currentTime
-      setCue(beat.cues.findIndex((c) => t >= c.at && t < c.to))
+      if (cues) setCue(cues.findIndex((c) => t >= c.at && t < c.to))
+      // 결말 영상의 끝: 남은 시간에 맞춰 화면은 검게, 소리는 0으로 줄인다. 다 어두워진 뒤(영상 종료) 다음 화면으로 넘어간다.
+      if (beat.ending && isFinite(v.duration)) {
+        const p = Math.min(1, Math.max(0, 1 - (v.duration - t) / END_FADE))
+        if (black.current) black.current.style.opacity = p
+        if (!v.muted) v.volume = 1 - p
+      }
       raf = requestAnimationFrame(tick)
     }
     raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
   }, [])
-  const c = cue >= 0 ? beat.cues[cue] : null
+  const c = cues && cue >= 0 ? cues[cue] : null
   useKeys((e) => {
     if (e.code === 'Space' || e.code === 'Enter') next()
     if (e.code === 'KeyS') dispatch({ type: 'JUMP_ENDING', key: 'adapter' })
@@ -415,6 +456,7 @@ function OpeningVideo({ beat, dispatch, muted }) {
           <p className="ko">{c.text.split('\n').map((l, i) => <span key={i}>{l}</span>)}</p>
         </div>
       )}
+      {beat.ending && <div className="video-black" ref={black} />}
     </div>
   )
 }
@@ -459,6 +501,8 @@ function NewsUi() {
 // 거실 컷(p-call-bg)의 TV에 새 뉴스 화면을 얹는다. 사진 속 TV에는 예전 앵커가 그려져 있기 때문이다.
 // 뉴스 영상의 마지막 프레임(cut/news-still.jpg)을 써서, 영상이 끝나고 넘어가도 TV 화면이 이어진다.
 const TV_MATRIX = quadMatrix(TV_QUAD)
+// TV가 같은 자리에 찍힌 거실 컷들. 통화가 끝난 뒤 나인이 돌아보는 컷(p-home-nine)도 구도가 같다.
+const TV_CUTS = ['p-call-bg', 'p-home-nine']
 function TvStill() {
   return (
     <div className="news-tv still" style={{ transform: TV_MATRIX, filter: 'brightness(0.85)' }}>
@@ -585,6 +629,40 @@ function Notice({ beat, dispatch }) {
   )
 }
 
+// 주인공 이름 입력. 오프닝 나레이션 다음, 진의 뒷모습 위에 놓인다.
+// 빈칸으로 두고 확정하면 기본 이름('진')을 쓴다. 다시 시작해 돌아오면 앞서 정한 이름이 채워져 있다.
+// 입력란에 초점이 있는 동안 전역 단축키(Space·M·숫자·←·Backspace)는 isTyping에서 걸러진다. 빈 곳을 누르면 입력란으로 돌아간다.
+function NameEntry({ beat, onDone }) {
+  const [pressed, press] = usePress()
+  const [name, setName] = useState(NAME === DEFAULT_NAME ? '' : NAME)
+  const ref = useRef(null)
+  const sent = useRef(false)
+  useEffect(() => { ref.current?.focus(); ref.current?.select() }, [])
+  const done = () => {
+    if (sent.current) return
+    sent.current = true
+    press('ok', () => onDone(name))
+  }
+  // 한글 조합 중의 Enter는 글자를 확정하는 입력이므로 넘기지 않는다(Safari는 isComposing 대신 keyCode 229로 알린다).
+  const onKeyDown = (e) => {
+    if (e.key !== 'Enter' || e.nativeEvent.isComposing || e.keyCode === 229) return
+    e.preventDefault()
+    done()
+  }
+  return (
+    <div className="name-entry" onClick={() => ref.current?.focus()}>
+      <p className="name-q">당신의 이름을 알려주세요.</p>
+      <img className="name-fig" src={`${BASE}${beat.bg}`} alt="" />
+      <input
+        ref={ref} className="name-input" value={name} maxLength={NAME_MAX} placeholder={DEFAULT_NAME}
+        spellCheck={false} autoComplete="off" aria-label="이름"
+        onChange={(e) => setName(e.target.value)} onKeyDown={onKeyDown}
+      />
+      <button className={`name-ok ${pressed === 'ok' ? 'on' : ''}`} onClick={(e) => { e.stopPropagation(); done() }}>Enter</button>
+    </div>
+  )
+}
+
 /* ───────── 타이틀 (Figma 2227) */
 
 function Title({ onStart, onSkip }) {
@@ -618,16 +696,17 @@ function Film({ state, beat, dispatch }) {
   const typing = useTypewriter(passive ? beat.text : '', state.idx)
   const [pressed, press] = usePress()
 
-  // 대사와 내레이션을 귀로 구분한다. 대사는 시작할 때 '핑' 한 번, 글자가 찍히는 동안 세 글자마다 작게 '타닥'.
-  // 같은 사람의 대사가 여러 쪽으로 이어지면 첫 쪽에서만 '핑'을 낸다. 내레이션에는 소리를 붙이지 않는다.
-  const isLine = beat.type === 'line'
+  // 대사와 내레이션을 귀로 구분한다.
+  // 대사(선택지 앞 질문이 대사인 경우 포함)는 시작할 때 '띵' 한 번만 내고 타자음은 없다. 같은 사람이 이어 말해도 매번 낸다.
+  // 내레이션은 글자가 찍히는 동안 두 글자마다 타자기 소리를 낸다(공백은 건너뛴다).
+  const isLine = beat.type === 'line' || beat.prompt?.type === 'line'
+  const isNarr = beat.type === 'narr'
   useEffect(() => {
-    const prev = BEATS[state.idx - 1]
-    if (isLine && !(prev?.type === 'line' && prev.who === beat.who)) ui.ping()
+    if (isLine) ui.ping()
   }, [state.idx])
   const shown = typing.text.length
   useEffect(() => {
-    if (!isLine || typing.done || shown === 0 || shown % 3) return
+    if (!isNarr || typing.done || shown === 0 || shown % 2) return
     if (beat.text[shown - 1]?.trim()) ui.tick()
   }, [shown])
 
@@ -667,8 +746,13 @@ function Film({ state, beat, dispatch }) {
     return () => { cancelScan(); window.removeEventListener('pointerup', up); window.removeEventListener('keyup', keyUp) }
   }, [state.idx])
 
+  // 선택 비트의 hold: 질문 대사가 먼저 뜨고, 계속하기를 한 번 누른 뒤에 선택지가 뜬다.
+  // 선택지를 띄운 비트의 번호를 적어 두므로, 되돌리기로 다시 들어오면 대사부터 다시 시작한다.
+  const [revealedAt, setRevealedAt] = useState(-1)
+  const waiting = beat.type === 'choice' && !!beat.hold && revealedAt !== state.idx
   const advance = () => {
     if (beat.type === 'clip') { dispatch({ type: 'NEXT' }); return }
+    if (waiting) { press('next', () => setRevealedAt(state.idx)); return }
     if (!passive) return
     if (!typing.done) typing.finish()
     else if (scan) startScan()
@@ -698,7 +782,7 @@ function Film({ state, beat, dispatch }) {
       dispatch({ type: 'JUMP_ENDING', key: 'adapter' })
     }
     const i = Number(e.key) - 1
-    if ((beat.type === 'choice' || beat.type === 'final') && beat.options[i]) pick(i)
+    if ((beat.type === 'choice' || beat.type === 'final') && !waiting && beat.options[i]) pick(i)
   })
 
   // 컷만 잠깐 보여 주는 비트는 정해진 시간 뒤 저절로 넘어간다.
@@ -711,23 +795,23 @@ function Film({ state, beat, dispatch }) {
   const isFinal = beat.type === 'final'
   return (
     <div className="film" onClick={beat.type === 'clip' ? advance : undefined}>
-      <Photo name={beat.img} overlay={scan && <Scanner key={state.idx} {...scan} p={scanP} done={scanned} onDown={startScan} />} />
-      {beat.vid && <BgVideo key={beat.vid} src={beat.vid} onEnd={beat.type === 'clip' ? () => setTimeout(() => dispatch({ type: 'NEXT' }), 600) : undefined} />}
+      <Photo name={beat.img} overlay={scan && <Scanner key={state.idx} {...scan} p={scanP} done={scanned} onDown={startScan} />}
+        vid={beat.vid} onVidEnd={beat.type === 'clip' ? () => setTimeout(() => dispatch({ type: 'NEXT' }), 600) : undefined} />
+      {/* 배경 영상(beat.vid)은 Photo의 컷 층 안에서 그린다(다음 컷으로 넘어갈 때 마지막 장면을 유지) */}
       {!isFinal && <ChapterTag chapter={beat.chapter} />}
 
       {beat.hud && <Hud {...beat.hud} />}
       {(beat.type === 'call' || beat.call) && <CallCard key="call" beat={beat} idx={state.idx} dispatch={dispatch} />}
-      {(beat.type === 'choice' || isFinal) && <Options key={state.idx} final={isFinal} at={beat.at} options={beat.options} chosen={chosen} onPick={pick} />}
+      {(beat.type === 'choice' || isFinal) && !waiting && <Options key={state.idx} final={isFinal} at={beat.at} options={beat.options} chosen={chosen} onPick={pick} />}
 
       {/* 지시문(내레이션) 형태의 선택 질문은 자막으로 띄우지 않고 화면(컷)으로 보여 준다 */}
       {!isFinal && (passive || beat.prompt?.type === 'line') && (
-        <footer className="caption-bar">
+        <footer className={`caption-bar ${beat.hud ? 'no-text' : ''}`}>
           <Caption key={state.idx} item={passive ? beat : beat.prompt} typing={passive ? typing : null} />
-          {passive && (
+          {(passive || waiting) && (
             <div className="caption-actions">
-              {scan
-                ? <span className={`scan-hint ${scanP > 0 ? 'on' : ''}`}>꾹 눌러 스캔<em>Space</em></span>
-                : <ContinueButton on={pressed === 'next'} onClick={advance} />}
+              {/* 스캐너 비트에는 버튼을 두지 않는다. 컷 위의 깜빡이는 원이 누를 곳을 알린다(Space·Enter를 누르고 있어도 스캔된다). */}
+              {!scan && <ContinueButton on={pressed === 'next'} onClick={advance} />}
             </div>
           )}
         </footer>
@@ -1164,7 +1248,8 @@ function BranchTree({ state, dispatch, onRestart, onCards }) {
         const isMine = k === state.final
         return (
           <div key={k} className="branch-ending" style={{ top: endingY[i], opacity: isMine ? 1 : 0.3 }}>
-            <div className="branch-portrait">
+            {/* 내 결말의 썸네일만 결말 카드와 같은 색(e.card)을 띠고, 나머지는 흰 바탕의 흑백으로 둔다 */}
+            <div className="branch-portrait" style={isMine ? { background: e.card } : undefined}>
               <div style={e.photoGradientOpen ? undefined : { mixBlendMode: 'luminosity', overflow: 'hidden', position: 'absolute', inset: 0 }}>
                 {e.photoGradientOpen && <div style={{ position: 'absolute', inset: 0, mixBlendMode: 'luminosity', backgroundImage: e.photoGradient }} />}
                 <img src={`${BASE}ending/${e.cardPortrait || e.portrait}.jpg`} alt="" style={e.photoGradientOpen ? { mixBlendMode: 'luminosity', objectFit: 'cover', objectPosition: 'bottom', width: '100%', height: '100%' } : undefined} />
@@ -1206,12 +1291,15 @@ function Cards({ state, dispatch }) {
       {ENDING_ORDER.map((k) => {
         const end = ENDINGS[k]
         const on = open === k
+        // 내가 도달한 결말만 색을 띤다(접혀 있어도 색 배경을 쓴다). 나머지는 펼쳐 보아도 흑백이다(.card.gray).
+        const mine = k === state.mine
+        const lit = on || mine
         const fade = `linear-gradient(180deg, ${end.fade[0]} ${end.fade[3]}, ${end.fade[1]}, ${end.fade[2]})`
         return (
           <div
             key={k}
-            className={`card ${on ? 'open' : ''}`}
-            style={{ background: on ? end.card : end.dim }}
+            className={`card ${on ? 'open' : ''} ${mine ? 'mine' : 'gray'}`}
+            style={{ background: lit ? end.card : end.dim }}
             onClick={() => setOpen(k)}
           >
             <div className="card-photo-wrap"
@@ -1236,7 +1324,7 @@ function Cards({ state, dispatch }) {
               />
             </div>
             </div>
-            <div className="card-fade" style={{ backgroundImage: on ? fade : end.dimFade }} />
+            <div className="card-fade" style={{ backgroundImage: lit ? fade : end.dimFade }} />
             {on ? (
               <div className="card-head">
                 {k === state.mine ? (

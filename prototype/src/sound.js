@@ -5,8 +5,10 @@ const VOL = { bgm: 0.35, amb: 0.22, sfx: 0.7, vib: 0.8 }
 const FADE_MS = 1000
 // 파일별 보정 배율. 측정 음량(LUFS)이 기준 -20보다 큰 음원만 기준에 맞춰 줄인다(2026-11-28 ebur128 측정).
 // 예: vibrate -3.1 LUFS → 약 -17dB, call-connect -8.8 LUFS → 약 -11dB.
-const LUFS = { vibrate: -3.1, 'call-connect': -8.8, 'child-cry': -16.3, phone: -16.9, news: -17.1, humeter: -18.4 }
-const gain = (name) => (LUFS[name] ? Math.pow(10, (-20 - LUFS[name]) / 20) : 1)
+const LUFS = { vibrate: -3.1, 'call-connect': -8.8, 'child-cry': -15.4, phone: -16.9, news: -17.1, humeter: -18.4 }
+// 기준보다 크게 들려야 하는 음원의 목표 음량. 아이 울음은 장면의 사건이라 기준보다 6dB 크게 낸다(2026-11-29 새 음원 -15.4 LUFS 측정).
+const TARGET = { 'child-cry': -14 }
+const gain = (name) => (LUFS[name] ? Math.pow(10, ((TARGET[name] ?? -20) - LUFS[name]) / 20) : 1)
 let muted = false
 export const isMuted = () => muted
 const loops = [] // 현재 재생 중인 반복 음원 { audio, kind }
@@ -63,7 +65,7 @@ export function sfx(name) {
   if (!name || muted) return
   if (Array.isArray(name)) { name.forEach((n, i) => setTimeout(() => sfx(n), i * 350)); return }
   const a = new Audio(src(name))
-  a.volume = VOL.sfx * gain(name)
+  a.volume = Math.min(1, VOL.sfx * gain(name))
   a.play().catch(() => {})
 }
 
@@ -80,8 +82,8 @@ export function setMuted(m) {
 }
 
 // ───────── 화면 효과음(음원 파일 없이 브라우저에서 합성한다)
-// 대사 앞의 '핑', 대사가 찍힐 때의 '타닥'.
-// 배경음보다 한참 작게 둔다. 이야기 소리를 가리지 않고 귀로만 구분되게 하기 위해서다.
+// 내레이션 글자가 찍힐 때의 타자기 '타다닥', 대사가 시작될 때의 '띵'.
+// 분명히 들리되 배경음(0.35)과 말소리를 가리지 않는 크기로 둔다.
 let ctx = null
 const ac = () => {
   if (!ctx) { try { ctx = new (window.AudioContext || window.webkitAudioContext)() } catch { return null } }
@@ -105,11 +107,45 @@ function tone({ f0, f1 = f0, type = 'sine', vol, dur, at = 0 }) {
   o.start(t)
   o.stop(t + dur + 0.02)
 }
+// 타자기 글쇠 소리에 쓰는 흰 잡음(0.05초). 한 번 만들어 계속 쓴다.
+let noiseBuf = null
+const noise = (c) => {
+  if (!noiseBuf) {
+    noiseBuf = c.createBuffer(1, Math.floor(c.sampleRate * 0.05), c.sampleRate)
+    const d = noiseBuf.getChannelData(0)
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1
+  }
+  return noiseBuf
+}
+// 타자기 글쇠 한 번. 날카로운 잡음 클릭(글쇠가 종이를 치는 소리)에 낮은 '톡'(몸통 울림)을 겹친다.
+// 칠 때마다 음색·세기를 조금씩 흔들어 같은 소리가 반복되는 느낌을 줄인다.
+function key() {
+  const c = ac()
+  if (!c || muted) return
+  const t = c.currentTime
+  const k = 0.8 + Math.random() * 0.4
+  const n = c.createBufferSource()
+  n.buffer = noise(c)
+  const f = c.createBiquadFilter()
+  f.type = 'bandpass'
+  f.frequency.value = 2600 + Math.random() * 1400
+  f.Q.value = 1.2
+  const g = c.createGain()
+  g.gain.setValueAtTime(TICK_VOL * k, t)
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.03)
+  n.connect(f).connect(g).connect(c.destination)
+  n.start(t)
+  n.stop(t + 0.05)
+  tone({ f0: 210 + Math.random() * 50, f1: 110, type: 'triangle', vol: TICK_VOL * 0.4 * k, dur: 0.04 })
+}
+// 합성음 크기. 이전 값은 띵 0.035, 타자 0.018로 배경음에 묻혀 거의 들리지 않았다.
+const PING_VOL = 0.16
+const TICK_VOL = 0.11
 export const ui = {
-  // 대사가 시작될 때. 높은 음 두 개를 겹쳐 맑게, 0.35초 안에 사라진다.
-  ping: () => { tone({ f0: 1320, vol: 0.035, dur: 0.35 }); tone({ f0: 1980, vol: 0.012, dur: 0.25 }) },
-  // 대사 글자가 찍힐 때. 음높이를 조금씩 흔들어 기계음처럼 들리지 않게 한다.
-  tick: () => tone({ f0: 520 + Math.random() * 120, f1: 380, type: 'triangle', vol: 0.018, dur: 0.035 }),
+  // 대사가 시작될 때 '띵' 한 번. 높은 음 두 개를 겹쳐 맑게, 0.6초 안에 사라진다.
+  ping: () => { tone({ f0: 1320, vol: PING_VOL, dur: 0.6 }); tone({ f0: 1980, vol: PING_VOL * 0.35, dur: 0.35 }) },
+  // 내레이션 글자가 찍힐 때의 타자기 글쇠 소리.
+  tick: key,
 }
 
 // 스캐너를 꾹 누르는 동안 음이 천천히 올라간다. 돌려받은 함수로 멈춘다(done이면 짧게 '띵' 하고 끝낸다).

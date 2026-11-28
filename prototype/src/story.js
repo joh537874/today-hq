@@ -65,15 +65,10 @@ const ifFinal = (k) => (s) => s.final === k
 const raw = [
   // ───────── 1장 · 프롤로그 (선택 없음)
   // 오프닝 영상(38.4초). 끝나면 검은 화면에 나레이션 목소리와 자막만 이어진다.
-  // 플레이 방법 안내. 검은 화면에 5초 동안 띄운 뒤 오프닝 영상으로 넘어간다.
-  {
-    chapter: 1, type: 'notice', title: 'How To Play', ms: 5000, bgm: 'night', // 타이틀 배경음이 안내 화면까지 이어진다
-    lines: ['지금부터, 이야기는 당신의 선택으로 이어집니다.', '정답은 없습니다. 당신의 생각에 더 가까운 쪽을 고르세요.'],
-  },
   // 자막은 영상에 굽지 않고 코드로 얹는다. 시점은 예전에 영상에 구워져 있던 자막이 뜨고 지던 때를 재서 옮겼다(media-src/subtitle-removal).
   // 흰 배경 구간(18~27초)의 자막은 tone: 'dark'로 어두운 글씨를 쓴다.
   {
-    type: 'video', src: 'opening/prologue.mp4', bgm: null,
+    chapter: 1, type: 'video', src: 'opening/prologue.mp4', bgm: null,
     cues: [
       { at: 0.5, to: 4.25, text: '2030년대, AI는 우리가 알던 인류의 삶을 바꾸어 놓았습니다.', en: 'In the 2030s, AI transformed human life as we knew it.' },
       { at: 4.5, to: 9.85, text: '인간을 훨씬 뛰어넘는 능력으로,\nAI는 전례 없는 편리함과 풍요를 가져왔습니다.', en: 'With abilities far beyond our own, AI brought unprecedented convenience and abundance.' },
@@ -92,6 +87,15 @@ const raw = [
       { at: 4.3, text: '언젠가 AI가 인간다움마저 따라잡는다면, 우리는 무엇으로 구분될까요?', en: 'If AI one day catches up with our humanity, what will set us apart?' },
     ],
   },
+  // 플레이 방법 안내. 오프닝 나레이션이 끝난 뒤 검은 화면에 5초 동안 띄우고 이름 입력으로 넘어간다.
+  {
+    type: 'notice', title: 'How To Play', ms: 5000,
+    lines: ['지금부터, 이야기는 당신의 선택으로 이어집니다.', '정답은 없습니다. 당신의 생각에 더 가까운 쪽을 고르세요.'],
+  },
+  // 주인공 이름 입력(2026-11-29 복구). 검은 화면에 진의 뒷모습이 서 있고, 그 머리 위에 이름을 적는다. 그 이름으로 이후 대본 전체를 다시 만든다.
+  // bg는 public 기준 경로다. img로 두면 뒤 컷의 배경으로 이어지므로 따로 둔다.
+  // 진의 뒷모습은 Figma 컷(3319:2493)의 원본에서 흰 배경을 걷어 낸 상반신이다(투명 png).
+  { type: 'name', bg: 'ui/name-jin-back.png' },
 
   // 당신의 집 · 크로스오버의 밤
   N('2069년 3월 14일 밤.', 'The night of March 14, 2069.', { img: 'p-call-bg', bgm: null, amb: 'street' }),
@@ -177,7 +181,7 @@ const raw = [
   // 백화점 입구 · 낮 (게이트: 나인 통과 → 내 차례 → 72 거부)
   N('당신과 나인은 백화점으로 향한다. 입구에는 ‘입장 기준 HQ 75’라는 안내가 붙어 있다.', 'You and Nyin head to the department store. A sign at the entrance reads ‘Entry requirement: HQ 75.’', { img: 's2-store', bgm: 'day', amb: 'mall' }),
   N('나인이 먼저 게이트를 통과한다. HQ 88. 초록색 불이 켜진다.', 'Nyin passes through the gate first. HQ 88. The light turns green.', { img: 's2-gate-nine', sfx: 'gate-ok' }),
-  N('이제 당신의 HQ를 입력할 차례다.', 'Now it’s your turn to enter your HQ.', { img: 's2-gate-panel', scan: { cx: 1241, cy: 595, rx: 121, ry: 88 } }),
+  N('이제 나의 HQ를 스캔할 차례다.', 'Now it’s my turn to scan my HQ.', { img: 's2-gate-panel', scan: { cx: 1241, cy: 595, rx: 121, ry: 88 } }),
   L('게이트 안내', '“죄송합니다. 현재 HQ로는 입장하실 수 없습니다.”', '“We’re sorry. Your current HQ score does not meet the entry requirements.”', { img: 's2-gate-denied', sfx: 'gate-no' }),
   N('먼저 게이트를 통과했던 나인이 발길을 돌려 당신에게 돌아온다. 나인이 당신의 얼굴을 살핀다.', 'Nyin, who had already gone through, turns back and returns to you, studying your face.', { img: 's2-nine-face' }),
   {
@@ -252,7 +256,8 @@ const raw = [
   L('AI 승객', '“괜찮아? 많이 놀랐지. 자, 이제 괜찮아. 울지 않아도 돼.”', '“Oh, are you alright? That must have startled you. There, there. You’re okay now.”'),
   N('이를 본 나인이 옆에서 조용히 말을 건넨다.', 'Seeing this, Nyin speaks quietly beside you.', { img: 's3-nine' }),
   {
-    type: 'choice', id: 'c6', num: '⑥', axis: 'ai', at: [120, 480, 'left'],
+    // hold: 대사가 먼저 뜨고, 계속하기(Space·Enter·클릭)를 한 번 누른 뒤에 선택지가 뜬다.
+    type: 'choice', id: 'c6', num: '⑥', axis: 'ai', at: [120, 480, 'left'], hold: true,
     prompt: L('나인', '“참 다정하네요.”', '“He’s very kind.”'),
     options: [
       { text: '“그러게. 정말 다정하다. 나도 좀 배워야겠어.”', sign: 1 },
@@ -304,7 +309,9 @@ const raw = [
   // ───────── 4장 · 클로이의 집 앞 · 저녁
   { type: 'route' },
   { chapter: 4, img: 's4-corridor', bgm: 'door', amb: 'hall', ...N('지하철에서 내려 클로이의 집으로 향한다.', 'Getting off the subway, you head to Chloe’s place.') },
-  N('클로이의 집 앞에 도착한 당신은 초인종을 누르려다 문 옆에 붙은 패널을 발견한다. 패널에는 ‘입장 기준 HQ 75’라고 표시되어 있다.', 'Arriving at Chloe’s door, you reach for the bell and notice a panel beside it. It reads ‘Entry requirement: HQ 75.’', { img: 's4-panel', sfx: 'panel-no' }),
+  N('클로이의 집 앞에 도착한 당신은 초인종을 누르려다 문 옆에 붙은 패널을 발견한다. 패널에는 ‘입장 기준 HQ 75’라고 표시되어 있다.', 'Arriving at Chloe’s door, you reach for the bell and notice a panel beside it. It reads ‘Entry requirement: HQ 75.’', { img: 's4-panel', scan: { cx: 905, cy: 513, rx: 110, ry: 110 } }),
+  // 스캔이 끝나면 거부음과 함께 ACCESS DENIED 컷이 먼저 뜨고, 그 뒤 나레이션에서 초인종이 울린다.
+  { type: 'cut', img: 's4-panel-no', ms: 1500, sfx: 'panel-no' },
   N('잠시 망설이던 당신은 초인종을 누른다. 곧 도어폰 너머로 클로이의 목소리가 들려온다.', 'After a moment’s hesitation, you ring the bell. Soon Chloe’s voice comes through the intercom.', { img: 's4-panel-no', sfx: ['doorbell', 'intercom'] }),
   // 도어폰 화면 속 클로이 영상(20초). 말소리는 영어이고, 한글 자막을 말소리에 맞춰 얹는다(media-src/endings/build.sh).
   {
@@ -339,7 +346,8 @@ const raw = [
   // Route B · AI를 배척한 사람들
   { when: ifRoute('B'), img: 's4-jin-b', bgm: 'door', amb: 'party', ...N('당신과 나인은 클로이의 집 앞에 멍하니 서 있다. 손에는 클로이에게 전할 편지와 선물이 들려 있다.', 'You and Nyin stand blankly at Chloe’s door, the letter and gift for Chloe in your hands.') },
   { when: ifRoute('B'), ...N('친구의 집에도 입장 기준이 있을 거라고는 미처 생각하지 못했다. 당황한 당신을 나인은 옆에서 조용히 바라본다.', 'You never imagined even a friend’s home would have an entry requirement. Nyin quietly watches you, flustered.') },
-  { when: ifRoute('B'), img: 's3-julian', ...N('그때, 문득 헤어지기 전 줄리안이 했던 조언이 떠오른다.', 'Then you suddenly remember the advice Julian gave you before you parted.') },
+  // 줄리안 회상은 회상 필터(채도를 낮춘 뿌연 톤)가 입혀진 컷(s3-julian-recall)을 쓴다. 3장 지하철 선택 ⑦은 필터 없는 원본(s3-julian)이다.
+  { when: ifRoute('B'), img: 's3-julian-recall', ...N('그때, 문득 헤어지기 전 줄리안이 했던 조언이 떠오른다.', 'Then you suddenly remember the advice Julian gave you before you parted.') },
   { when: ifRoute('B'), ...L('줄리안', '“친구로서 하는 충고야. 절대 저 깡통보다 HQ를 낮게 두지 마.”', '“I’m telling you this as a friend. Never let your HQ fall below that tin can’s.”', { via: '회상' }) },
   { when: ifRoute('B'), ...L('줄리안', '“……어떻게 해야 하냐고? 간단해. 저 깡통을 이용하면 되잖아. 안에 있는 휴미터를 꺼내서 네가 착용해. 그럼 HQ를 올릴 수 있을 거야.”', '“...How? Simple. Use the tin can. Take out the Humeter inside it and wear it yourself. That’ll raise your HQ.”', { via: '회상' }) },
   {
@@ -360,9 +368,11 @@ const raw = [
   // ───────── 5장 · 엔딩 (결과 화면 → 엔딩 영상 → 마지막 질문 → 내 루트 · 다른 결말 보기, Figma 2262 · 2254 · 2255)
   // 결과 화면은 내 결말에서만 나온다. 다른 결말을 고르면 그 아래 영상부터 재생한다(App.jsx endingStart).
   { chapter: 5, type: 'result', bgm: 'result', amb: null },
+  // 결말 영상(ending: true)은 자막을 화면에 띄우지 않고, 끝에서 화면과 소리가 검은 화면으로 줄어든 뒤 넘어간다(App.jsx OpeningVideo).
+  // cues는 지우지 않는다. 지우면 관리자 뷰어의 문장 순번(FIELDS, 임시 수정의 열쇠)이 뒤로 밀리기 때문이다.
   // 결말 영상(32초). 포옹 장면에 영어 대사 두 마디가 있다(13.4~15.7초). 나머지는 음악만 있다.
   {
-    chapter: 5, when: ifFinal('adapter'), type: 'video', src: 'scene/end-adapter.mp4', img: 'e-adapter-party', bgm: null, amb: null,
+    chapter: 5, when: ifFinal('adapter'), type: 'video', ending: true, src: 'scene/end-adapter.mp4', img: 'e-adapter-party', bgm: null, amb: null,
     cues: [
       { at: 13.3, to: 14.5, text: '“해냈어.”', en: '“I did it.”' },
       { at: 14.6, to: 16.6, text: '“고마워, 나인.”', en: '“Thanks, Nyin.”' },
@@ -377,7 +387,7 @@ const raw = [
 
   // 결말 영상(28.5초). 대사 없이 음악만 있다.
   {
-    chapter: 5, when: ifFinal('zealot'), type: 'video', src: 'scene/end-zealot.mp4', img: 'e-zealot-chloe', bgm: null, amb: null,
+    chapter: 5, when: ifFinal('zealot'), type: 'video', ending: true, src: 'scene/end-zealot.mp4', img: 'e-zealot-chloe', bgm: null, amb: null,
     cues: [
       { at: 0.6, to: 7.5, text: '나인의 몸에서 휴미터를 꺼내 귀에 단다.', en: '{name} takes the Humeter out of Nyin and puts it on.' },
       { at: 18.6, to: 28.0, text: '당신은 파티에 들어가고,\n꺼진 나인은 문 앞 바닥에 쓰러져 있다.', en: '{name} walks into the party, while Nyin lies switched off on the floor by the door.' },
@@ -386,7 +396,7 @@ const raw = [
 
   // 결말 영상(22초). 대사 없이 음악만 있다. 자막은 영상에 굽지 않고 코드로 얹는다(media-src/endings/build.sh).
   {
-    chapter: 5, when: ifFinal('outlier'), type: 'video', src: 'scene/end-outlier.mp4', img: 'e-outlier-up', bgm: null, amb: null,
+    chapter: 5, when: ifFinal('outlier'), type: 'video', ending: true, src: 'scene/end-outlier.mp4', img: 'e-outlier-up', bgm: null, amb: null,
     cues: [
       { at: 0.6, to: 8.5, text: '당신은 자기 휴미터를 떼어 내고 던져 버린다.', en: '{name} pulls off the Humeter and throws it away.' },
       { at: 12.3, to: 17.3, text: '그리고 한결 가벼운 얼굴로 그 자리를 떠난다.', en: 'And walks away, looking lighter.' },
@@ -499,7 +509,7 @@ function paginate(b) {
   const width = b.center ? KO_LINE.center : KO_LINE.left
   const pages = toPages(toLines(sentencesOf(b.text), width), width)
   const ens = splitEn(b.en, pages.length, pages.map((p) => p.join(' ').length))
-  return pages.map((p, i) => ({ ...b, text: p.join('\n'), en: ens[i], start: b.start && i === 0, sfx: i === 0 ? b.sfx : undefined }))
+  return pages.map((p, i) => ({ ...b, text: p.join('\n'), en: ens[i], start: b.start && i === 0, sfx: i === 0 ? b.sfx : undefined, scan: i === pages.length - 1 ? b.scan : undefined }))
 }
 
 // 선택 비트를 id로 찾을 수 있게 맵으로 내보낸다 (My Choices 화면용).
@@ -547,7 +557,8 @@ export let NAME = DEFAULT_NAME
 export let BEATS = []
 export let CHOICE_MAP = {}
 // 이름을 정하고 대본 전체를 다시 만든다. 빈 이름이면 기본 이름을 쓴다.
-// 2026-11-28 이름 입력 화면을 없앴다. 주인공 이름은 기본 이름('진')으로 고정한다.
+// 2026-11-29 이름 입력 화면(type: 'name')을 복구했다. 처음에는 기본 이름('진')으로 만들어 두고, 플레이어가 이름을 확정하면 다시 만든다.
+// name 비트보다 앞에는 {name}이 없어, 다시 만들어도 name 비트까지의 순번은 달라지지 않는다.
 export function applyName(input) {
   NAME = (input ?? '').trim().slice(0, NAME_MAX) || DEFAULT_NAME
   const src = fill(patched(), NAME)
