@@ -225,11 +225,11 @@ const raw = [
     ],
   },
   {
-    type: 'choice', id: 'c4', num: '④', axis: 'hq', bgm: 'day', amb: 'street-day', at: [1260, 420, 'right'],
+    type: 'choice', id: 'c4', num: '④', axis: 'hq', bgm: 'day', amb: 'street-day', at: [120, 560, 'left'],
     prompt: N('재이가 HQ 폐지 시위를 하고 있다.', 'Jae is protesting to abolish HQ.'),
     options: [
-      { text: '’그래도 인간다움을 판단할 기준은\n필요하지 않을까?’ 생각하며 지나친다.', sign: 1 },
-      { text: '’HQ 점수가 정말 한 사람의 인간다움을\n설명할 수 있을까?’ 의문이 든다.', sign: -1 },
+      { text: '‘그래도 인간다움을 판단할 기준은 필요하지 않을까?’ 생각하며 지나친다.', sign: 1 },
+      { text: '‘HQ 점수가 정말 한 사람의 인간다움을 설명할 수 있을까?’ 의문이 든다.', sign: -1 },
     ],
   },
   N('나란히 걷던 나인이 저녁 파티 이야기를 꺼낸다.', 'Walking side by side, Nyin brings up the party tonight.', { img: 's2-walk' }),
@@ -239,8 +239,8 @@ const raw = [
     type: 'choice', id: 'c5', num: '⑤', axis: 'ai', img: 's2-walk-nine', at: [380, 380, 'left'],
     prompt: L('나인', '“그럼 제가 클로이의 관심사를 기반으로 축하 대화를 시뮬레이션해 드릴까요? 제가 준비한 대사대로 말만 해도 그녀는 굉장히 좋아할 거예요.”', '“Would you like me to simulate a congratulatory conversation based on Chloe’s interests? If you just say the lines I’ve prepared, she’ll absolutely love it.”'),
     options: [
-      { text: '”좋아. 클로이가 요즘 뭘 좋아하는지부터\n알아봐 줘.”', sign: 1 },
-      { text: '”괜찮아. 이건 내가 직접 생각해야\n진심이 전해질 것 같아.”', sign: -1 },
+      { text: '”좋아. 클로이가 요즘 뭘 좋아하는지부터 알아봐 줘.”', sign: 1 },
+      { text: '“괜찮아. 이건 내가 직접 생각해야 진심이 전해질 것 같아.”', sign: -1 },
     ],
   },
   L('나인', '“알겠습니다.”', '“Okay.”'),
