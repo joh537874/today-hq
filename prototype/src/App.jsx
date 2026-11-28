@@ -1014,7 +1014,7 @@ function Options({ options, onPick, chosen = null, final = false, at = null }) {
   const style = at ? { left: at[0], top: at[1], '--from': at[2] === 'left' ? '28px' : '-28px' } : undefined
   return (
     <div className={`options ${final ? 'final' : ''} ${at ? 'placed' : ''} ${chosen !== null ? 'picked' : ''}`} style={style}>
-      {final && <p className="fin">Fin.</p>}
+      {final && <p className="fin">Final choice</p>}
       <div className="options-list">
         {options.map((o, i) => (
           <button key={i} className={`option ${chosen === i ? 'on' : ''}`} onClick={(e) => { e.stopPropagation(); origin(e); onPick(i) }}>
