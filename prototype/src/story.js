@@ -155,13 +155,13 @@ const raw = [
   L(ME, '“아, 그러고 보니 아직이네. 어제 뉴스를 보다가 늦게 자는 바람에 깜빡했어.”', '“Oh, right. I haven’t got anything yet. I stayed up watching the news and completely forgot.”'),
   L('나인', '“그럼 손편지는 어때요? 클로이도 좋아할 것 같은데요.”', '“How about a handwritten letter? I think Chloe would like that.”'),
   L(ME, '“좋은 생각이야, 나인.”', '“That’s a good idea, Nyin.”'),
-  N('당신은 책상에 앉아 클로이에게 줄 편지를 쓸 준비를 한다.', 'You sit at the desk and get ready to write a letter to Chloe.', { img: 's2-letter', sfx: 'pen' }),
+  N('책상에 앉아 클로이에게 줄 편지를 쓸 준비를 한다.', 'You sit at the desk and get ready to write a letter to Chloe.', { img: 's2-letter', sfx: 'pen' }),
   L(ME, '“……실수로 잘못 적었어. 오늘은 되는 일이 없네.”', '“...I made a typo. Nothing seems to be going right today.”', { img: 's2-letter-write' }),
   L('나인', '“너무 신경 쓰지 마세요. 요즘은 실수가 오히려 HQ를 높여 준다는 얘기도 있던데요. AI는 실수를 하지 않으니까요.”', '“Don’t worry too much. I’ve heard that making mistakes might actually raise your HQ. After all, AIs aren’t supposed to make mistakes.”'),
   L('나인', '”그래서 일부러 편지에 오타를 넣는 사람들도 있대요.”', '”Apparently, some people even put typos in their letters on purpose.”'),
   L(ME, '“실수를 하면 HQ가 올라간다고?”', '"Making mistakes can raise your HQ?"'),
   L('나인', '“그런 소문이 있어요.”', '"That’s what people are saying."'),
-  N('편지를 쓰던 중, 당신은 방금 적은 문장에서 맞춤법이 틀린 부분을 발견한다. 지우개를 든 채 잠시 망설인다.', 'While writing, you notice a misspelling in the sentence you just wrote. You hesitate, eraser in hand.', { img: 's2-letter-write' }),
+  N('편지를 쓰던 중, 당신은 방금 적은 문장에서 맞춤법이 틀린 부분을 발견한다. 틀린 부분을 고칠지 잠시 망설인다.', 'While writing, you notice a misspelling in the sentence you just wrote. You hesitate, eraser in hand.', { img: 's2-letter-write' }),
   {
     type: 'choice', id: 'c1', num: '①', axis: 'hq', img: 's2-letter-write', at: [1230, 560, 'right'],
     prompt: L(ME, '‘혹시 오타를 지우지 않고 그냥 주면, 내 HQ가 오르지 않을까? 하지만 오타를 그냥 두면 보기 안 좋을 텐데. 어떡하지?’', '‘If I just leave the typo, maybe my HQ will go up? But it won’t look good. What should I do?’'),
@@ -170,12 +170,12 @@ const raw = [
       { text: '틀린 부분을 지우고 올바르게 고쳐 쓴다.', sign: -1 },
     ],
   },
-  N('당신은 편지를 다 써서 봉투에 넣는다.', 'You finish the letter and put it in an envelope.', { img: 's2-envelope' }),
-  L('나인', '“다 썼어요? 편지 쓰는 동안 백화점에 선물도 미리 준비해 뒀어요. 가는 길에 찾아가면 돼요.”', '“All done? I arranged a gift for Chloe while you were writing. We can pick it up on our way.”'),
+  N('편지를 다 쓰고, 봉투에 넣는다.', 'You finish the letter and put it in an envelope.', { img: 's2-envelope' }),
+  L('나인', '“다 썼어요? 편지 쓰는 동안 백화점에 선물도 미리 알아봐뒀어요. 파티에 가기전에 들려 볼까요?”', '“All done? I arranged a gift for Chloe while you were writing. We can pick it up on our way.”'),
   L(ME, '“고마워, 나인. 그럼 바로 가자.”', '“Thanks, Nyin. Let’s get going.”'),
 
   // 백화점 입구 · 낮 (게이트: 나인 통과 → 내 차례 → 72 거부)
-  N('당신과 나인은 백화점으로 향한다. 입구에는 ‘입장 기준 HQ 75’라는 안내가 붙어 있다.', 'You and Nyin head to the department store. A sign at the entrance reads ‘Entry requirement: HQ 75.’', { img: 's2-store', bgm: 'day', amb: 'mall' }),
+  N('나인과 백화점으로 향한다. 입구에는 ‘입장 기준 HQ 75’라는 안내가 붙어 있다.', 'You and Nyin head to the department store. A sign at the entrance reads ‘Entry requirement: HQ 75.’', { img: 's2-store', bgm: 'day', amb: 'mall' }),
   N('나인이 먼저 게이트를 통과한다. HQ 88. 초록색 불이 켜진다.', 'Nyin passes through the gate first. HQ 88. The light turns green.', { img: 's2-gate-nine', sfx: 'gate-ok' }),
   N('이제 당신의 HQ를 입력할 차례다.', 'Now it’s your turn to enter your HQ.', { img: 's2-gate-panel', scan: { cx: 1241, cy: 595, rx: 121, ry: 88 } }),
   L('게이트 안내', '“죄송합니다. 현재 HQ로는 입장하실 수 없습니다.”', '“We’re sorry. Your current HQ score does not meet the entry requirements.”', { img: 's2-gate-denied', sfx: 'gate-no' }),
@@ -185,41 +185,41 @@ const raw = [
     prompt: L('나인', '“……괜찮아요?”', '“...Are you okay?”'),
     options: [
       { text: '“하… 여긴 못 들어가겠네. 다른 곳을 찾아볼 수 있을까?\n어디 갈 만한 데 있는지 알아봐 줘.”', sign: 1 },
-      { text: '‘AI는 들어갈 수 있는데,\n사람은 안 된다는 거야?’ 생각한다.', sign: -1 },
+      { text: '‘AI는 들어갈 수 있는데, 사람은 안 된다는 거야?’', sign: -1 },
     ],
   },
   { when: ifPick('c2', 1), img: 's2-nine-after', ...L('나인', '“……어쩔 수 없네요. 다른 방법이 있는지 알아볼게요.”', '“...I suppose there’s no other choice. I’ll see if there’s another way.”') },
-  { when: ifPick('c2', -1), img: 's2-nine-after', ...L('나인', '“……그럼 제가 선물을 가져올게요. 여기서 잠깐만 기다려 주세요.”', '“...I’ll go get the gift, then. Just wait here for a moment.”') },
+  { when: ifPick('c2', -1), img: 's2-nine-after', ...L('나인', '“……그럼 제가 선물을 사올게요. 여기서 잠깐만 기다려 주세요.”', '“...I’ll go get the gift, then. Just wait here for a moment.”') },
 
   // 단골 카페 (입구 패널: 빈 화면 → 72 입장 허용)
-  L(ME, '“어찌어찌 선물은 샀네. 이제 좀 지친다.”', '“Well, at least we got the gift. I’m pretty tired now.”', { img: 's2-cafe', amb: 'street-day' }),
-  L('나인', '“생각보다 오래 걸렸네요. 많이 피곤해 보이는데, 근처에 카페가 있어요. 잠깐 쉬었다 갈까요?”', '“That took longer than expected. You look pretty tired. There’s a café nearby. Shall we take a break?”'),
-  N('둘은 입장 기준이 HQ 70인 단골 카페로 향한다.', 'The two head to their usual café, where the entry requirement is HQ 70.', { img: 's2-cafe-panel', scan: { cx: 1196, cy: 742, rx: 43, ry: 46 } }),
+  L(ME, '파티 장소로 향하던 중, 카페를 발견한다.', '“Well, at least we got the gift. I’m pretty tired now.”', { img: 's2-cafe', amb: 'street-day' }),
+  L('나인', '“파티까지 시간이 조금 남았는데, 카페에서 잠깐 쉬었다 갈까요?”', '“That took longer than expected. You look pretty tired. There’s a café nearby. Shall we take a break?”'),
+  N('둘은 입장 기준이 HQ 70인 카페로 향한다.', 'The two head to their usual café, where the entry requirement is HQ 70.', { img: 's2-cafe-panel', scan: { cx: 1196, cy: 742, rx: 43, ry: 46 } }),
   // 패널에 72와 입장 허용이 뜨는 컷. 글 없이 잠깐 보여 주고 넘어간다.
   { type: 'cut', img: 's2-cafe-allowed', ms: 1600, amb: 'cafe', sfx: ['gate-ok', 'bell'] },
-  N('당신이 커피를 주문하자, 카운터의 AI 바리스타가 컵을 내밀며 말을 건다.', 'As you order coffee, the AI barista at the counter hands you a cup and starts talking.', { img: 's2-barista' }),
-  L('AI 바리스타', '“안녕하세요~! 날씨가 우중충해서 다운되는 하루네요. 저는 오늘 같은 날만 되면 기분이 축 처지더라고요.”', '“Hello~! The weather is so gloomy today, isn’t it? Days like this always bring my mood down.”'),
+  N('커피를 주문하자, 카운터의 AI 바리스타가 컵을 내밀며 말을 건다.', 'As you order coffee, the AI barista at the counter hands you a cup and starts talking.', { img: 's2-barista' }),
+  L('AI 바리스타', '“안녕하세요! 오늘 날씨가 참 흐리네요. 저는 흐린 날이면 기분이 처지더라고요.”', '“Hello~! The weather is so gloomy today, isn’t it? Days like this always bring my mood down.”'),
   {
     type: 'choice', id: 'c3', num: '③', axis: 'ai', at: [380, 260, 'left'],
-    prompt: L('AI 바리스타', '“……어머, 손님도 오늘 무슨 안 좋은 일 있으셨어요? 표정이 좀 어두우시네요.”', '“...Oh, did something happen today? You look a little down, too.”'),
+    prompt: L('AI 바리스타', '“손님 오늘 무슨 안 좋은 일 있으셨어요? 표정이 좀 어두우시네요.”', '“...Oh, did something happen today? You look a little down, too.”'),
     options: [
       { text: '“그러게요. 오늘 참… 기분이 안 좋은 하루네요.”', sign: 1 },
-      { text: 'AI가 기분을 느낀다는 말이 이상하게 느껴진다.\n대충 고개를 끄덕이고 커피를 받아 든다.', sign: -1 },
+      { text: '‘AI가 기분을 느낄 수 있나?’ \n대충 고개를 끄덕이고 커피를 받아 든다.', sign: -1 },
     ],
   },
   { when: ifPick('c3', 1), img: 's2-barista-bye', ...L('AI 바리스타', '“그럼 휘핑크림 좀 더 올려 드릴까요? 달달한 거 먹으면 기분이 좀 나아질지도 모르잖아요.”', '“How about a little extra whipped cream? Something sweet might cheer you up.”') },
-  { when: ifPick('c3', -1), img: 's2-barista-bye', ...L('AI 바리스타', '“네, 조심히 가세요! 좋은 하루 보내세요~!”', '“Alright, take care! Have a nice day~!”') },
+  { when: ifPick('c3', -1), img: 's2-barista-bye', ...L('AI 바리스타', '“네, 조심히 가세요! 좋은 하루 보내세요!”', '“Alright, take care! Have a nice day~!”') },
 
   // 길거리
   N('커피를 받아 카페를 나온다. 나인과 함께 걷던 중, 길 건너편에서 누군가 홀로 피켓을 들고 서 있는 것을 발견한다.', 'You leave the café with your coffee. Walking with Nyin, you spot someone standing alone across the street, holding a picket sign.', { img: 's2-cafe-street', amb: 'street-day' }),
-  N('피켓에는 ‘HQ 폐지!’라고 적혀 있다. 머리 위에 HQ 숫자가 없는 그녀를 힐끗거리던 사람들은 이내 모른 척 지나간다.', 'The sign reads ‘Abolish HQ!’ People glance at her, with no HQ number above her head, then pretend not to see and walk past.', { img: 's2-jae' }),
+  N('피켓에는 ‘HQ는 인간성을 대변할 수 없다.’라고 적혀 있다. 자세히 보니 그녀의 귀에는 휴미터가 없다.', 'The sign reads ‘Abolish HQ!’ People glance at her, with no HQ number above her head, then pretend not to see and walk past.', { img: 's2-jae' }),
   // 재이 시위 영상(22초, 1·2 이어 붙임). 대사·거리 소리가 영상에 들어 있다.
   // 자막은 영상에 굽지 않고 코드로 얹는다. 시점은 예전에 영상에 구워져 있던 자막이 뜨고 지던 때를 재서 옮겼다(media-src/subtitle-removal).
   {
     type: 'video', src: 'scene/jae-protest.mp4', bgm: null, amb: null,
     cues: [
-      { at: 0.3, to: 4.6, text: 'HQ는 인간다움이 아닙니다!\n그걸 누가 정하죠?!', en: 'HQ is NOT what makes us human! Who gets to decide that?!' },
-      { at: 4.8, to: 10.2, text: '나조차 나를 모르는데,\n누가 인간다움을 규정할 수 있단 말입니까?!', en: 'I don’t even understand myself... so how can anyone define what it means to be human?!' },
+      { at: 0.3, to: 4.6, text: 'HQ는 인간다움이 아닙니다!\n그걸 누가 정하죠?', en: 'HQ is NOT what makes us human! Who gets to decide that?!' },
+      { at: 4.8, to: 10.2, text: '나조차 나를 모르는데,\n누가 인간다움을 규정할 수 있단 말입니까?', en: 'I don’t even understand myself... so how can anyone define what it means to be human?!' },
       { at: 12.6, to: 17.8, text: '실수를 하면? 감정을 느끼면?\n그게 인간다움이 아닙니다!', en: 'Making mistakes? Feeling emotions? That’s not what humanity is!' },
       { at: 18.0, to: 21.95, text: '인간다움은 정해져 있지 않습니다.\n우리가 스스로 찾아가는 것입니다!', en: 'It isn’t fixed... It’s something we discover for ourselves!' },
     ],
@@ -228,16 +228,16 @@ const raw = [
     type: 'choice', id: 'c4', num: '④', axis: 'hq', bgm: 'day', amb: 'street-day', at: [120, 560, 'left'],
     prompt: N('재이가 HQ 폐지 시위를 하고 있다.', 'Jae is protesting to abolish HQ.'),
     options: [
-      { text: '‘그래도 인간다움을 판단할 기준은 필요하지 않을까?’ 생각하며 지나친다.', sign: 1 },
-      { text: '‘HQ 점수가 정말 한 사람의 인간다움을 설명할 수 있을까?’ 의문이 든다.', sign: -1 },
+      { text: '‘그래도 인간다움을 판단할 기준은 필요하지 않을까?’', sign: 1 },
+      { text: '‘HQ 점수가 정말 한 사람의 인간다움을 설명할 수 있을까?’', sign: -1 },
     ],
   },
   N('나란히 걷던 나인이 저녁 파티 이야기를 꺼낸다.', 'Walking side by side, Nyin brings up the party tonight.', { img: 's2-walk' }),
   L('나인', '“그러고 보니 클로이 파티에 가는 것도 정말 오랜만이네요.”', '“Come to think of it, it’s been a while since you last went to one of Chloe’s parties.”'),
-  L(ME, '“그러게. 오랜만이라 그런가 좀 걱정되네. 요즘 클로이랑 무슨 얘길 했는지도 잘 모르겠고.”', '“Yeah. I guess I’m a little nervous. I don’t even know what Chloe’s been into lately.”'),
+  L(ME, '“그러게. 오랜만이라 그런가 좀 걱정되네. 요즘 클로이가 뭘 좋아하는지도 잘 모르겠고.”', '“Yeah. I guess I’m a little nervous. I don’t even know what Chloe’s been into lately.”'),
   {
     type: 'choice', id: 'c5', num: '⑤', axis: 'ai', img: 's2-walk-nine', at: [380, 380, 'left'],
-    prompt: L('나인', '“그럼 제가 클로이의 관심사를 기반으로 축하 대화를 시뮬레이션해 드릴까요? 제가 준비한 대사대로 말만 해도 그녀는 굉장히 좋아할 거예요.”', '“Would you like me to simulate a congratulatory conversation based on Chloe’s interests? If you just say the lines I’ve prepared, she’ll absolutely love it.”'),
+    prompt: L('나인', '“그럼 제가 클로이의 관심사를 한번 찾아볼까요? 그리고 대화 주제와 축하 멘트를 추천해드릴게요.”', '“Would you like me to simulate a congratulatory conversation based on Chloe’s interests? If you just say the lines I’ve prepared, she’ll absolutely love it.”'),
     options: [
       { text: '”좋아. 클로이가 요즘 뭘 좋아하는지부터 알아봐 줘.”', sign: 1 },
       { text: '“괜찮아. 이건 내가 직접 생각해야 진심이 전해질 것 같아.”', sign: -1 },
@@ -246,23 +246,23 @@ const raw = [
   L('나인', '“알겠습니다.”', '“Okay.”'),
 
   // ───────── 3장 · 지하철 · 저녁
-  { chapter: 3, img: 's3-subway', bgm: 'evening', amb: 'subway-ride', ...N('잠시 후 저녁, 당신과 나인은 클로이의 집으로 향하는 지하철에 타고 있다.', 'Later that evening, you and Nyin are on the subway to Chloe’s place.') },
+  { chapter: 3, img: 's3-subway', bgm: 'evening', amb: 'subway-ride', ...N('잠시 후, 나인과 클로이의 집으로 향하는 지하철에 탔다.', 'Later that evening, you and Nyin are on the subway to Chloe’s place.') },
   N('맞은편에 앉아 있던 아이가 갑자기 울음을 터뜨린다.', 'A child sitting across from you suddenly bursts into tears.', { sfx: 'child-cry' }),
-  N('가장 먼저 움직인 것은 옆자리의 AI 승객이었다. 머리 위에는 HQ 90이 표시되어 있다. AI 승객은 익숙한 듯 아이에게 몸을 기울여 다정하게 말을 건넨다.', 'The first to move is the AI passenger in the next seat, HQ 90 shown above its head. It leans toward the child as if used to this and speaks gently.', { img: 's3-passenger' }),
-  L('AI 승객', '“괜찮아? 많이 놀랐지. 자, 이제 괜찮아. 울지 않아도 돼.”', '“Oh, are you alright? That must have startled you. There, there. You’re okay now.”'),
+  N('가장 먼저 움직인 것은 옆자리의 AI 승객이었다. AI 승객은 익숙한 듯 아이에게 몸을 기울여 다정하게 말을 건넨다.', 'The first to move is the AI passenger in the next seat, HQ 90 shown above its head. It leans toward the child as if used to this and speaks gently.', { img: 's3-passenger' }),
+  L('AI 승객', '(이부분 대사 제거)', '“Oh, are you alright? That must have startled you. There, there. You’re okay now.”'),
   N('이를 본 나인이 옆에서 조용히 말을 건넨다.', 'Seeing this, Nyin speaks quietly beside you.', { img: 's3-nine' }),
   {
     type: 'choice', id: 'c6', num: '⑥', axis: 'ai', at: [120, 480, 'left'],
     prompt: L('나인', '“참 다정하네요.”', '“He’s very kind.”'),
     options: [
-      { text: '“그러게. 정말 다정하다. 나도 좀 배워야겠어.”', sign: 1 },
+      { text: '“그러게. 정말 다정하다.”', sign: 1 },
       { text: '“우는 아이를 보면 달래 주도록 학습된 것뿐이지.”', sign: -1 },
     ],
   },
 
   // 지하철 · 다음 역
-  N('잠시 뒤 열차의 문이 열리고, 오랜 친구이자 Born Human Society 회원인 줄리안과 마주친다.', 'Soon the doors open, and you run into Julian, an old friend and a member of the Born Human Society.', { img: 's3-julian-door' }),
-  N('줄리안은 당신과 나인의 HQ를 보며 말을 꺼낸다.', 'Julian looks at your HQ and Nyin’s, and speaks up.'),
+  N('잠시 뒤 열차의 문이 열리고, 오랜 친구인 줄리안과 마주친다.', 'Soon the doors open, and you run into Julian, an old friend and a member of the Born Human Society.', { img: 's3-julian-door' }),
+  N('줄리안은 나와 나인의 HQ를 번갈아 보며 말을 꺼낸다.', 'Julian looks at your HQ and Nyin’s, and speaks up.'),
   // 줄리안 지하철 영상(40초). 줄리안·나인 대사와 지하철 소리가 영상에 들어 있다.
   // 영상에서는 주인공 이름을 부르지 않는다. 음성의 이름 자리는 0.5초 'Hey', 13.5초 'an'(나인의 'Julian' 끝음절), 28.4초 'shit'으로 바꿨다.
   // 자막은 영상에 굽지 않고 코드로 얹는다. at·to는 영상 기준 초.
@@ -287,25 +287,25 @@ const raw = [
     prompt: L('줄리안', '“AI의 발전은 축복이 아니라 위협일 뿐이야. 인간을 닮아 갈수록 그 위험성은 커지는 법이지.”', '“AI’s progress isn’t a blessing. It’s a threat. The more it resembles us, the more dangerous it gets.”'),
     options: [
       { text: '“글쎄, 나는 나인 덕분에 훨씬 편해졌어.”', sign: 1 },
-      { text: '’정말 인간의 영역이 점점\n위협받고 있는 걸까?’ 잠시 생각에 잠긴다.', sign: -1 },
+      { text: '’정말 인간의 영역이 점점 위협받고 있는 걸까?’', sign: -1 },
     ],
   },
-  N('당신이 내릴 즈음, 줄리안이 나인을 턱으로 가리키며 말한다.', 'As you are about to get off, Julian nods toward Nyin.', { img: 's3-julian-point' }),
+  N('줄리안이 내리며 나인을 턱으로 가리킨다.', 'As you are about to get off, Julian nods toward Nyin.', { img: 's3-julian-point' }),
   // Figma 03에는 선택 ⑧이 없다. 루트 계산에 ⑧이 쓰이므로 줄리안 대사만 Figma 문장으로 바꾸고 선택지는 유지한다.
   {
     type: 'choice', id: 'c8', num: '⑧', axis: 'ai', at: [300, 380, 'left'],
     prompt: L('줄리안', '“그 깡통이랑 그만 어울려. 진심으로 하는 말이야. 언젠가는 후회하게 될 거야. 결국 우리 자리를 빼앗으려 들 테니까.”', '“Stop hanging around with that tin can. I’m serious. You’ll regret it someday. They’re going to take our place.”'),
     options: [
       { text: '”AI한테 도움받는 거랑\n사람한테 도움받는 거랑 뭐가 달라?”', sign: 1 },
-      { text: '대답하지 않고 나인과 조금 거리를 두고 걷는다.', sign: -1 },
+      { text: '‘이미 나인의 HQ가 나의 HQ를 넘어서긴 했지.‘ (수정필요)', sign: -1 },
     ],
   },
 
   // ───────── 4장 · 클로이의 집 앞 · 저녁
   { type: 'route' },
-  { chapter: 4, img: 's4-corridor', bgm: 'door', amb: 'hall', ...N('지하철에서 내려 클로이의 집으로 향한다.', 'Getting off the subway, you head to Chloe’s place.') },
-  N('클로이의 집 앞에 도착한 당신은 초인종을 누르려다 문 옆에 붙은 패널을 발견한다. 패널에는 ‘입장 기준 HQ 75’라고 표시되어 있다.', 'Arriving at Chloe’s door, you reach for the bell and notice a panel beside it. It reads ‘Entry requirement: HQ 75.’', { img: 's4-panel', sfx: 'panel-no' }),
-  N('잠시 망설이던 당신은 초인종을 누른다. 곧 도어폰 너머로 클로이의 목소리가 들려온다.', 'After a moment’s hesitation, you ring the bell. Soon Chloe’s voice comes through the intercom.', { img: 's4-panel-no', sfx: ['doorbell', 'intercom'] }),
+  { chapter: 4, img: 's4-corridor', bgm: 'door', amb: 'hall', ...N('지하철에서 내려 클로이의 집 앞에 도착한다.', 'Getting off the subway, you head to Chloe’s place.') },
+  N('초인종을 누르려다 문 옆에 붙은 패널을 발견한다. 패널에는 ‘입장 기준 HQ 75’라고 표시되어 있다.', 'Arriving at Chloe’s door, you reach for the bell and notice a panel beside it. It reads ‘Entry requirement: HQ 75.’', { img: 's4-panel', sfx: 'panel-no' }),
+  N('잠시 망설이다 초인종을 누른다.', 'After a moment’s hesitation, you ring the bell. Soon Chloe’s voice comes through the intercom.', { img: 's4-panel-no', sfx: ['doorbell', 'intercom'] }),
   // 도어폰 화면 속 클로이 영상(20초). 말소리는 영어이고, 한글 자막을 말소리에 맞춰 얹는다(media-src/endings/build.sh).
   {
     type: 'video', src: 'scene/chloe-interphone.mp4', bgm: null, amb: null,
@@ -319,8 +319,8 @@ const raw = [
   },
 
   // Route A · AI를 인정한 사람들
-  { when: ifRoute('A'), img: 's4-jin-a', bgm: 'door', amb: 'party', ...N('당신과 나인은 클로이의 집 앞에 멍하니 서 있다. 손에는 클로이에게 전할 편지와 선물이 들려 있다.', 'You and Nyin stand blankly at Chloe’s door, the letter and gift for Chloe in your hands.') },
-  { when: ifRoute('A'), ...N('친구의 집에도 입장 기준이 있을 거라고는 미처 생각하지 못했다. 당황한 당신을 나인은 옆에서 조용히 바라본다.', 'You never imagined even a friend’s home would have an entry requirement. Nyin quietly watches you, flustered.') },
+  { when: ifRoute('A'), img: 's4-jin-a', bgm: 'door', amb: 'party', ...N('(제거)', 'You and Nyin stand blankly at Chloe’s door, the letter and gift for Chloe in your hands.') },
+  { when: ifRoute('A'), ...N('친구의 집에도 입장 기준이 있을 거라고는 미처 생각하지 못했다. \n‘이제 어떡하지?’', 'You never imagined even a friend’s home would have an entry requirement. Nyin quietly watches you, flustered.') },
   {
     when: ifRoute('A'), type: 'final', num: '⑨',
     options: [
