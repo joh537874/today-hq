@@ -293,7 +293,7 @@ const raw = [
   { type: 'route' },
   { chapter: 4, img: 's4-corridor', bgm: 'door', amb: 'hall', ...N('지하철에서 내려 클로이의 집으로 향한다.', 'Getting off the subway, you head to Chloe’s place.') },
   N('클로이의 집 앞에 도착한 당신은 초인종을 누르려다 문 옆에 붙은 패널을 발견한다. 패널에는 ‘입장 기준 HQ 75’라고 표시되어 있다.', 'Arriving at Chloe’s door, you reach for the bell and notice a panel beside it. It reads ‘Entry requirement: HQ 75.’', { img: 's4-panel', sfx: 'panel-no' }),
-  N('잠시 망설이던 당신은 초인종을 누른다. 곧 도어폰 너머로 클로이의 목소리가 들려온다.', 'After a moment’s hesitation, you ring the bell. Soon Chloe’s voice comes through the intercom.', { sfx: ['doorbell', 'intercom'] }),
+  N('잠시 망설이던 당신은 초인종을 누른다. 곧 도어폰 너머로 클로이의 목소리가 들려온다.', 'After a moment’s hesitation, you ring the bell. Soon Chloe’s voice comes through the intercom.', { img: 's4-panel-no', sfx: ['doorbell', 'intercom'] }),
   L('클로이', '“왔구나. …어, 잠깐만 너 HQ가…”', '“You’re here! ...Oh, wait, your HQ...”'),
   N('스피커 너머로 잠시 정적이 흐른다. 뒤쪽에서는 누군가 웃는 소리가 들려온다.', 'A brief silence comes through the speaker. Someone is laughing in the background.', { amb: 'party' }),
   L('클로이', '”미리 말했어야 했는데. 미안해. 그런데 너도 알잖아. 요즘은 HQ가 비슷한 사람들끼리 어울리는 게 당연하니까.”', '”I should\'ve told you earlier. Sorry. But you know how things are these days. People tend to stick with others who are on their level.”'),
