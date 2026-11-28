@@ -1192,6 +1192,13 @@ function BranchTree({ state, dispatch, onRestart, onCards }) {
   )
 }
 
+// 카드별 이미지 초점 위치 (objectPosition)
+const CARD_POS = {
+  adapter: '48% 30%',
+  insurgent: '55% 45%',
+  zealot: '58% 35%',
+  outlier: '42% 28%',
+}
 // 네 결말 카드. 누른 카드가 넓게 펼쳐지고, 내가 고른 결말에는 '내가 선택한 엔딩'이 붙는다.
 // 다른 결말을 펼친 상태에서 '이 엔딩 보기'를 누르면 그 결말 영상부터 재생한다.
 function Cards({ state, dispatch }) {
@@ -1206,37 +1213,30 @@ function Cards({ state, dispatch }) {
       {ENDING_ORDER.map((k) => {
         const end = ENDINGS[k]
         const on = open === k
-        const fade = `linear-gradient(180deg, ${end.fade[0]} ${end.fade[3]}, ${end.fade[1]}, ${end.fade[2]})`
+        const pos = CARD_POS[k] || 'center center'
+        // 열린 카드: fade 배열에서 그라데이션 조립 [시작색, ...중간색, 시작위치]
+        const openFade = (() => {
+          const a = [...end.fade]; const p = a.pop()
+          return `linear-gradient(180deg, ${a[0]} ${p}, ${a.slice(1).join(', ')})`
+        })()
         return (
           <div
             key={k}
             className={`card ${on ? 'open' : ''}`}
-            style={{ background: on ? end.card : end.dim }}
+            style={{ background: on ? '#0c0e12' : (end.dim || '#0c0e12') }}
             onClick={() => setOpen(k)}
           >
-            <div className="card-photo-wrap"
-              style={(() => { const s = on ? end.cardOpen : end.cardClosed; return s ? { width: s.width, height: s.height, left: s.left, top: s.top } : undefined })()}
-            >
-            <div className="card-photo" style={end.photoGradientOpen ? undefined : { mixBlendMode: 'luminosity' }}>
-              {(end.photoGradient || end.photoGradientOpen) && <div style={{ position: 'absolute', inset: 0, mixBlendMode: 'luminosity', backgroundImage: on ? (end.photoGradientOpen || end.photoGradient) : (end.photoGradientClosed || end.photoGradient) }} />}
-              <img src={`${BASE}ending/${end.cardPortrait || end.portrait}.jpg`} alt=""
-                style={(() => {
-                  const ci = on ? (end.cardImgOpen || end.cardImg) : (end.cardImgClosed || end.cardImg)
-                  const s = on ? end.cardOpen : end.cardClosed
-                  if (!ci || !s) return undefined
-                  if (ci.objectFit) return { width: '100%', height: '100%', objectFit: ci.objectFit, objectPosition: ci.objectPosition, mixBlendMode: 'luminosity' }
-                  const pct = (v) => typeof v === 'string' && v.endsWith('%')
-                  return {
-                    width:  pct(ci.width)  ? s.width  * parseFloat(ci.width)  / 100 : ci.width,
-                    height: pct(ci.height) ? s.height * parseFloat(ci.height) / 100 : ci.height,
-                    left:   pct(ci.left)   ? s.width  * parseFloat(ci.left)   / 100 : (ci.left || 0),
-                    top:    pct(ci.top)    ? s.height * parseFloat(ci.top)    / 100 : (ci.top || 0),
-                  }
-                })()}
+            <div className="card-photo-wrap">
+            <div className="card-photo" style={on ? undefined : { mixBlendMode: 'luminosity', opacity: 0.65 }}>
+              <img src={`${BASE}ending/${end.portrait}.jpg`} alt=""
+                style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: pos }}
               />
             </div>
             </div>
-            <div className="card-fade" style={{ backgroundImage: on ? fade : end.dimFade }} />
+            <div className="card-fade" style={{ backgroundImage: on
+              ? openFade
+              : `linear-gradient(180deg, transparent 20%, rgba(12,14,18,0.4) 50%, ${end.dim || '#0c0e12'} 85%)`
+            }} />
             {on ? (
               <div className="card-head">
                 {k === state.mine ? (

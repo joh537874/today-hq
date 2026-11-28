@@ -502,8 +502,7 @@ button { font: inherit; color: inherit; border: 0; background: none; }
 }
 .card.open { flex-basis: 724px; }
 .card-photo-wrap {
-  position: absolute; overflow: hidden;
-  transition: width 0.6s cubic-bezier(0.25, 0.6, 0.2, 1), height 0.6s cubic-bezier(0.25, 0.6, 0.2, 1), left 0.6s cubic-bezier(0.25, 0.6, 0.2, 1), top 0.6s cubic-bezier(0.25, 0.6, 0.2, 1);
+  position: absolute; inset: 0; overflow: hidden;
 }
 .card-photo img {
   -webkit-mask-image: linear-gradient(to bottom, black 85%, transparent 100%);
@@ -511,6 +510,7 @@ button { font: inherit; color: inherit; border: 0; background: none; }
 }
 .card-photo {
   position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+  transition: opacity 0.5s ease, mix-blend-mode 0s;
 }
 .card-photo img {
   position: absolute; max-width: none;
