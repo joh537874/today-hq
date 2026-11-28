@@ -524,8 +524,7 @@ button { font: inherit; color: inherit; border: 0; background: none; }
 /* 내가 도달한 결말(.mine)만 색을 띠고, 나머지는 펼쳐 보아도 흑백이다. 밝기는 그대로여서 글자 대비는 달라지지 않는다 */
 .card.gray { filter: grayscale(1); }
 .card-photo-wrap {
-  position: absolute; overflow: hidden;
-  transition: width 0.6s cubic-bezier(0.25, 0.6, 0.2, 1), height 0.6s cubic-bezier(0.25, 0.6, 0.2, 1), left 0.6s cubic-bezier(0.25, 0.6, 0.2, 1), top 0.6s cubic-bezier(0.25, 0.6, 0.2, 1);
+  position: absolute; inset: 0; overflow: hidden;
 }
 .card-photo img {
   -webkit-mask-image: linear-gradient(to bottom, black 85%, transparent 100%);
@@ -533,6 +532,7 @@ button { font: inherit; color: inherit; border: 0; background: none; }
 }
 .card-photo {
   position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+  transition: opacity 0.5s ease, mix-blend-mode 0s;
 }
 .card-photo img {
   position: absolute; max-width: none;

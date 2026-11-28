@@ -614,7 +614,7 @@ export const ENDINGS = {
   },
   // ── Figma 3122:2580 (결과) · 3122:2631 (카드) ──
   zealot: {
-    name: 'The Zealot', last: 'e-zealot-chloe', portrait: 'zealot', cardPortrait: 'zealot-card',
+    name: 'The Zealot', last: 'e-zealot-chloe', portrait: 'zealot',
     // 결과 화면 (Figma 3122:2580) — 174.9deg
     portraitStyle: { width: 1920, height: 1093, left: 0, top: -15 },
     photoGradient: 'linear-gradient(174.9deg, rgb(204,204,204) 36.15%, rgb(102,102,102) 96.92%, rgb(81,81,81) 109.64%)',
