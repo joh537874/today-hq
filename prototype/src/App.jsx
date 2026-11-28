@@ -936,8 +936,7 @@ function After({ state, dispatch }) {
   const [pressed, press] = usePress()
   const next = () => press('next', () => dispatch({ type: 'NEXT' }))
   useEffect(() => {
-    const t = setTimeout(() => dispatch({ type: 'NEXT' }), 4500)
-    return () => clearTimeout(t)
+    dispatch({ type: 'NEXT' })
   }, [])
   useKeys((e) => {
     if (e.code === 'Space' || e.code === 'Enter') next()
@@ -961,7 +960,6 @@ function ResultBack({ end }) {
   return (
     <>
       <div className="result-photo-wrap" style={ps ? { width: ps.width, height: ps.height, left: ps.left, top: ps.top } : undefined}>
-        {end.photoGradient && <div style={{ position: 'absolute', inset: 0, backgroundImage: end.photoGradient }} />}
         <img className="result-photo" src={`${BASE}ending/${end.portrait}.jpg`} alt="" />
       </div>
       <div className="result-tint" />
@@ -984,7 +982,6 @@ function Result({ state, dispatch }) {
     <div className="result" style={resultVars(end)}>
       <ResultBack end={end} />
       <ChapterTag chapter={5} />
-      <div className="result-quote" style={end.quotePos ? { left: end.quotePos.left, top: end.quotePos.top } : undefined}>{end.quote}</div>
       <footer className="caption-bar result-bar">
         <div className="result-text">
           <h1>{end.name}</h1>

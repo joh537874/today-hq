@@ -261,7 +261,7 @@ button { font: inherit; color: inherit; border: 0; background: none; }
 .options.final { left: 50%; top: 50%; transform: translate(-50%, -50%); }
 .option {
   display: flex; align-items: center; gap: 24px; text-align: left;
-  padding: 16px 24px; background-color: var(--panel); box-shadow: var(--shadow);
+  padding: 16px 27px 16px 24px; background-color: var(--panel); box-shadow: var(--shadow);
   backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
   font-size: 27px; color: var(--white);
   animation: caption-in 0.35s ease both;
@@ -329,7 +329,7 @@ button { font: inherit; color: inherit; border: 0; background: none; }
 /* ───────── 결과 화면 (2262) */
 .result { background: #000; }
 .result-photo-wrap {
-  position: absolute; mix-blend-mode: luminosity; pointer-events: none;
+  position: absolute; pointer-events: none;
   animation: photo-in 0.9s ease both;
 }
 .result-photo {

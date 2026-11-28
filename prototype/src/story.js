@@ -225,11 +225,11 @@ const raw = [
     ],
   },
   {
-    type: 'choice', id: 'c4', num: '④', axis: 'hq', bgm: 'day', amb: 'street-day', at: [1260, 420, 'right'],
+    type: 'choice', id: 'c4', num: '④', axis: 'hq', bgm: 'day', amb: 'street-day', at: [120, 560, 'left'],
     prompt: N('재이가 HQ 폐지 시위를 하고 있다.', 'Jae is protesting to abolish HQ.'),
     options: [
-      { text: '’그래도 인간다움을 판단할 기준은\n필요하지 않을까?’ 생각하며 지나친다.', sign: 1 },
-      { text: '’HQ 점수가 정말 한 사람의 인간다움을\n설명할 수 있을까?’ 의문이 든다.', sign: -1 },
+      { text: '‘그래도 인간다움을 판단할 기준은 필요하지 않을까?’ 생각하며 지나친다.', sign: 1 },
+      { text: '‘HQ 점수가 정말 한 사람의 인간다움을 설명할 수 있을까?’ 의문이 든다.', sign: -1 },
     ],
   },
   N('나란히 걷던 나인이 저녁 파티 이야기를 꺼낸다.', 'Walking side by side, Nyin brings up the party tonight.', { img: 's2-walk' }),
@@ -239,8 +239,8 @@ const raw = [
     type: 'choice', id: 'c5', num: '⑤', axis: 'ai', img: 's2-walk-nine', at: [380, 380, 'left'],
     prompt: L('나인', '“그럼 제가 클로이의 관심사를 기반으로 축하 대화를 시뮬레이션해 드릴까요? 제가 준비한 대사대로 말만 해도 그녀는 굉장히 좋아할 거예요.”', '“Would you like me to simulate a congratulatory conversation based on Chloe’s interests? If you just say the lines I’ve prepared, she’ll absolutely love it.”'),
     options: [
-      { text: '”좋아. 클로이가 요즘 뭘 좋아하는지부터\n알아봐 줘.”', sign: 1 },
-      { text: '”괜찮아. 이건 내가 직접 생각해야\n진심이 전해질 것 같아.”', sign: -1 },
+      { text: '”좋아. 클로이가 요즘 뭘 좋아하는지부터 알아봐 줘.”', sign: 1 },
+      { text: '“괜찮아. 이건 내가 직접 생각해야 진심이 전해질 것 같아.”', sign: -1 },
     ],
   },
   L('나인', '“알겠습니다.”', '“Okay.”'),
@@ -252,10 +252,10 @@ const raw = [
   L('AI 승객', '“괜찮아? 많이 놀랐지. 자, 이제 괜찮아. 울지 않아도 돼.”', '“Oh, are you alright? That must have startled you. There, there. You’re okay now.”'),
   N('이를 본 나인이 옆에서 조용히 말을 건넨다.', 'Seeing this, Nyin speaks quietly beside you.', { img: 's3-nine' }),
   {
-    type: 'choice', id: 'c6', num: '⑥', axis: 'ai', at: [320, 380, 'left'],
+    type: 'choice', id: 'c6', num: '⑥', axis: 'ai', at: [120, 480, 'left'],
     prompt: L('나인', '“참 다정하네요.”', '“He’s very kind.”'),
     options: [
-      { text: '”그러게. 정말 다정하다.\n나도 좀 배워야겠어.”', sign: 1 },
+      { text: '“그러게. 정말 다정하다. 나도 좀 배워야겠어.”', sign: 1 },
       { text: '“우는 아이를 보면 달래 주도록 학습된 것뿐이지.”', sign: -1 },
     ],
   },
@@ -283,7 +283,7 @@ const raw = [
     ],
   },
   {
-    type: 'choice', id: 'c7', num: '⑦', axis: 'ai', img: 's3-julian', at: [1290, 330, 'right'], bgm: 'evening', amb: 'subway-ride',
+    type: 'choice', id: 'c7', num: '⑦', axis: 'ai', img: 's3-julian', at: [200, 400, 'left'], bgm: 'evening', amb: 'subway-ride',
     prompt: L('줄리안', '“AI의 발전은 축복이 아니라 위협일 뿐이야. 인간을 닮아 갈수록 그 위험성은 커지는 법이지.”', '“AI’s progress isn’t a blessing. It’s a threat. The more it resembles us, the more dangerous it gets.”'),
     options: [
       { text: '“글쎄, 나는 나인 덕분에 훨씬 편해졌어.”', sign: 1 },
@@ -566,7 +566,7 @@ export const ENDINGS = {
   adapter: {
     name: 'The Adapter', last: 'e-adapter-party', portrait: 'adapter',
     // 결과 화면 (Figma 3122:2544)
-    portraitStyle: { width: 3026, height: 1704, left: -792, top: -279 },
+    portraitStyle: { width: 2013, height: 1132, left: -46, top: -26 },
     quotePos: { left: 1218, top: 299 },
     tint: 'rgba(174,234,237,0.25)', base: 'rgb(100,152,174)',
     desc: 'AI와 함께 살며 기준에 맞춰 나를 바꿔 가는 사람',
@@ -585,7 +585,7 @@ export const ENDINGS = {
   insurgent: {
     name: 'The Insurgent', last: 'e-mail', portrait: 'insurgent',
     // 결과 화면 (Figma 3122:2562)
-    portraitStyle: { width: 2381, height: 1770, left: -287, top: -380 },
+    portraitStyle: { width: 1920, height: 1077, left: 0, top: 0 },
     quotePos: { left: 1195, top: 389 },
     tint: 'rgba(174,234,237,0.25)', base: 'rgb(100,152,174)',
     desc: '나를 규정하는 기준 자체를 무너뜨리려는 사람',
@@ -605,7 +605,7 @@ export const ENDINGS = {
   zealot: {
     name: 'The Zealot', last: 'e-zealot-chloe', portrait: 'zealot', cardPortrait: 'zealot-card',
     // 결과 화면 (Figma 3122:2580) — 174.9deg
-    portraitStyle: { width: 2009, height: 1615, left: -57, top: -276 },
+    portraitStyle: { width: 1920, height: 1093, left: 0, top: -15 },
     photoGradient: 'linear-gradient(174.9deg, rgb(204,204,204) 36.15%, rgb(102,102,102) 96.92%, rgb(81,81,81) 109.64%)',
     quotePos: { left: 1218, top: 349 },
     tint: 'rgba(174,234,237,0.25)', base: 'rgb(100,152,174)',
@@ -627,7 +627,7 @@ export const ENDINGS = {
   outlier: {
     name: 'The Outlier', last: 'e-outlier-up', portrait: 'outlier',
     // 결과 화면 (Figma 3122:2598)
-    portraitStyle: { width: 3217, height: 1644, left: -910, top: -236 },
+    portraitStyle: { width: 1920, height: 1080, left: 0, top: 0 },
     quotePos: { left: 1207, top: 409 },
     tint: 'rgba(174,234,237,0.25)', base: 'rgb(100,152,174)',
     desc: '기준 밖으로 밀려나 점수 없이 사는 사람',
