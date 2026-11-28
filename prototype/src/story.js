@@ -252,7 +252,7 @@ const raw = [
   // ───────── 3장 · 지하철 · 저녁
   { chapter: 3, img: 's3-subway', bgm: 'evening', amb: 'subway-ride', ...N('잠시 후, 나인과 클로이의 집으로 향하는 지하철에 탔다.', 'Later that evening, you and Nyin are on the subway to Chloe’s place.') },
   N('맞은편에 앉아 있던 아이가 갑자기 울음을 터뜨린다.', 'A child sitting across from you suddenly bursts into tears.', { sfx: 'child-cry' }),
-  N('가장 먼저 움직인 것은 옆자리의 AI 승객이었다. AI 승객은 익숙한 듯 아이에게 몸을 기울여 다정하게 말을 건넨다.', 'The first to move is the AI passenger in the next seat, HQ 90 shown above its head. It leans toward the child as if used to this and speaks gently.', { img: 's3-passenger' }),
+  N('가장 먼저 움직인 것은 옆자리의 AI 승객이었다. AI 승객은 익숙한 듯 아이에게 몸을 기울여 다정하게 말을 건냈다', 'The first to move is the AI passenger in the next seat, HQ 90 shown above its head. It leans toward the child as if used to this and speaks gently.', { img: 's3-passenger' }),
   N('이를 본 나인이 옆에서 조용히 말을 건넨다.', 'Seeing this, Nyin speaks quietly beside you.', { img: 's3-nine' }),
   {
     // hold: 대사가 먼저 뜨고, 계속하기(Space·Enter·클릭)를 한 번 누른 뒤에 선택지가 뜬다.

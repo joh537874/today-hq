@@ -5,9 +5,10 @@ const VOL = { bgm: 0.35, amb: 0.22, sfx: 0.7, vib: 0.8 }
 const FADE_MS = 1000
 // 파일별 보정 배율. 측정 음량(LUFS)이 기준 -20보다 큰 음원만 기준에 맞춰 줄인다(2026-11-28 ebur128 측정).
 // 예: vibrate -3.1 LUFS → 약 -17dB, call-connect -8.8 LUFS → 약 -11dB.
-const LUFS = { vibrate: -3.1, 'call-connect': -8.8, 'child-cry': -15.4, phone: -16.9, news: -17.1, humeter: -18.4 }
+const LUFS = { vibrate: -3.1, 'call-connect': -8.8, 'child-cry': -15.4, phone: -16.9, news: -17.1, humeter: -18.4, living: -18.8, morning: -19.1, pen: -21.1 }
 // 기준보다 크게 들려야 하는 음원의 목표 음량. 아이 울음은 장면의 사건이라 기준보다 6dB 크게 낸다(2026-11-29 새 음원 -15.4 LUFS 측정).
-const TARGET = { 'child-cry': -14 }
+// 펜 긁는 소리(pen)는 귀에 거슬려 기준보다 12dB 작게 낸다(재생 음량 약 4분의 1).
+const TARGET = { 'child-cry': -14, pen: -32 }
 const gain = (name) => (LUFS[name] ? Math.pow(10, ((TARGET[name] ?? -20) - LUFS[name]) / 20) : 1)
 let muted = false
 export const isMuted = () => muted
@@ -141,7 +142,27 @@ function key() {
 // 합성음 크기. 이전 값은 띵 0.035, 타자 0.018로 배경음에 묻혀 거의 들리지 않았다.
 const PING_VOL = 0.16
 const TICK_VOL = 0.11
+// HQ 카드가 떠오를 때의 부드러운 '띠이잉'. 음이 천천히 차올랐다가(0.12초) 길게 사라진다(1.6초).
+// 맑은 음 셋(으뜸음·5도·옥타브)을 조금씩 어긋나게 겹쳐 유리 같은 울림을 낸다.
+function chime() {
+  const c = ac()
+  if (!c || muted) return
+  const t = c.currentTime
+  ;[[784, 0.11, 0], [1175, 0.06, 0.05], [1568, 0.035, 0.1]].forEach(([f, vol, at]) => {
+    const o = c.createOscillator()
+    const g = c.createGain()
+    o.type = 'sine'
+    o.frequency.setValueAtTime(f, t + at)
+    g.gain.setValueAtTime(0.0001, t + at)
+    g.gain.exponentialRampToValueAtTime(vol, t + at + 0.12)
+    g.gain.exponentialRampToValueAtTime(0.0001, t + at + 1.6)
+    o.connect(g).connect(c.destination)
+    o.start(t + at)
+    o.stop(t + at + 1.7)
+  })
+}
 export const ui = {
+  chime,
   // 대사가 시작될 때 '띵' 한 번. 높은 음 두 개를 겹쳐 맑게, 0.6초 안에 사라진다.
   ping: () => { tone({ f0: 1320, vol: PING_VOL, dur: 0.6 }); tone({ f0: 1980, vol: PING_VOL * 0.35, dur: 0.35 }) },
   // 내레이션 글자가 찍힐 때의 타자기 글쇠 소리.

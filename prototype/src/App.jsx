@@ -156,7 +156,8 @@ function AppInner() {
     setBgm(beat.bgm)
     setAmb(beat.amb)
     setVib(beat.vib ? 'vibrate' : null)
-    sfx(beat.sfx)
+    // HQ 카드가 뜨는 비트의 효과음은 카드가 뜨는 순간에 낸다(Hud)
+    if (!beat.hud) sfx(beat.sfx)
   }, [state.started, state.idx])
 
   // 이름 입력 중에는 ← 키를 글자 지우기로 쓰므로 버튼을 두지 않는다. 영상·나레이션은 되돌리기가 없다.
@@ -395,7 +396,13 @@ function Sentences({ full, shown = full.length }) {
 }
 
 // 휴미터 알림. 대본의 '(▼9) · 관리국 기준 갱신' 같은 화면 표시를 대사 대신 화면 가운데 유리 카드로 띄운다.
-function Hud({ hq, delta, note }) {
+// 방 컷이 먼저 다 뜬 뒤(HUD_DELAY) 부드러운 '띠이잉' 소리와 함께 천천히 떠오른다. 그 비트의 효과음(휴미터)도 같이 낸다.
+const HUD_DELAY = 1400
+function Hud({ hq, delta, note, sound }) {
+  useEffect(() => {
+    const t = setTimeout(() => { ui.chime(); sfx(sound) }, HUD_DELAY)
+    return () => clearTimeout(t)
+  }, [])
   return (
     <div className="hud">
       <span className="hud-label">HQ</span>
@@ -613,14 +620,17 @@ function VoiceOver({ beat, dispatch, muted }) {
 
 // 검은 화면 안내. 정해진 시간이 지나면 넘어가고, 클릭·Space·Enter로 바로 넘길 수 있다.
 function Notice({ beat, dispatch }) {
+  const [out, setOut] = useState(false)
   const next = () => dispatch({ type: 'NEXT' })
+  // 글자가 먼저 사라진 뒤(0.7초) 넘어간다. 다음 화면(이름 입력)도 검은 화면이라 끊김 없이 이어진다.
+  const leave = () => { setOut(true); setTimeout(next, 700) }
   useEffect(() => {
-    const t = setTimeout(next, beat.ms ?? 5000)
+    const t = setTimeout(leave, (beat.ms ?? 5000) - 700)
     return () => clearTimeout(t)
   }, [])
-  useKeys((e) => { if (e.code === 'Space' || e.code === 'Enter') next() })
+  useKeys((e) => { if ((e.code === 'Space' || e.code === 'Enter') && !out) leave() })
   return (
-    <div className="notice" onClick={next}>
+    <div className={`notice ${out ? 'out' : ''}`} onClick={() => !out && leave()}>
       <div className="notice-body">
         <h2>{beat.title}</h2>
         <p>{beat.lines.map((l, i) => <span key={i}>{l}</span>)}</p>
@@ -654,11 +664,10 @@ function NameEntry({ beat, onDone }) {
       <p className="name-q">당신의 이름을 알려주세요.</p>
       <img className="name-fig" src={`${BASE}${beat.bg}`} alt="" />
       <input
-        ref={ref} className="name-input" value={name} maxLength={NAME_MAX} placeholder={DEFAULT_NAME}
+        ref={ref} className="name-input" value={name} maxLength={NAME_MAX}
         spellCheck={false} autoComplete="off" aria-label="이름"
         onChange={(e) => setName(e.target.value)} onKeyDown={onKeyDown}
       />
-      <button className={`name-ok ${pressed === 'ok' ? 'on' : ''}`} onClick={(e) => { e.stopPropagation(); done() }}>Enter</button>
     </div>
   )
 }
@@ -702,7 +711,7 @@ function Film({ state, beat, dispatch }) {
   const isLine = beat.type === 'line' || beat.prompt?.type === 'line'
   const isNarr = beat.type === 'narr'
   useEffect(() => {
-    if (isLine) ui.ping()
+    if (isLine && !beat.hud) ui.ping()
   }, [state.idx])
   const shown = typing.text.length
   useEffect(() => {
@@ -798,9 +807,11 @@ function Film({ state, beat, dispatch }) {
       <Photo name={beat.img} overlay={scan && <Scanner key={state.idx} {...scan} p={scanP} done={scanned} onDown={startScan} />}
         vid={beat.vid} onVidEnd={beat.type === 'clip' ? () => setTimeout(() => dispatch({ type: 'NEXT' }), 600) : undefined} />
       {/* 배경 영상(beat.vid)은 Photo의 컷 층 안에서 그린다(다음 컷으로 넘어갈 때 마지막 장면을 유지) */}
-      {!isFinal && <ChapterTag chapter={beat.chapter} />}
+      {/* 최종 선택(Figma 3372:924): 컷을 흐리고 아래로 어두워지는 막을 덮은 뒤, 가운데에 Fin.과 선택지 두 개를 나란히 둔다 */}
+      {isFinal && <img className="final-shade" src={`${BASE}ui/final-shade.png`} alt="" />}
+      <ChapterTag chapter={beat.chapter} />
 
-      {beat.hud && <Hud {...beat.hud} />}
+      {beat.hud && <Hud key={state.idx} {...beat.hud} sound={beat.sfx} />}
       {(beat.type === 'call' || beat.call) && <CallCard key="call" beat={beat} idx={state.idx} dispatch={dispatch} />}
       {(beat.type === 'choice' || isFinal) && !waiting && <Options key={state.idx} final={isFinal} at={beat.at} options={beat.options} chosen={chosen} onPick={pick} />}
 
@@ -1003,12 +1014,15 @@ function Options({ options, onPick, chosen = null, final = false, at = null }) {
   const style = at ? { left: at[0], top: at[1], '--from': at[2] === 'left' ? '28px' : '-28px' } : undefined
   return (
     <div className={`options ${final ? 'final' : ''} ${at ? 'placed' : ''} ${chosen !== null ? 'picked' : ''}`} style={style}>
-      {options.map((o, i) => (
-        <button key={i} className={`option ${chosen === i ? 'on' : ''}`} onClick={(e) => { e.stopPropagation(); origin(e); onPick(i) }}>
-          <span className="num">{i + 1}</span>
-          <span className="txt">{o.text}</span>
-        </button>
-      ))}
+      {final && <p className="fin">Fin.</p>}
+      <div className="options-list">
+        {options.map((o, i) => (
+          <button key={i} className={`option ${chosen === i ? 'on' : ''}`} onClick={(e) => { e.stopPropagation(); origin(e); onPick(i) }}>
+            <span className="num">{i + 1}</span>
+            <span className="txt">{o.text}</span>
+          </button>
+        ))}
+      </div>
     </div>
   )
 }
@@ -1304,13 +1318,12 @@ function Cards({ state, dispatch }) {
           const a = [...end.fade]; const p = a.pop()
           return `linear-gradient(180deg, ${a[0]} ${p}, ${a.slice(1).join(', ')})`
         })()
-        // 내가 도달한 결말만 색을 띤다(접혀 있어도 색을 쓴다). 나머지는 펼쳐 보아도 흑백이다(.card.gray).
-        const mine = k === state.mine
-        const lit = on || mine
+        // 펼친(선택된) 카드만 색을 띠고, 접힌 카드는 어둡게 가라앉는다(Figma 카드 디자인 그대로).
+        const lit = on
         return (
           <div
             key={k}
-            className={`card ${on ? 'open' : ''} ${mine ? 'mine' : 'gray'}`}
+            className={`card ${on ? 'open' : ''}`}
             style={{ background: lit ? '#0c0e12' : (end.dim || '#0c0e12') }}
             onClick={() => setOpen(k)}
           >
