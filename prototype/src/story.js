@@ -64,13 +64,25 @@ const ifFinal = (k) => (s) => s.final === k
 
 const raw = [
   // ───────── 1장 · 프롤로그 (선택 없음)
-  // 오프닝 영상(자막 포함, 38.4초). 끝나면 검은 화면에 나레이션 목소리와 자막만 이어진다.
+  // 오프닝 영상(38.4초). 끝나면 검은 화면에 나레이션 목소리와 자막만 이어진다.
   // 플레이 방법 안내. 검은 화면에 5초 동안 띄운 뒤 오프닝 영상으로 넘어간다.
   {
     chapter: 1, type: 'notice', title: 'How To Play', ms: 5000, bgm: 'night', // 타이틀 배경음이 안내 화면까지 이어진다
     lines: ['지금부터, 이야기는 당신의 선택으로 이어집니다.', '정답은 없습니다. 당신의 생각에 더 가까운 쪽을 고르세요.'],
   },
-  { type: 'video', src: 'opening/prologue.mp4', bgm: null },
+  // 자막은 영상에 굽지 않고 코드로 얹는다. 시점은 예전에 영상에 구워져 있던 자막이 뜨고 지던 때를 재서 옮겼다(media-src/subtitle-removal).
+  // 흰 배경 구간(18~27초)의 자막은 tone: 'dark'로 어두운 글씨를 쓴다.
+  {
+    type: 'video', src: 'opening/prologue.mp4', bgm: null,
+    cues: [
+      { at: 0.5, to: 4.25, text: '2030년대, AI는 우리가 알던 인류의 삶을 바꾸어 놓았습니다.', en: 'In the 2030s, AI transformed human life as we knew it.' },
+      { at: 4.5, to: 9.85, text: '인간을 훨씬 뛰어넘는 능력으로,\nAI는 전례 없는 편리함과 풍요를 가져왔습니다.', en: 'With abilities far beyond our own, AI brought unprecedented convenience and abundance.' },
+      { at: 9.95, to: 17.3, text: 'AI가 인간처럼 보고, 말하고, 감정까지 이해하기 시작하자,\n사람들은 AI와 관계를 맺고 감정을 나누는 데 익숙해졌습니다.', en: 'As AI began to look, speak, and even understand emotions like humans, people grew accustomed to forming relationships and sharing feelings with them.' },
+      { at: 18.0, to: 22.7, tone: 'dark', text: 'AI를 동등한 존재로 받아들이지 못한 사람들은 선을 그을 방법을 찾았고,\n그렇게 HQ가 탄생했습니다.', en: 'Unwilling to accept AI as equals, people sought a way to draw the line, and so HQ was born.' },
+      { at: 22.85, to: 27.0, tone: 'dark', text: 'HQ는 한 사람이 얼마나 인간다운지를\n0부터 100까지의 수치로 나타낸 척도입니다.', en: 'HQ is a measure of how human-like someone is, expressed on a scale from zero to one hundred.' },
+      { at: 27.7, to: 37.3, text: '이를 산정하기 위해 HQ 관리국은 귀 뒤에 착용하는 휴미터를 개발했습니다.\n휴미터는 말과 행동, 표정을 분석해 HQ를 실시간으로 측정합니다.', en: 'To calculate it, the HQ Bureau developed the Humeter, a device worn behind the ear that analyzes words, actions, and facial expressions to determine HQ in real time.' },
+    ],
+  },
   {
     type: 'voice', audio: 'opening/after.mp3',
     // ElevenLabs Brian(eleven_v3, 숨 한 번 + 속삭임), 앞 1초 정적, 배경음은 아주 작게.
@@ -294,13 +306,20 @@ const raw = [
   { chapter: 4, img: 's4-corridor', bgm: 'door', amb: 'hall', ...N('지하철에서 내려 클로이의 집으로 향한다.', 'Getting off the subway, you head to Chloe’s place.') },
   N('클로이의 집 앞에 도착한 당신은 초인종을 누르려다 문 옆에 붙은 패널을 발견한다. 패널에는 ‘입장 기준 HQ 75’라고 표시되어 있다.', 'Arriving at Chloe’s door, you reach for the bell and notice a panel beside it. It reads ‘Entry requirement: HQ 75.’', { img: 's4-panel', sfx: 'panel-no' }),
   N('잠시 망설이던 당신은 초인종을 누른다. 곧 도어폰 너머로 클로이의 목소리가 들려온다.', 'After a moment’s hesitation, you ring the bell. Soon Chloe’s voice comes through the intercom.', { sfx: ['doorbell', 'intercom'] }),
-  L('클로이', '“왔구나. …어, 잠깐만 너 HQ가…”', '“You’re here! ...Oh, wait, your HQ...”'),
-  N('스피커 너머로 잠시 정적이 흐른다. 뒤쪽에서는 누군가 웃는 소리가 들려온다.', 'A brief silence comes through the speaker. Someone is laughing in the background.', { amb: 'party' }),
-  L('클로이', '“미리 말했어야 했는데. 미안해. 그런데 너도 알잖아. 요즘은 HQ가 비슷한 사람들끼리 어울리는 게 당연하니까. 우리도 나름 기준이 있는데, 너 하나 때문에 바꾸긴 좀 그렇잖아?”', '“I should have told you earlier. I’m sorry. But you know how it is. These days, people with similar HQ stick together. We have our own standard, and it’s a bit much to change it just for you, right?”'),
-  L('클로이', '“다른 애들도 별로 내키지 않는 눈치고…… HQ 조금만 더 올려서 다시 오면 안 될까?”', '“The others don’t seem too keen either... Could you raise your HQ a little and come back?”'),
+  // 도어폰 화면 속 클로이 영상(20초). 말소리는 영어이고, 한글 자막을 말소리에 맞춰 얹는다(media-src/endings/build.sh).
+  {
+    type: 'video', src: 'scene/chloe-interphone.mp4', bgm: null, amb: null,
+    cues: [
+      { at: 0.5, to: 3.9, text: '“왔구나. …어, 잠깐만 너 HQ가…”', en: '“You’re here? Oh, wait, your HQ...”' },
+      { at: 6.0, to: 8.6, text: '“미리 말했어야 했는데. 미안해.”', en: '“I should have told you earlier. Sorry.”' },
+      { at: 9.1, to: 11.5, text: '“그런데 너도 알잖아, 요즘 어떤지.”', en: '“But you know how things are these days.”' },
+      { at: 11.6, to: 14.0, text: '“HQ가 비슷한 사람들끼리 어울리는 게 당연하니까.”', en: '“People tend to stick with others who are on their level.”' },
+      { at: 14.8, to: 17.8, text: '“HQ 조금만 더 올려서 다시 오면 안 될까?”', en: '“Could you raise your HQ a little and come back?”' },
+    ],
+  },
 
   // Route A · AI를 인정한 사람들
-  { when: ifRoute('A'), img: 's4-jin-a', ...N('당신과 나인은 클로이의 집 앞에 멍하니 서 있다. 손에는 클로이에게 전할 편지와 선물이 들려 있다.', 'You and Nyin stand blankly at Chloe’s door, the letter and gift for Chloe in your hands.') },
+  { when: ifRoute('A'), img: 's4-jin-a', bgm: 'door', amb: 'party', ...N('당신과 나인은 클로이의 집 앞에 멍하니 서 있다. 손에는 클로이에게 전할 편지와 선물이 들려 있다.', 'You and Nyin stand blankly at Chloe’s door, the letter and gift for Chloe in your hands.') },
   { when: ifRoute('A'), ...N('친구의 집에도 입장 기준이 있을 거라고는 미처 생각하지 못했다. 당황한 당신을 나인은 옆에서 조용히 바라본다.', 'You never imagined even a friend’s home would have an entry requirement. Nyin quietly watches you, flustered.') },
   {
     when: ifRoute('A'), type: 'final', num: '⑨',
@@ -318,7 +337,7 @@ const raw = [
   { when: ifFinal('insurgent'), ...N('당신은 나인과 함께 발걸음을 돌려 집으로 향한다. 클로이에게 무시당한 건 여전히 마음에 걸리지만, 한편으로는 마음 한켠이 한결 가볍다.', 'You turn around and head home with Nyin. Being brushed off by Chloe still stings, but part of you feels lighter.') },
 
   // Route B · AI를 배척한 사람들
-  { when: ifRoute('B'), img: 's4-jin-b', ...N('당신과 나인은 클로이의 집 앞에 멍하니 서 있다. 손에는 클로이에게 전할 편지와 선물이 들려 있다.', 'You and Nyin stand blankly at Chloe’s door, the letter and gift for Chloe in your hands.') },
+  { when: ifRoute('B'), img: 's4-jin-b', bgm: 'door', amb: 'party', ...N('당신과 나인은 클로이의 집 앞에 멍하니 서 있다. 손에는 클로이에게 전할 편지와 선물이 들려 있다.', 'You and Nyin stand blankly at Chloe’s door, the letter and gift for Chloe in your hands.') },
   { when: ifRoute('B'), ...N('친구의 집에도 입장 기준이 있을 거라고는 미처 생각하지 못했다. 당황한 당신을 나인은 옆에서 조용히 바라본다.', 'You never imagined even a friend’s home would have an entry requirement. Nyin quietly watches you, flustered.') },
   { when: ifRoute('B'), img: 's3-julian', ...N('그때, 문득 헤어지기 전 줄리안이 했던 조언이 떠오른다.', 'Then you suddenly remember the advice Julian gave you before you parted.') },
   { when: ifRoute('B'), ...L('줄리안', '“친구로서 하는 충고야. 절대 저 깡통보다 HQ를 낮게 두지 마.”', '“I’m telling you this as a friend. Never let your HQ fall below that tin can’s.”', { via: '회상' }) },
@@ -339,21 +358,38 @@ const raw = [
   { when: ifFinal('outlier'), ...N('당신은 나인과 함께 발걸음을 돌려 집으로 향한다. 클로이에게 무시당한 건 여전히 마음에 걸리지만, 한편으로는 마음 한켠이 한결 가볍다.', 'You turn around and head home with Nyin. Being brushed off by Chloe still stings, but part of you feels lighter.') },
 
   // ───────── 5장 · 엔딩 (엔딩 영상 → 마지막 질문 → 결과 화면, Figma 2254 · 2255 · 2262)
-  { chapter: 5, when: ifFinal('adapter'), img: 'e-adapter-phone', bgm: 'end-adapter', amb: 'street-day', ...N('급하게 감동적인 영상을 찾아보고, 기부를 하고, 길에서 쓰레기를 줍는다.', '{name} rushes to watch moving videos, makes a donation, picks up trash on the street.') },
-  { when: ifFinal('adapter'), img: 'e-adapter-party', ...N('그렇게 애를 써서 들어간 클로이의 집. 당신은 점수를 겨우 올려 파티에 들어간다.', 'After all that effort, {name} barely raises the score and makes it into Chloe’s party.', { amb: 'party' }) },
-  { when: ifFinal('adapter'), ...N('쓸쓸한 당신의 뒷모습과 파티 소음이 교차된다.', '{name}’s lonely back cuts against the noise of the party.') },
+  // 결말 영상(32초). 포옹 장면에 영어 대사 두 마디가 있다(13.4~15.7초). 나머지는 음악만 있다.
+  {
+    chapter: 5, when: ifFinal('adapter'), type: 'video', src: 'scene/end-adapter.mp4', img: 'e-adapter-party', bgm: null, amb: null,
+    cues: [
+      { at: 13.3, to: 14.5, text: '“해냈어.”', en: '“I did it.”' },
+      { at: 14.6, to: 16.6, text: '“고마워, 나인.”', en: '“Thanks, Nyin.”' },
+      { at: 17.2, to: 23.2, text: '그렇게 애를 써서 들어간 클로이의 집.\n당신은 점수를 겨우 올려 파티에 들어간다.', en: 'After all that effort, {name} barely raises the score and makes it into Chloe’s party.' },
+      { at: 26.0, to: 31.6, text: '쓸쓸한 당신의 뒷모습과 파티 소음이 교차된다.', en: '{name}’s lonely back cuts against the noise of the party.' },
+    ],
+  },
 
   { chapter: 5, when: ifFinal('insurgent'), img: 'e-insurgent-sky', bgm: 'end-insurgent', amb: 'wind', ...N('하늘을 올려다보며 나인과 이야기를 나눈다. 바람과 온도를 느끼는 지금, 당신은 오히려 가장 사람답다고 느낀다.', 'Looking up at the sky, {name} talks with Nyin. Feeling the wind and the air, {name} feels more human than ever.') },
   { when: ifFinal('insurgent'), ...N('당신은 파티에 가지 않고 나인과 함께 집으로 돌아간다. 나인과 자신의 집에서 저녁을 보낸다.', '{name} skips the party and goes home with Nyin, spending the evening there together.') },
   { when: ifFinal('insurgent'), img: 'e-mail', ...N('편지는 다음 날 우편으로 보낸다.', 'The letter goes out by mail the next day.', { amb: null }) },
 
-  { chapter: 5, when: ifFinal('zealot'), img: 'e-zealot-hand', bgm: 'end-zealot', amb: 'hall', ...N('나인의 몸에서 휴미터를 꺼내 귀에 단다.', '{name} takes the Humeter out of Nyin and puts it on.') },
-  { when: ifFinal('zealot'), img: 'e-zealot-nine', ...N('당신은 파티에 들어가고, 꺼진 나인은 문 앞 바닥에 쓰러져 있다.', '{name} walks into the party, while Nyin lies switched off on the floor by the door.', { amb: 'party', sfx: 'shutdown' }) },
-  { when: ifFinal('zealot'), img: 'e-zealot-chloe', ...N('클로이가 편지를 읽다 눈물을 보여도 당신의 숫자는 그대로다.', 'Even as Chloe tears up reading the letter, {name}’s number doesn’t move.') },
+  // 결말 영상(28.5초). 대사 없이 음악만 있다.
+  {
+    chapter: 5, when: ifFinal('zealot'), type: 'video', src: 'scene/end-zealot.mp4', img: 'e-zealot-chloe', bgm: null, amb: null,
+    cues: [
+      { at: 0.6, to: 7.5, text: '나인의 몸에서 휴미터를 꺼내 귀에 단다.', en: '{name} takes the Humeter out of Nyin and puts it on.' },
+      { at: 18.6, to: 28.0, text: '당신은 파티에 들어가고,\n꺼진 나인은 문 앞 바닥에 쓰러져 있다.', en: '{name} walks into the party, while Nyin lies switched off on the floor by the door.' },
+    ],
+  },
 
-  { chapter: 5, when: ifFinal('outlier'), img: 'e-outlier-humeter', bgm: 'end-outlier', amb: 'hall', sfx: 'throw', ...N('당신은 자기 휴미터를 떼어 내고 던져 버린다.', '{name} pulls off the Humeter and throws it away.') },
-  { when: ifFinal('outlier'), img: 'e-outlier-sketch', ...N('그리고 한결 가벼운 얼굴로 그 자리를 떠난다.', 'And walks away, looking lighter.') },
-  { when: ifFinal('outlier'), img: 'e-outlier-up', ...N('머리 위 숫자가 사라지고, 당신은 편지를 주머니에 넣은 채 돌아선다.', 'The number overhead disappears. {name} turns away, the letter tucked in a pocket.') },
+  // 결말 영상(22초). 대사 없이 음악만 있다. 자막은 영상에 굽지 않고 코드로 얹는다(media-src/endings/build.sh).
+  {
+    chapter: 5, when: ifFinal('outlier'), type: 'video', src: 'scene/end-outlier.mp4', img: 'e-outlier-up', bgm: null, amb: null,
+    cues: [
+      { at: 0.6, to: 8.5, text: '당신은 자기 휴미터를 떼어 내고 던져 버린다.', en: '{name} pulls off the Humeter and throws it away.' },
+      { at: 12.3, to: 17.3, text: '그리고 한결 가벼운 얼굴로 그 자리를 떠난다.', en: 'And walks away, looking lighter.' },
+    ],
+  },
 
   { type: 'after', bgm: 'result', amb: null },
   { type: 'result', bgm: 'result', amb: null },
