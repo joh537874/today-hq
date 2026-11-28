@@ -146,9 +146,9 @@ const raw = [
   N('당신은 책상에 앉아 클로이에게 줄 편지를 쓸 준비를 한다.', 'You sit at the desk and get ready to write a letter to Chloe.', { img: 's2-letter', sfx: 'pen' }),
   L(ME, '“……실수로 잘못 적었어. 오늘은 되는 일이 없네.”', '“...I made a typo. Nothing seems to be going right today.”', { img: 's2-letter-write' }),
   L('나인', '“너무 신경 쓰지 마세요. 요즘은 실수가 오히려 HQ를 높여 준다는 얘기도 있던데요. AI는 실수를 하지 않으니까요.”', '“Don’t worry too much. I’ve heard that making mistakes might actually raise your HQ. After all, AIs aren’t supposed to make mistakes.”'),
-  L('나인', '“그래서 일부러 편지에 오타를 넣는 사람들도 있대요.”', '“Apparently, some people even put typos in their letters on purpose.”'),
-  L(ME, '“실수를 하면 HQ가 올라간다고?”', '“Making mistakes can raise your HQ?”'),
-  L('나인', '“그런 소문이 있어요.”', '“That’s what people are saying.”'),
+  L('나인', '”그래서 일부러 편지에 오타를 넣는 사람들도 있대요.”', '”Apparently, some people even put typos in their letters on purpose.”'),
+  L(ME, '“실수를 하면 HQ가 올라간다고?”', '"Making mistakes can raise your HQ?"'),
+  L('나인', '“그런 소문이 있어요.”', '"That’s what people are saying."'),
   N('편지를 쓰던 중, 당신은 방금 적은 문장에서 맞춤법이 틀린 부분을 발견한다. 지우개를 든 채 잠시 망설인다.', 'While writing, you notice a misspelling in the sentence you just wrote. You hesitate, eraser in hand.', { img: 's2-letter-write' }),
   {
     type: 'choice', id: 'c1', num: '①', axis: 'hq', img: 's2-letter-write', at: [1230, 560, 'right'],
@@ -172,8 +172,8 @@ const raw = [
     type: 'choice', id: 'c2', num: '②', axis: 'ai', at: [1140, 300, 'right'],
     prompt: L('나인', '“……괜찮아요?”', '“...Are you okay?”'),
     options: [
-      { text: '“하… 여긴 못 들어가겠네. 다른 곳을 찾아볼 수 있을까? 어디 갈 만한 데 있는지 알아봐 줘.”', sign: 1 },
-      { text: '‘AI는 들어갈 수 있는데, 사람은 안 된다는 거야?’ 생각한다.', sign: -1 },
+      { text: '“하… 여긴 못 들어가겠네. 다른 곳을 찾아볼 수 있을까?\n어디 갈 만한 데 있는지 알아봐 줘.”', sign: 1 },
+      { text: '‘AI는 들어갈 수 있는데,\n사람은 안 된다는 거야?’ 생각한다.', sign: -1 },
     ],
   },
   { when: ifPick('c2', 1), img: 's2-nine-after', ...L('나인', '“……어쩔 수 없네요. 다른 방법이 있는지 알아볼게요.”', '“...I suppose there’s no other choice. I’ll see if there’s another way.”') },
@@ -192,7 +192,7 @@ const raw = [
     prompt: L('AI 바리스타', '“……어머, 손님도 오늘 무슨 안 좋은 일 있으셨어요? 표정이 좀 어두우시네요.”', '“...Oh, did something happen today? You look a little down, too.”'),
     options: [
       { text: '“그러게요. 오늘 참… 기분이 안 좋은 하루네요.”', sign: 1 },
-      { text: 'AI가 기분을 느낀다는 말이 이상하게 느껴진다. 대충 고개를 끄덕이고 커피를 받아 든다.', sign: -1 },
+      { text: 'AI가 기분을 느낀다는 말이 이상하게 느껴진다.\n대충 고개를 끄덕이고 커피를 받아 든다.', sign: -1 },
     ],
   },
   { when: ifPick('c3', 1), img: 's2-barista-bye', ...L('AI 바리스타', '“그럼 휘핑크림 좀 더 올려 드릴까요? 달달한 거 먹으면 기분이 좀 나아질지도 모르잖아요.”', '“How about a little extra whipped cream? Something sweet might cheer you up.”') },
@@ -216,8 +216,8 @@ const raw = [
     type: 'choice', id: 'c4', num: '④', axis: 'hq', bgm: 'day', amb: 'street-day', at: [1260, 420, 'right'],
     prompt: N('재이가 HQ 폐지 시위를 하고 있다.', 'Jae is protesting to abolish HQ.'),
     options: [
-      { text: '‘그래도 인간다움을 판단할 기준은 필요하지 않을까?’ 생각하며 지나친다.', sign: 1 },
-      { text: '‘HQ 점수가 정말 한 사람의 인간다움을 설명할 수 있을까?’ 의문이 든다.', sign: -1 },
+      { text: '’그래도 인간다움을 판단할 기준은\n필요하지 않을까?’ 생각하며 지나친다.', sign: 1 },
+      { text: '’HQ 점수가 정말 한 사람의 인간다움을\n설명할 수 있을까?’ 의문이 든다.', sign: -1 },
     ],
   },
   N('나란히 걷던 나인이 저녁 파티 이야기를 꺼낸다.', 'Walking side by side, Nyin brings up the party tonight.', { img: 's2-walk' }),
@@ -227,8 +227,8 @@ const raw = [
     type: 'choice', id: 'c5', num: '⑤', axis: 'ai', img: 's2-walk-nine', at: [380, 380, 'left'],
     prompt: L('나인', '“그럼 제가 클로이의 관심사를 기반으로 축하 대화를 시뮬레이션해 드릴까요? 제가 준비한 대사대로 말만 해도 그녀는 굉장히 좋아할 거예요.”', '“Would you like me to simulate a congratulatory conversation based on Chloe’s interests? If you just say the lines I’ve prepared, she’ll absolutely love it.”'),
     options: [
-      { text: '“좋아. 클로이가 요즘 뭘 좋아하는지부터 알아봐 줘.”', sign: 1 },
-      { text: '“괜찮아. 이건 내가 직접 생각해야 진심이 전해질 것 같아.”', sign: -1 },
+      { text: '”좋아. 클로이가 요즘 뭘 좋아하는지부터\n알아봐 줘.”', sign: 1 },
+      { text: '”괜찮아. 이건 내가 직접 생각해야\n진심이 전해질 것 같아.”', sign: -1 },
     ],
   },
   L('나인', '“알겠습니다.”', '“Okay.”'),
@@ -243,7 +243,7 @@ const raw = [
     type: 'choice', id: 'c6', num: '⑥', axis: 'ai', at: [320, 380, 'left'],
     prompt: L('나인', '“참 다정하네요.”', '“He’s very kind.”'),
     options: [
-      { text: '“그러게. 정말 다정하다. 나도 좀 배워야겠어.”', sign: 1 },
+      { text: '”그러게. 정말 다정하다.\n나도 좀 배워야겠어.”', sign: 1 },
       { text: '“우는 아이를 보면 달래 주도록 학습된 것뿐이지.”', sign: -1 },
     ],
   },
@@ -275,7 +275,7 @@ const raw = [
     prompt: L('줄리안', '“AI의 발전은 축복이 아니라 위협일 뿐이야. 인간을 닮아 갈수록 그 위험성은 커지는 법이지.”', '“AI’s progress isn’t a blessing. It’s a threat. The more it resembles us, the more dangerous it gets.”'),
     options: [
       { text: '“글쎄, 나는 나인 덕분에 훨씬 편해졌어.”', sign: 1 },
-      { text: '‘정말 인간의 영역이 점점 위협받고 있는 걸까?’ 잠시 생각에 잠긴다.', sign: -1 },
+      { text: '’정말 인간의 영역이 점점\n위협받고 있는 걸까?’ 잠시 생각에 잠긴다.', sign: -1 },
     ],
   },
   N('당신이 내릴 즈음, 줄리안이 나인을 턱으로 가리키며 말한다.', 'As you are about to get off, Julian nods toward Nyin.', { img: 's3-julian-point' }),
@@ -284,7 +284,7 @@ const raw = [
     type: 'choice', id: 'c8', num: '⑧', axis: 'ai', at: [300, 380, 'left'],
     prompt: L('줄리안', '“그 깡통이랑 그만 어울려. 진심으로 하는 말이야. 언젠가는 후회하게 될 거야. 결국 우리 자리를 빼앗으려 들 테니까.”', '“Stop hanging around with that tin can. I’m serious. You’ll regret it someday. They’re going to take our place.”'),
     options: [
-      { text: '“AI한테 도움받는 거랑 사람한테 도움받는 거랑 뭐가 달라?”', sign: 1 },
+      { text: '”AI한테 도움받는 거랑\n사람한테 도움받는 거랑 뭐가 달라?”', sign: 1 },
       { text: '대답하지 않고 나인과 조금 거리를 두고 걷는다.', sign: -1 },
     ],
   },
