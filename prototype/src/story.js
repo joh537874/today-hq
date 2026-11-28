@@ -563,7 +563,7 @@ export const ENDINGS = {
   adapter: {
     name: 'The Adapter', last: 'e-adapter-party', portrait: 'adapter',
     // 결과 화면 (Figma 3122:2544)
-    portraitStyle: { width: 3026, height: 1704, left: -792, top: -279 },
+    portraitStyle: { width: 2013, height: 1132, left: -46, top: -26 },
     quotePos: { left: 1218, top: 299 },
     tint: 'rgba(174,234,237,0.25)', base: 'rgb(100,152,174)',
     desc: 'AI와 함께 살며 기준에 맞춰 나를 바꿔 가는 사람',
@@ -582,7 +582,7 @@ export const ENDINGS = {
   insurgent: {
     name: 'The Insurgent', last: 'e-mail', portrait: 'insurgent',
     // 결과 화면 (Figma 3122:2562)
-    portraitStyle: { width: 2381, height: 1770, left: -287, top: -380 },
+    portraitStyle: { width: 1920, height: 1077, left: 0, top: 0 },
     quotePos: { left: 1195, top: 389 },
     tint: 'rgba(174,234,237,0.25)', base: 'rgb(100,152,174)',
     desc: '나를 규정하는 기준 자체를 무너뜨리려는 사람',
@@ -602,7 +602,7 @@ export const ENDINGS = {
   zealot: {
     name: 'The Zealot', last: 'e-zealot-chloe', portrait: 'zealot', cardPortrait: 'zealot-card',
     // 결과 화면 (Figma 3122:2580) — 174.9deg
-    portraitStyle: { width: 2009, height: 1615, left: -57, top: -276 },
+    portraitStyle: { width: 1920, height: 1093, left: 0, top: -15 },
     photoGradient: 'linear-gradient(174.9deg, rgb(204,204,204) 36.15%, rgb(102,102,102) 96.92%, rgb(81,81,81) 109.64%)',
     quotePos: { left: 1218, top: 349 },
     tint: 'rgba(174,234,237,0.25)', base: 'rgb(100,152,174)',
@@ -624,7 +624,7 @@ export const ENDINGS = {
   outlier: {
     name: 'The Outlier', last: 'e-outlier-up', portrait: 'outlier',
     // 결과 화면 (Figma 3122:2598)
-    portraitStyle: { width: 3217, height: 1644, left: -910, top: -236 },
+    portraitStyle: { width: 1920, height: 1080, left: 0, top: 0 },
     quotePos: { left: 1207, top: 409 },
     tint: 'rgba(174,234,237,0.25)', base: 'rgb(100,152,174)',
     desc: '기준 밖으로 밀려나 점수 없이 사는 사람',
