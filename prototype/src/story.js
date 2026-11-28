@@ -312,8 +312,8 @@ const raw = [
     cues: [
       { at: 0.5, to: 3.9, text: '“왔구나. …어, 잠깐만 너 HQ가…”', en: '“You’re here? Oh, wait, your HQ...”' },
       { at: 6.0, to: 8.6, text: '“미리 말했어야 했는데. 미안해.”', en: '“I should have told you earlier. Sorry.”' },
-      { at: 9.1, to: 11.5, text: '“그런데 너도 알잖아, 요즘 어떤지.”', en: '“But you know how things are these days.”' },
-      { at: 11.6, to: 14.0, text: '“HQ가 비슷한 사람들끼리 어울리는 게 당연하니까.”', en: '“People tend to stick with others who are on their level.”' },
+      { at: 9.1, to: 11.5, text: '“그런데 너도 알잖아.”', en: '“But you know how things are these days.”' },
+      { at: 11.6, to: 14.0, text: '“요즘은 HQ가 비슷한 사람들끼리 어울리는 게 당연하니까.”', en: '“People tend to stick with others who are on their level.”' },
       { at: 14.8, to: 17.8, text: '“HQ 조금만 더 올려서 다시 오면 안 될까?”', en: '“Could you raise your HQ a little and come back?”' },
     ],
   },
