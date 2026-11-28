@@ -64,13 +64,25 @@ const ifFinal = (k) => (s) => s.final === k
 
 const raw = [
   // ───────── 1장 · 프롤로그 (선택 없음)
-  // 오프닝 영상(자막 포함, 38.4초). 끝나면 검은 화면에 나레이션 목소리와 자막만 이어진다.
+  // 오프닝 영상(38.4초). 끝나면 검은 화면에 나레이션 목소리와 자막만 이어진다.
   // 플레이 방법 안내. 검은 화면에 5초 동안 띄운 뒤 오프닝 영상으로 넘어간다.
   {
     chapter: 1, type: 'notice', title: 'How To Play', ms: 5000, bgm: 'night', // 타이틀 배경음이 안내 화면까지 이어진다
     lines: ['지금부터, 이야기는 당신의 선택으로 이어집니다.', '정답은 없습니다. 당신의 생각에 더 가까운 쪽을 고르세요.'],
   },
-  { type: 'video', src: 'opening/prologue.mp4', bgm: null },
+  // 자막은 영상에 굽지 않고 코드로 얹는다. 시점은 예전에 영상에 구워져 있던 자막이 뜨고 지던 때를 재서 옮겼다(media-src/subtitle-removal).
+  // 흰 배경 구간(18~27초)의 자막은 tone: 'dark'로 어두운 글씨를 쓴다.
+  {
+    type: 'video', src: 'opening/prologue.mp4', bgm: null,
+    cues: [
+      { at: 0.5, to: 4.25, text: '2030년대, AI는 우리가 알던 인류의 삶을 바꾸어 놓았습니다.', en: 'In the 2030s, AI transformed human life as we knew it.' },
+      { at: 4.5, to: 9.85, text: '인간을 훨씬 뛰어넘는 능력으로,\nAI는 전례 없는 편리함과 풍요를 가져왔습니다.', en: 'With abilities far beyond our own, AI brought unprecedented convenience and abundance.' },
+      { at: 9.95, to: 17.3, text: 'AI가 인간처럼 보고, 말하고, 감정까지 이해하기 시작하자,\n사람들은 AI와 관계를 맺고 감정을 나누는 데 익숙해졌습니다.', en: 'As AI began to look, speak, and even understand emotions like humans, people grew accustomed to forming relationships and sharing feelings with them.' },
+      { at: 18.0, to: 22.7, tone: 'dark', text: 'AI를 동등한 존재로 받아들이지 못한 사람들은 선을 그을 방법을 찾았고,\n그렇게 HQ가 탄생했습니다.', en: 'Unwilling to accept AI as equals, people sought a way to draw the line, and so HQ was born.' },
+      { at: 22.85, to: 27.0, tone: 'dark', text: 'HQ는 한 사람이 얼마나 인간다운지를\n0부터 100까지의 수치로 나타낸 척도입니다.', en: 'HQ is a measure of how human-like someone is, expressed on a scale from zero to one hundred.' },
+      { at: 27.7, to: 37.3, text: '이를 산정하기 위해 HQ 관리국은 귀 뒤에 착용하는 휴미터를 개발했습니다.\n휴미터는 말과 행동, 표정을 분석해 HQ를 실시간으로 측정합니다.', en: 'To calculate it, the HQ Bureau developed the Humeter, a device worn behind the ear that analyzes words, actions, and facial expressions to determine HQ in real time.' },
+    ],
+  },
   {
     type: 'voice', audio: 'opening/after.mp3',
     // ElevenLabs Brian(eleven_v3, 숨 한 번 + 속삭임), 앞 1초 정적, 배경음은 아주 작게.
