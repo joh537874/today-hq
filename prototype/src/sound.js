@@ -5,10 +5,10 @@ const VOL = { bgm: 0.35, amb: 0.22, sfx: 0.7, vib: 0.8 }
 const FADE_MS = 1000
 // 파일별 보정 배율. 측정 음량(LUFS)이 기준 -20보다 큰 음원만 기준에 맞춰 줄인다(2026-11-28 ebur128 측정).
 // 예: vibrate -3.1 LUFS → 약 -17dB, call-connect -8.8 LUFS → 약 -11dB.
-const LUFS = { vibrate: -3.1, 'call-connect': -8.8, 'child-cry': -15.4, phone: -16.9, news: -17.1, humeter: -18.4, living: -18.8, morning: -19.1, pen: -21.1 }
-// 기준보다 크게 들려야 하는 음원의 목표 음량. 아이 울음은 장면의 사건이라 기준보다 6dB 크게 낸다(2026-11-29 새 음원 -15.4 LUFS 측정).
+const LUFS = { vibrate: -3.1, 'call-connect': -8.8, 'child-cry': -9.4, phone: -16.9, news: -17.1, humeter: -18.4, living: -18.8, morning: -19.1, pen: -21.1 }
+// 아이 울음은 기존 목표인 -14 LUFS에서 14dB 낮춰 재생 볼륨을 약 20%로 줄인다.
 // 펜 긁는 소리(pen)는 귀에 거슬려 기준보다 12dB 작게 낸다(재생 음량 약 4분의 1).
-const TARGET = { 'child-cry': -14, pen: -32 }
+const TARGET = { 'child-cry': -28, pen: -32 }
 const gain = (name) => (LUFS[name] ? Math.pow(10, ((TARGET[name] ?? -20) - LUFS[name]) / 20) : 1)
 let muted = false
 export const isMuted = () => muted
@@ -62,12 +62,17 @@ export const setAmb = makeLoop('amb')
 export const setVib = makeLoop('vib', 150)
 
 // 효과음. 배열이면 0.35초 간격으로 차례로 낸다(예: 게이트 통과음 → 문 종소리).
-export function sfx(name) {
+export function sfx(name, fadeOutOnExit) {
   if (!name || muted) return
   if (Array.isArray(name)) { name.forEach((n, i) => setTimeout(() => sfx(n), i * 350)); return }
   const a = new Audio(src(name))
   a.volume = Math.min(1, VOL.sfx * gain(name))
   a.play().catch(() => {})
+  if (fadeOutOnExit) {
+    return () => {
+      if (!a.paused && !a.ended) ramp(a, 0, fadeOutOnExit, () => a.pause())
+    }
+  }
 }
 
 export function stopAll() {

@@ -174,7 +174,7 @@ function AppInner() {
     setAmb(beat.amb)
     setVib(beat.vib ? 'vibrate' : null)
     // HQ 카드가 뜨는 비트의 효과음은 카드가 뜨는 순간에 낸다(Hud)
-    if (!beat.hud) sfx(beat.sfx)
+    if (!beat.hud) return sfx(beat.sfx, beat.sfxFadeOutOnExit)
   }, [state.started, state.idx])
 
   // 이름 입력 중에는 ← 키를 글자 지우기로 쓰므로 버튼을 두지 않는다. 영상·나레이션은 되돌리기가 없다.
