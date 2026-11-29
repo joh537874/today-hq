@@ -74,6 +74,8 @@ const raw = [
   // (자막을 둘로 나누지 않는 까닭: cues 개수가 바뀌면 관리자 뷰어의 문장 순번이 밀린다.)
   {
     chapter: 1, type: 'video', src: 'opening/prologue.mp4', bgm: null,
+    // HQ 숫자가 굴러 올라가 99에서 멈추는 구간. 이 동안 웹에서 타자기 글쇠 소리(ui.tick)를 낸다.
+    ticks: [29.6, 31.7],
     cues: [
       { at: 0.2, to: 4.0, text: '2030년대, AI는 우리가 알던 인류의 삶을 바꾸어 놓았습니다.', en: 'In the 2030s, AI transformed human life as we knew it.' },
       { at: 4.1, to: 10.15, text: '인간을 훨씬 뛰어넘는 능력으로,\nAI는 전례 없는 편리함과 풍요를 가져왔습니다.', en: 'With capabilities far beyond those of humans, AI brought unprecedented convenience and prosperity.' },
