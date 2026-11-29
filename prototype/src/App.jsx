@@ -48,7 +48,7 @@ const snap = ({ history, ...rest }) => rest
 
 // 되돌리기는 플레이어가 눌러야 넘어가는 화면에서만 멈춘다.
 // 저절로 넘어가는 화면(영상·검은 화면 나레이션·안내·컷·HQ 카드)에 멈추면 곧바로 다시 앞으로 넘어가 버리므로 그 앞까지 간다.
-const AUTO_BEATS = ['cut', 'video', 'voice', 'notice', 'news', 'callvid', 'clip', 'after']
+const AUTO_BEATS = ['cut', 'video', 'voice', 'notice', 'news', 'callvid', 'clip', 'after', 'credits']
 const stopsAt = (s) => { const b = BEATS[s.idx]; return Boolean(b) && !AUTO_BEATS.includes(b.type) && !b.hud }
 // 되돌아갈 자리(history 안의 순번). 없으면 -1.
 function backIndex(history) {
@@ -196,6 +196,7 @@ function AppInner() {
         {!state.started && !comm && !gate && <Landing onStart={() => setGate(true)} onSkip={() => dispatch({ type: 'JUMP_ENDING', key: 'adapter' })} onCommunity={() => setComm('home')} muted={muted} onMute={() => setMutedState((m) => !m)} />}
         {!state.started && !comm && gate && <Gate onStart={() => dispatch({ type: 'START' })} onBack={() => setGate(false)} onCommunity={() => setComm('home')} />}
         {state.started && beat.type === 'after' && <After key={state.final} state={state} dispatch={dispatch} />}
+        {state.started && beat.type === 'credits' && <Credits key={state.idx} dispatch={dispatch} />}
         {state.started && beat.type === 'result' && <Result key={state.final} state={state} dispatch={dispatch} />}
         {state.started && beat.type === 'recap' && <Recap key={state.final} state={state} dispatch={dispatch} asked={asked} onOpinion={() => { setAsked(true); setComm('compose') }} />}
         {state.started && beat.type === 'video' && <OpeningVideo key={state.idx} beat={beat} dispatch={dispatch} muted={muted} />}
@@ -215,7 +216,7 @@ function AppInner() {
             <span>{muted ? 'Sound Off' : 'Sound On'}</span><em>M</em>
           </button>
         </div>
-        {state.started && !['after', 'result', 'recap', 'video', 'voice', 'name', 'notice', 'news'].includes(beat.type) && <Film state={state} beat={beat} dispatch={dispatch} />}
+        {state.started && !['after', 'credits', 'result', 'recap', 'video', 'voice', 'name', 'notice', 'news'].includes(beat.type) && <Film state={state} beat={beat} dispatch={dispatch} />}
         {comm && (
           <Community
             // 이번 플레이에서 결말을 본 뒤에만 글을 연다. 예전에 플레이한 브라우저라도 시작 화면에서 열면 스포일러 방지가 켜져 있다.
@@ -1100,6 +1101,69 @@ function After({ state, dispatch }) {
       <footer className="caption-bar after-bar">
         <p className="after-q">{end.question}</p>
       </footer>
+    </div>
+  )
+}
+
+/* ───────── 엔딩 크레딧 (Figma 3603:4214). 결말 영상 바로 뒤에 나온다.
+   표지 영상 위에 딤이 깔리고, 크레딧 한 줄기가 화면 아래에서 올라온다. 위아래 끝에서는 서서히 흐려진다.
+   마지막 구획(Thanks to)이 화면 가운데에 멈추면 나머지는 사라지고, 그 구획만 크게 커졌다가 사라진 뒤 내 루트로 넘어간다.
+   시간 배분은 styles.css의 .credits-* 애니메이션에 있다. */
+
+const INTERVIEWEES = Array(10).fill('이이름') // TODO: 인터뷰 참여자 이름(디자인도 아직 자리 표시다)
+const PRODUCERS = [['정아린', 'Arin Jung'], ['권지민', 'Jimin Kwon'], ['윤유빈', 'Yubin Yoon'], ['이민석', 'Minseok Lee'], ['조효진', 'Hyojin Cho']]
+
+function CreditGroup({ title, rows, children, className = '', onAnimationEnd }) {
+  return (
+    <section className={`credits-group ${className}`} onAnimationEnd={onAnimationEnd}>
+      <h2>{title}</h2>
+      <div className="credits-rows">
+        {rows?.map(([ko, en]) => <p key={ko}><span>{ko}</span>{en && <em>{en}</em>}</p>)}
+        {children}
+      </div>
+    </section>
+  )
+}
+
+function Credits({ dispatch }) {
+  const done = useRef(false)
+  const next = () => {
+    if (done.current) return
+    done.current = true
+    dispatch({ type: 'NEXT' })
+  }
+  useKeys((e) => {
+    if (e.code === 'Space' || e.code === 'Enter') next()
+    if (e.key === 'Escape' || e.key === 'ArrowLeft' || e.key === 'Backspace') dispatch({ type: 'BACK' })
+  })
+  const cast = [[NAME, 'Player'], ...['나인', '클로이', '줄리안', '재이'].map((k) => [k, WHO_EN[k]])]
+  return (
+    <div className="credits" onClick={next}>
+      <video className="credits-video" src={`${BASE}ui/title.mp4`} poster={`${BASE}ui/title.jpg`} autoPlay loop muted playsInline />
+      <div className="credits-dim" />
+      <ChapterTag chapter={7} />
+      <div className="credits-window">
+      <div className="credits-roll">
+        <header className="credits-head">
+          <h1>Human Quotient</h1>
+          <p>우리는 얼마나 인간다운가요?</p>
+        </header>
+        <div className="credits-groups">
+          <CreditGroup title="Character" rows={cast} />
+          <CreditGroup title="Producer" rows={PRODUCERS} />
+          <CreditGroup title="Interviewee">
+            {[0, 5].map((k) => (
+              <div className="credits-names" key={k}>
+                {INTERVIEWEES.slice(k, k + 5).map((n, i) => <span key={i}>{n}</span>)}
+              </div>
+            ))}
+          </CreditGroup>
+          <CreditGroup title="AI Workshop (2)" rows={[['R725']]} />
+          <CreditGroup title="Thanks to" rows={[['김혜수', 'Advisor']]} className="credits-final"
+            onAnimationEnd={(e) => { if (e.target === e.currentTarget) next() }} />
+        </div>
+      </div>
+      </div>
     </div>
   )
 }
