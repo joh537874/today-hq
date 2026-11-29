@@ -69,7 +69,8 @@ const raw = [
   // 오프닝 영상(46.8초, 2026-11-30 교체). 끝나면 검은 화면에 나레이션 목소리와 자막만 이어진다.
   // 원본(56.7초)의 화면이 있는 구간이 prologue.mp4, 검은 화면 나레이션 구간이 after.mp3다(media-src/opening/v2-1130/build.sh).
   // 자막은 영상에 굽지 않고 코드로 얹는다. 시점은 영상의 영어 나레이션을 전사해 단어가 시작하고 끝나는 때를 재서 옮겼다.
-  // 밝은 배경 구간(24.7~38.75초: Human Quotient 타이틀, HQ 숫자, 휴미터 제품 컷)의 자막은 어두운 글씨를 쓴다.
+  // 밝은 배경 구간(24.7~35.3초: Human Quotient 타이틀, HQ 숫자, 휴미터 제품 컷의 앞부분)의 자막은 어두운 글씨를 쓴다.
+  // 기준은 자막이 놓이는 자리(화면 아래 가운데)의 밝기다. 제품 컷은 34.5초부터 어두워지기 시작해 36.3초에 어두운 배경이 된다.
   // 자막 하나가 밝은 구간과 어두운 구간에 걸치면 dark: [시작, 끝]으로 어두운 글씨를 쓸 시간대를 적는다.
   // (자막을 둘로 나누지 않는 까닭: cues 개수가 바뀌면 관리자 뷰어의 문장 순번이 밀린다.)
   {
@@ -82,7 +83,7 @@ const raw = [
       { at: 10.4, to: 19.6, text: 'AI가 인간처럼 보고, 말하고, 감정까지 이해하기 시작하자,\n사람들은 AI와 관계를 맺고 감정을 나누는 데 익숙해졌습니다.', en: 'As AI began to see, speak, and even understand emotions like humans, people grew accustomed to forming relationships and sharing emotions with AI.' },
       { at: 19.85, to: 26.75, dark: [24.5, 99], text: 'AI를 동등한 존재로 받아들이지 못한 사람들은 선을 그을 방법을 찾았고,\n그렇게 HQ가 탄생했습니다.', en: 'Those who could not accept AI as their equals sought a way to draw the line. And so, HQ was born.' },
       { at: 26.85, to: 32.9, tone: 'dark', text: 'HQ는 한 사람이 얼마나 인간다운지를\n0부터 100까지의 수치로 나타낸 척도입니다.', en: 'HQ is a measure of how human a person is, expressed on a scale from 0 to 100.' },
-      { at: 33.1, to: 44.9, dark: [0, 38.75], text: '이를 산정하기 위해 HQ 관리국은 귀 뒤에 착용하는 휴미터를 개발했습니다.\n휴미터는 말과 행동, 표정을 분석해 HQ를 실시간으로 측정합니다.', en: 'To measure this, the HQ Administration developed the Humeter, a device worn behind the ear. The Humeter measures HQ in real time by analyzing speech, behavior, and facial expressions.' },
+      { at: 33.1, to: 44.9, dark: [0, 35.3], text: '이를 산정하기 위해 HQ 관리국은 귀 뒤에 착용하는 휴미터를 개발했습니다.\n휴미터는 말과 행동, 표정을 분석해 HQ를 실시간으로 측정합니다.', en: 'To measure this, the HQ Administration developed the Humeter, a device worn behind the ear. The Humeter measures HQ in real time by analyzing speech, behavior, and facial expressions.' },
     ],
   },
   {
