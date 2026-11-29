@@ -639,7 +639,7 @@ function VoiceOver({ beat, dispatch, muted }) {
       <audio ref={ref} src={`${BASE}${beat.audio}`} preload="auto" muted={muted} onEnded={() => setTimeout(next, 600)} />
       {c && (
         <div className="voice-cue" key={i}>
-          <p className="ko">{c.text}</p>
+          <p className="ko">{c.text.split('\n').map((l, j) => <span key={j}>{l}</span>)}</p>
         </div>
       )}
     </div>

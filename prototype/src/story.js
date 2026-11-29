@@ -84,7 +84,7 @@ const raw = [
     // 2026-11-28 1.1배속 음원(media-src/opening/op/after_1.1x.mp3)을 0.91배로 늦췄다. 자막 시점도 1.1배로 늘렸다.
     cues: [
       { at: 1.1, text: '하지만… 정말 이걸로 충분할까요?', en: 'But is this really enough?' },
-      { at: 4.3, text: '언젠가 AI가 인간다움마저 따라잡는다면, 우리는 무엇으로 구분될까요?', en: 'If AI one day catches up with our humanity, what will set us apart?' },
+      { at: 4.3, text: '언젠가 AI가 인간다움마저 따라잡는다면,\n우리는 무엇으로 구분될까요?', en: 'If AI one day catches up with our humanity, what will set us apart?' },
     ],
   },
   // 플레이 방법 안내. 오프닝 나레이션이 끝난 뒤 검은 화면에 5초 동안 띄우고 이름 입력으로 넘어간다.
