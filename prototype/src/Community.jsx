@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { ENDINGS, ENDING_ORDER, NAME } from './story.js'
-import { listPosts, addPost, likePost, myIds, likedIds, ANSWER_MAX, NICK_MAX } from './community-store.js'
+import { listPosts, addPost, likePost, unlikePost, myIds, likedIds, ANSWER_MAX, NICK_MAX } from './community-store.js'
 
 /* ───────── 커뮤니티 (Figma 3423:889 와이어프레임 S2~S7)
    경로 B(플레이 전): 첫 페이지 → 홈. 글은 흐리게 가려져 있고 쓰기는 막힌다.
@@ -28,7 +28,7 @@ function Card({ post, mine = false, liked = false, onLike }) {
       <p className="cm-card-answer">{post.answer}</p>
       <div className="cm-card-row">
         <span className="cm-card-nick">{post.nick}</span>
-        <button className={`cm-card-like ${liked ? 'on' : ''}`} onClick={onLike} disabled={!onLike || liked}>
+        <button className={`cm-card-like ${liked ? 'on' : ''}`} onClick={onLike} disabled={!onLike} aria-pressed={liked}>
           <img src={`${UI}${liked ? 'heart-filled' : 'heart'}.svg`} alt="" width="24" height="24" /><span>공감</span><span>{post.likes}</span>
         </button>
       </div>
@@ -206,11 +206,15 @@ export default function Community({ entry = 'home', played, me = null, onClose, 
     return () => window.removeEventListener('keydown', onKey, true)
   })
 
+  // 공감 버튼은 누를 때마다 공감·해제를 오간다. 화면을 먼저 바꾸고, 서버 요청이 실패하면 되돌린다.
+  const setLike = (id, on) => {
+    setLiked((s) => { const n = new Set(s); if (on) n.add(id); else n.delete(id); return n })
+    setPosts((list) => list.map((p) => (p.id === id ? { ...p, likes: Math.max(0, p.likes + (on ? 1 : -1)) } : p)))
+  }
   const like = (id) => {
-    if (liked.has(id)) return
-    setLiked((s) => new Set(s).add(id))
-    setPosts((list) => list.map((p) => (p.id === id ? { ...p, likes: p.likes + 1 } : p)))
-    likePost(id).catch(() => {})
+    const on = !liked.has(id)
+    setLike(id, on)
+    ;(on ? likePost(id) : unlikePost(id)).catch(() => setLike(id, !on))
   }
   // 글이 올라가면 창을 닫고 뒤의 분기 트리로 돌아간다.
   const done = (post) => {

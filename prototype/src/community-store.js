@@ -83,11 +83,20 @@ export async function addPost({ ending, hq, answer, nick }) {
   return post
 }
 
-// 공감은 한 브라우저에서 글마다 한 번만 받는다.
+// 공감은 한 브라우저에서 글마다 한 번만 받는다. 다시 누르면 해제된다(unlikePost).
 export async function likePost(id) {
   if (likedIds().includes(id)) return false
   if (REMOTE) await api('rpc/hq_like', { method: 'POST', body: JSON.stringify({ post_id: id }) })
   else write(LOCAL_KEY, localPosts().map((p) => (p.id === id ? { ...p, likes: p.likes + 1 } : p)))
   write(LIKED_KEY, [id, ...likedIds()])
+  return true
+}
+
+// 공감 해제. 이 브라우저에서 공감한 글만 되돌릴 수 있다.
+export async function unlikePost(id) {
+  if (!likedIds().includes(id)) return false
+  if (REMOTE) await api('rpc/hq_unlike', { method: 'POST', body: JSON.stringify({ post_id: id }) })
+  else write(LOCAL_KEY, localPosts().map((p) => (p.id === id ? { ...p, likes: Math.max(0, p.likes - 1) } : p)))
+  write(LIKED_KEY, likedIds().filter((x) => x !== id))
   return true
 }
