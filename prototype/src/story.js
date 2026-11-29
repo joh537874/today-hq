@@ -379,9 +379,15 @@ const raw = [
     ],
   },
 
-  { chapter: 5, when: ifFinal('insurgent'), img: 'e-insurgent-sky', bgm: 'end-insurgent', amb: 'wind', ...N('하늘을 올려다보며 나인과 이야기를 나눈다. 바람과 온도를 느끼는 지금, 당신은 오히려 가장 사람답다고 느낀다.', 'Looking up at the sky, {name} talks with Nyin. Feeling the wind and the air, {name} feels more human than ever.') },
-  { when: ifFinal('insurgent'), ...N('당신은 파티에 가지 않고 나인과 함께 집으로 돌아간다. 나인과 자신의 집에서 저녁을 보낸다.', '{name} skips the party and goes home with Nyin, spending the evening there together.') },
-  { when: ifFinal('insurgent'), img: 'e-mail', ...N('편지는 다음 날 우편으로 보낸다.', 'The letter goes out by mail the next day.', { amb: null }) },
+  // 결말 영상(43.7초). 대사 없이 음악만 있다.
+  {
+    chapter: 5, when: ifFinal('insurgent'), type: 'video', ending: true, src: 'scene/end-insurgent.mp4', img: 'e-insurgent-sky', bgm: null, amb: null,
+    cues: [
+      { at: 0.6, to: 8.0, text: '하늘을 올려다보며 나인과 이야기를 나눈다.\n바람과 온도를 느끼는 지금, 당신은 오히려 가장 사람답다고 느낀다.', en: 'Looking up at the sky, {name} talks with Nyin. Feeling the wind and the air, {name} feels more human than ever.' },
+      { at: 15.0, to: 23.0, text: '당신은 파티에 가지 않고 나인과 함께 집으로 돌아간다.\n나인과 자신의 집에서 저녁을 보낸다.', en: '{name} skips the party and goes home with Nyin, spending the evening there together.' },
+      { at: 30.0, to: 38.0, text: '편지는 다음 날 우편으로 보낸다.', en: 'The letter goes out by mail the next day.' },
+    ],
+  },
 
   // 결말 영상(28.5초). 대사 없이 음악만 있다.
   {
