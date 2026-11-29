@@ -171,7 +171,7 @@ const raw = [
     prompt: L(ME, '‘혹시 오타를 지우지 않고 그냥 주면, 내 HQ가 오르지 않을까? 하지만 오타를 그냥 두면 보기 안 좋을 텐데. 어떡하지?’', '‘If I just leave the typo, maybe my HQ will go up? But it won’t look good. What should I do?’'),
     options: [
       { text: '틀린 부분을 발견하고도 고치지 않고 그대로 둔다.', sign: 1 },
-      { text: '틀린 부분을 지우고 올바르게 고쳐 쓴다.', sign: -1 },
+      { text: '틀린 부분을 다시 고쳐쓴다.', sign: -1 },
     ],
   },
   N('편지를 다 쓰고, 봉투에 넣는다.', 'You finish the letter and put it in an envelope.', { img: 's2-envelope' }),
@@ -207,12 +207,12 @@ const raw = [
     type: 'choice', id: 'c3', num: '③', axis: 'ai', at: [380, 260, 'left'],
     prompt: L('AI 바리스타', '“손님 오늘 무슨 안 좋은 일 있으셨어요? 표정이 좀 어두우시네요.”', '“...Oh, did something happen today? You look a little down, too.”'),
     options: [
-      { text: '“그러게요. 오늘 참… 기분이 안 좋은 하루네요.”', sign: 1 },
-      { text: '‘AI가 기분을 느낄 수 있나?’ \n대충 고개를 끄덕이고 커피를 받아 든다.', sign: -1 },
+      { text: '‘마음이 따뜻해지네.’\n커피를 받아들며 미소를 짓는다.', sign: 1 },
+      { text: '‘AI가 내 마음을 이해할 수 있을까?’ \n대충 고개를 끄덕이고 커피를 받아 든다.', sign: -1 },
     ],
   },
-  { when: ifPick('c3', 1), img: 's2-barista-bye', ...L('AI 바리스타', '“그럼 휘핑크림 좀 더 올려 드릴까요? 달달한 거 먹으면 기분이 좀 나아질지도 모르잖아요.”', '“How about a little extra whipped cream? Something sweet might cheer you up.”') },
-  { when: ifPick('c3', -1), img: 's2-barista-bye', ...L('AI 바리스타', '“네, 조심히 가세요! 좋은 하루 보내세요!”', '“Alright, take care! Have a nice day~!”') },
+  { when: ifPick('c3', 1), img: 's2-barista-bye', ...L('AI 바리스타', '“맛있게 드세요. 안녕히 가세요.”', '“How about a little extra whipped cream? Something sweet might cheer you up.”') },
+  { when: ifPick('c3', -1), img: 's2-barista-bye', ...L('AI 바리스타', '“조심히 가세요. 좋은 하루 보내세요.”', '“Alright, take care! Have a nice day~!”') },
 
   // 길거리
   N('커피를 받아 카페를 나온다. 나인과 함께 걷던 중, 길 건너편에서 누군가 홀로 피켓을 들고 서 있는 것을 발견한다.', 'You leave the café with your coffee. Walking with Nyin, you spot someone standing alone across the street, holding a picket sign.', { img: 's2-cafe-street', amb: 'street-day' }),
@@ -329,13 +329,13 @@ const raw = [
   {
     when: ifRoute('A'), type: 'final', num: '⑨',
     options: [
-      { key: 'adapter', text: 'HQ를 높이기 위해 시도한다' },
-      { key: 'insurgent', text: '돌아선다' },
+      { key: 'adapter', text: 'HQ를 높이기 위한 방법을 찾아보고 시도한다.', sub: '여기까지 왔는데 돌아갈 순 없어.' },
+      { key: 'insurgent', text: '파티에 참석하지 않고 집으로 돌아간다.', sub: 'HQ로 친구를 구분하는 건 역시 아닌 것 같아.' },
     ],
   },
   { when: ifFinal('adapter'), ...L(ME, '“나인, 나 꼭 이 파티에 가고 싶어. 어떻게든 HQ를 높여야 해. HQ를 높이려면 뭘 해야 해?”', '“Nyin, I really want to go to this party. I have to raise my HQ somehow. What do I need to do?”') },
   { when: ifFinal('adapter'), ...L('나인', '“HQ를 높이는 방법이 정확히 알려진 건 아니에요. 그래도 몇 가지 조언을 드리자면……”', '“No one knows exactly how to raise your HQ. But if I could offer a few tips...”') },
-  { when: ifFinal('adapter'), ...N('나인은 몇 가지 정보를 조용히 읊조린다. 당신은 나인이 알려준 방법을 하나씩 따라 하기 시작한다. HQ가 오를 때까지. 파티장에 들어갈 수 있을 때까지.', 'Nyin quietly recites a few things. You begin to follow them one by one. Until your HQ goes up. Until you can get into the party.') },
+  { when: ifFinal('adapter'), ...N('“인간다운거라면... 넘어진다든지, 마음을 나눈다든지..”\n나인은 몇 가지 정보를 조용히 말한다.\n나인의 말이 끝나기도 전에 달려나간다.', 'Nyin quietly recites a few things. You begin to follow them one by one. Until your HQ goes up. Until you can get into the party.') },
   { when: ifFinal('insurgent'), ...L(ME, '“사람들이 정한 인간다움에 맞추려고 내 행동까지 바꾸고 싶진 않아. 그런 걸 강요하는 사람들과 어울리면서까지 파티에 가고 싶지도 않고.”', '“I don’t want to change who I am to fit what people call human. And I don’t want to go to a party with people who force that on me.”') },
   { when: ifFinal('insurgent'), ...L('나인', '“그렇군요. 그럼 돌아갈까요?”', '“I see. Shall we go back, then?”') },
   { when: ifFinal('insurgent'), ...L(ME, '“편지는 그냥 우편으로 보내자. 자, 돌아가자.”', '“Let’s just send the letter by mail. Come on, let’s go.”') },
@@ -351,8 +351,8 @@ const raw = [
   {
     when: ifRoute('B'), type: 'final', num: '⑨', img: 's4-jin-b',
     options: [
-      { key: 'zealot', text: '어떻게든 들어간다' },
-      { key: 'outlier', text: 'HQ 제도에 회의를 느낀다' },
+      { key: 'zealot', text: '어떻게든 들어간다.', sub: '줄리안의 말이 맞을지도 몰라.' },
+      { key: 'outlier', text: 'HQ 제도에 회의를 느낀다.', sub: '이런 식으로 사람을 나누는 건 아닌 것 같아.' },
     ],
   },
   { when: ifFinal('zealot'), ...L(ME, '“……나인, 미안해.”', '“...Nyin, I’m sorry.”') },

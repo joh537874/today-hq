@@ -1011,15 +1011,28 @@ function CallVideoLayer({ src, active, play, cues: cueList, onCue, onEnd, onShow
 // at: [left, top, side] — 인물을 가리지 않는 자리(1920×1080 기준). side는 선택지가 인물의 어느 쪽에 있는지('left'·'right')로,
 // 인물 쪽에서 작게 튀어나오듯 등장한다. at이 없으면 기존 자리(오른쪽)에 뜬다.
 function Options({ options, onPick, chosen = null, final = false, at = null }) {
+  const [hover, setHover] = useState(null)
   const style = at ? { left: at[0], top: at[1], '--from': at[2] === 'left' ? '28px' : '-28px' } : undefined
   return (
-    <div className={`options ${final ? 'final' : ''} ${at ? 'placed' : ''} ${chosen !== null ? 'picked' : ''}`} style={style}>
-      {final && <p className="fin">Final choice</p>}
+    <div className={`options ${final ? 'final' : ''} ${at ? 'placed' : ''} ${chosen !== null ? 'picked' : ''} ${final && hover !== null ? 'has-hover' : ''}`} style={style}>
+      {final && <p className="fin">Final Choice</p>}
       <div className="options-list">
         {options.map((o, i) => (
-          <button key={i} className={`option ${chosen === i ? 'on' : ''}`} onClick={(e) => { e.stopPropagation(); origin(e); onPick(i) }}>
+          <button key={i}
+            className={`option ${chosen === i ? 'on' : ''} ${final && hover === i ? 'hovered' : ''} ${final && hover !== null && hover !== i ? 'dimmed' : ''}`}
+            onClick={(e) => { e.stopPropagation(); origin(e); onPick(i) }}
+            onPointerEnter={final ? () => setHover(i) : undefined}
+            onPointerLeave={final ? () => setHover(null) : undefined}
+          >
             <span className="num">{i + 1}</span>
-            <span className="txt">{o.text}</span>
+            {final ? (
+              <span className="txt-wrap">
+                <span className="txt">{o.text}</span>
+                {o.sub && <span className="sub">'{o.sub}'</span>}
+              </span>
+            ) : (
+              <span className="txt">{o.text}</span>
+            )}
           </button>
         ))}
       </div>
