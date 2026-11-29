@@ -424,8 +424,10 @@ function Sentences({ full, shown = full.length }) {
 }
 
 // 휴미터 알림. 대본의 '(▼9) · 관리국 기준 갱신' 같은 화면 표시를 대사 대신 화면 가운데 유리 카드로 띄운다.
-// 방 컷이 먼저 다 뜬 뒤(HUD_DELAY) 부드러운 '띠이잉' 소리와 함께 천천히 떠오른다. 그 비트의 효과음(휴미터)도 같이 낸다.
-const HUD_DELAY = 1400
+// 방 컷이 뜨기 시작하고 곧바로(HUD_DELAY) 부드러운 '띠이잉' 소리와 함께 떠오른다. 그 비트의 효과음(휴미터)도 같이 낸다.
+// 카드는 계속하기를 누르지 않아도 HUD_AUTO 뒤에 스스로 사라지고 다음 자막으로 넘어간다(styles.css .hud의 시간과 같은 값).
+const HUD_DELAY = 500
+const HUD_AUTO = 3700
 function Hud({ hq, delta, note, sound }) {
   useEffect(() => {
     const t = setTimeout(() => { ui.chime(); sfx(sound) }, HUD_DELAY)
@@ -497,7 +499,7 @@ function OpeningVideo({ beat, dispatch, muted }) {
 }
 
 /* ───────── 1장 뉴스. 화면 전체로 시작해 세 번째 문장에서 거실(p-call-bg) 벽걸이 TV로 줌아웃한다.
-   거실 사진과 TV 화면을 따로 움직인다. 사진은 확대·이동만, TV 화면은 네 꼭짓점을 직접 정해 원근을 맞춘다. */
+   거실 사진과 TV 화면에 같은 사각형을 향하는 원근 변환을 걸어, 줌아웃 내내 영상이 사진 속 TV에 붙어 있게 한다. */
 
 // 거실 사진(1920×1080) 속 TV 화면의 네 꼭짓점(좌상·우상·우하·좌하). 사진을 확대해 측정했다.
 const TV_QUAD = [[456, 403], [781, 423], [781, 600], [455, 605]]
@@ -507,18 +509,27 @@ const TV_R0 = { x: 461, y: 423, w: 314, h: 176.6 }
 const NEWS_ZOOM_AT = 14.8 // 줌아웃 시작(영상 초)
 const NEWS_ZOOM_MS = 6000
 
-// 1920×1080 요소를 네 꼭짓점에 맞추는 원근 변환(matrix3d). 단위 정사각형 → 사각형 사영 변환을 쓴다.
-function quadMatrix(q, w = 1920, h = 1080) {
+// 단위 정사각형 → 사각형 사영 변환(3×3, 행 우선).
+function unitToQuad(q) {
   const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = q
   const dx1 = x1 - x2, dx2 = x3 - x2, dx3 = x0 - x1 + x2 - x3
   const dy1 = y1 - y2, dy2 = y3 - y2, dy3 = y0 - y1 + y2 - y3
   const den = dx1 * dy2 - dx2 * dy1
   const g = (dx3 * dy2 - dx2 * dy3) / den
   const k = (dx1 * dy3 - dx3 * dy1) / den
-  const a = x1 - x0 + g * x1, b = x3 - x0 + k * x3
-  const d = y1 - y0 + g * y1, e = y3 - y0 + k * y3
-  return `matrix3d(${a / w},${d / w},0,${g / w},${b / h},${e / h},0,${k / h},0,0,1,0,${x0},${y0},0,1)`
+  return [x1 - x0 + g * x1, x3 - x0 + k * x3, x0, y1 - y0 + g * y1, y3 - y0 + k * y3, y0, g, k, 1]
 }
+const mul3 = (a, b) => [0, 1, 2].flatMap((r) => [0, 1, 2].map((c) => a[r * 3] * b[c] + a[r * 3 + 1] * b[3 + c] + a[r * 3 + 2] * b[6 + c]))
+// 수반 행렬. 사영 변환은 상수배가 같으므로 행렬식으로 나누지 않아도 역변환으로 쓸 수 있다.
+const adj3 = ([a, b, c, d, e, f, g, h, i]) => [e * i - f * h, c * h - b * i, b * f - c * e, f * g - d * i, a * i - c * g, c * d - a * f, d * h - e * g, b * g - a * h, a * e - b * d]
+const css3 = ([a, b, c, d, e, f, g, h, i]) => `matrix3d(${a / i},${d / i},0,${g / i},${b / i},${e / i},0,${h / i},0,0,1,0,${c / i},${f / i},0,1)`
+// 1920×1080 요소를 네 꼭짓점에 맞추는 원근 변환(matrix3d).
+function quadMatrix(q, w = 1920, h = 1080) {
+  const m = unitToQuad(q)
+  return css3([m[0] / w, m[1] / h, m[2], m[3] / w, m[4] / h, m[5], m[6] / w, m[7] / h, 1])
+}
+// 사각형 from을 사각형 to로 옮기는 원근 변환(matrix3d). from이 그려진 층 전체에 건다.
+const quadToQuad = (from, to) => css3(mul3(unitToQuad(to), adj3(unitToQuad(from))))
 // 처음엔 천천히, 가운데서 빠르게 빠졌다가, 끝에서 길게 감속한다.
 // 앞 35% 구간에서 절반을 가속해 빠지고, 남은 절반은 65% 구간에 걸쳐 감속한다. 두 식은 p=0.35에서 0.5로 만난다.
 const zoomEase = (p) => (p < 0.35 ? 0.5 * Math.pow(p / 0.35, 2.2) : 1 - 0.5 * Math.pow(1 - (p - 0.35) / 0.65, 3.2))
@@ -568,12 +579,16 @@ function NewsVideo({ beat, dispatch, muted }) {
       setCue(beat.cues.findIndex((q) => t >= q.at && t < q.to))
       const p = Math.min(1, Math.max(0, (t - NEWS_ZOOM_AT) / (NEWS_ZOOM_MS / 1000)))
       const e = p === 0 ? 0 : p === 1 ? 1 : zoomEase(p)
-      // 거실 사진: 배율을 로그 척도로 줄여 일정한 속도로 멀어지는 느낌을 낸다. 중심은 TV에서 화면 가운데로 옮겨 간다.
+      // 배율을 로그 척도로 줄여 일정한 속도로 멀어지는 느낌을 낸다. 중심은 TV에서 화면 가운데로 옮겨 간다.
       const s = Math.pow(S0, 1 - e)
       const cx = 960 + (c[0] - 960) * e, cy = 540 + (c[1] - 540) * e
       const toScreen = ([x, y]) => [(x - c[0]) * s + cx, (y - c[1]) * s + cy]
-      room.current.style.transform = `translate(${cx - c[0] * s}px, ${cy - c[1] * s}px) scale(${s})`
-      tv.current.style.transform = quadMatrix(r0.map((pt, i) => toScreen([pt[0] + (TV_QUAD[i][0] - pt[0]) * e, pt[1] + (TV_QUAD[i][1] - pt[1]) * e])))
+      // TV 화면이 놓일 자리. 화면 전체(e=0)에서 출발해 사진 속 TV(TV_QUAD, e=1)로 옮겨 간다.
+      const quad = r0.map((pt, i) => toScreen([pt[0] + (TV_QUAD[i][0] - pt[0]) * e, pt[1] + (TV_QUAD[i][1] - pt[1]) * e]))
+      // 거실 사진에는 사진 속 TV를 그 자리로 보내는 변환을, 영상에는 그 자리에 맞추는 변환을 건다.
+      // 두 변환이 같은 사각형을 향하므로 줌아웃 내내 영상과 사진 속 TV의 네 꼭짓점이 겹친다.
+      room.current.style.transform = quadToQuad(TV_QUAD, quad)
+      tv.current.style.transform = quadMatrix(quad)
       tv.current.style.filter = `brightness(${1 - 0.15 * e})`
       // TV 속 소리처럼 들리게 줄이고, 거실 음악과 바깥 소리를 올린다.
       if (!v.muted) v.volume = 1 - 0.45 * e
@@ -796,6 +811,13 @@ function Film({ state, beat, dispatch }) {
     if ((beat.type === 'choice' || beat.type === 'final') && !waiting && beat.options[i]) pick(i)
   })
 
+  // HQ 카드 비트는 카드가 떴다가 사라지면 저절로 넘어간다. 계속하기 버튼은 다음 자막부터 보인다.
+  useEffect(() => {
+    if (!beat.hud) return
+    const t = setTimeout(() => dispatch({ type: 'NEXT' }), HUD_AUTO)
+    return () => clearTimeout(t)
+  }, [state.idx])
+
   // 컷만 잠깐 보여 주는 비트는 정해진 시간 뒤 저절로 넘어간다.
   useEffect(() => {
     if (beat.type !== 'cut') return
@@ -824,7 +846,7 @@ function Film({ state, beat, dispatch }) {
           {(passive || waiting) && (
             <div className="caption-actions">
               {/* 스캐너 비트에는 버튼을 두지 않는다. 컷 위의 깜빡이는 원이 누를 곳을 알린다(Space·Enter를 누르고 있어도 스캔된다). */}
-              {!scan && <ContinueButton on={pressed === 'next'} onClick={advance} />}
+              {!scan && !beat.hud && <ContinueButton on={pressed === 'next'} onClick={advance} />}
             </div>
           )}
         </footer>

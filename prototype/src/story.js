@@ -56,7 +56,8 @@ function fill(v, name, key) {
 
 // 내레이션 / 대사
 const N = (text, en, extra = {}) => ({ type: 'narr', text, en, ...extra })
-const L = (who, text, en, extra = {}) => ({ type: 'line', who, text, en, ...(who === ME ? { whoEn: ME } : {}), ...extra })
+// 주인공(플레이어 이름)은 화자 표기에 영문을 붙이지 않고 한글 이름만 보인다.
+const L = (who, text, en, extra = {}) => ({ type: 'line', who, text, en, ...extra })
 // 선택 결과에 따라 재생 여부를 정한다
 const ifPick = (id, sign) => (s) => s.picks.find((p) => p.id === id)?.sign === sign
 const ifRoute = (r) => (s) => s.route === r
@@ -196,7 +197,7 @@ const raw = [
   { when: ifPick('c2', -1), img: 's2-nine-after', ...L('나인', '“……그럼 제가 선물을 사올게요. 여기서 잠깐만 기다려 주세요.”', '“...I’ll go get the gift, then. Just wait here for a moment.”') },
 
   // 단골 카페 (입구 패널: 빈 화면 → 72 입장 허용)
-  L(ME, '파티 장소로 향하던 중, 카페를 발견한다.', '“Well, at least we got the gift. I’m pretty tired now.”', { img: 's2-cafe', amb: 'street-day' }),
+  N('파티 장소로 향하던 중, 카페를 발견한다.', 'On the way to the party, you spot a café.', { img: 's2-cafe', amb: 'street-day' }),
   L('나인', '“파티까지 시간이 조금 남았는데, 카페에서 잠깐 쉬었다 갈까요?”', '“That took longer than expected. You look pretty tired. There’s a café nearby. Shall we take a break?”'),
   N('둘은 입장 기준이 HQ 70인 카페로 향한다.', 'The two head to their usual café, where the entry requirement is HQ 70.', { img: 's2-cafe-panel', scan: { cx: 1196, cy: 742, rx: 43, ry: 46 } }),
   // 패널에 72와 입장 허용이 뜨는 컷. 글 없이 잠깐 보여 주고 넘어간다.
