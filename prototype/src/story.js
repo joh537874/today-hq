@@ -9,6 +9,7 @@ export const CHAPTERS = [
   { id: 4, title: '클로이의 집 앞', en: 'At the Door' },
   { id: 5, title: '엔딩', en: 'Ending' },
   { id: 6, title: '나의 선택', en: 'My Choices' },
+  { id: 7, title: '엔딩 크레딧', en: 'End Credits' },
 ]
 
 // 화자 영문 표기 (Figma UI 2251 기준 '나인 Nyin')
@@ -124,8 +125,8 @@ const raw = [
       { at: 0.1, to: 1.9, text: '여보세요? 아직 안 자고 있었네?', en: 'Hello? You’re still up?' },
       { at: 2.1, to: 3.9, text: '아, 별건 아니고.', en: 'Oh, it’s nothing important.' },
       { at: 4.0, to: 6.6, text: '내일 있을 내 생일 파티 말이야.', en: 'I just wanted to talk about my birthday party tomorrow.' },
-      { at: 6.7, to: 8.8, text: '한 7시쯤 볼까 하는데', en: 'I was thinking around seven.' },
-      { at: 8.9, to: 10.1, text: '시간 괜찮지?', en: 'Does that work for you?' },
+      { at: 6.7, to: 8.3, text: '한 7시쯤 볼까 하는데', en: 'I was thinking around seven.' },
+      { at: 8.4, to: 9.4, text: '시간 괜찮지?', en: 'Does that work for you?' },
     ],
   },
   L(ME, '“응, 7시 괜찮아. 그럼 그때 보자.”', '“Yeah, seven works. See you then.”', { call: 'on', callVid: 'scene/chloe-call' }),
@@ -407,6 +408,9 @@ const raw = [
       { at: 12.3, to: 17.3, text: '그리고 한결 가벼운 얼굴로 그 자리를 떠난다.', en: 'And walks away, looking lighter.' },
     ],
   },
+
+  // 엔딩 크레딧(Figma 3603:4214). 결말 영상 바로 뒤에 한 번만 올라간다. 다른 결말을 다시 볼 때(replay)는 건너뛴다.
+  { type: 'credits', when: (s) => !s.replay, bgm: 'result', amb: null },
 
   // 마지막 질문은 내 결말에서만 나온다. 다른 결말을 다시 볼 때(replay)는 영상만 보고 카드로 돌아간다.
   { type: 'after', when: (s) => !s.replay, bgm: 'result', amb: null },

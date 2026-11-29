@@ -396,6 +396,54 @@ button { font: inherit; color: inherit; border: 0; background: none; }
   pointer-events: none;
 }
 
+/* ───────── 엔딩 크레딧 (3603:4214). 표지 영상 → 딤 → 아래에서 위로 올라가는 크레딧 */
+.credits { position: absolute; inset: 0; background: #1f2d33; color: #fff; overflow: hidden; animation: screen-in 0.8s ease both; }
+.credits-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.credits-dim {
+  position: absolute; inset: 0;
+  background: linear-gradient(to bottom, rgba(11, 15, 16, 0.72), rgba(11, 15, 16, 0.9));
+  animation: screen-in 1.2s ease 0.6s both;
+}
+/* 위아래 끝에서 글자가 서서히 흐려지며 사라진다 */
+.credits-window {
+  position: absolute; inset: 0; z-index: 2; overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 24%, #000 76%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 24%, #000 76%, transparent 100%);
+}
+/* 85px/s로 올라오다가(17.8초) 마지막 200px에서 속도를 줄여, Thanks to 구획(높이 94px)이 화면 가운데에 멈춘다 */
+.credits-roll {
+  position: absolute; left: 0; right: 0; top: 0;
+  display: flex; flex-direction: column; align-items: center; gap: 60px;
+  white-space: nowrap; text-align: center;
+  animation: credits-roll 22.5s 1.4s both;
+}
+@keyframes credits-roll {
+  0% { transform: translateY(1080px); animation-timing-function: linear; }
+  79% { transform: translateY(calc(-100% + 787px)); animation-timing-function: cubic-bezier(0.25, 0.5, 0.5, 1); }
+  100% { transform: translateY(calc(-100% + 587px)); }
+}
+/* 멈출 즈음 나머지 구획은 사라지고, Thanks to만 크게 커졌다가 사라진다. 이 애니메이션이 끝나면 다음 화면으로 넘어간다(App.jsx Credits) */
+.credits-head, .credits-group:not(.credits-final) { animation: credits-out 1.4s ease 21.6s both; }
+@keyframes credits-out { to { opacity: 0; } }
+.credits-final { animation: credits-final 3.6s 24.1s both; }
+@keyframes credits-final {
+  0% { scale: 1; animation-timing-function: cubic-bezier(0.2, 0.9, 0.2, 1); }
+  30% { scale: 2.6; }
+  78% { scale: 2.6; opacity: 1; }
+  100% { scale: 2.75; opacity: 0; }
+}
+.credits-head { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.credits-head h1 { font-family: var(--hedvig); font-weight: 400; font-size: 100px; line-height: 1; letter-spacing: -5px; }
+.credits-head p { font-family: var(--gothic); font-weight: 400; font-size: 32px; letter-spacing: -1.92px; }
+.credits-groups { display: flex; flex-direction: column; align-items: center; gap: 40px; }
+.credits-group { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.credits-group h2 { font-family: var(--helvetica); font-weight: 400; font-size: 40px; line-height: 1.2; letter-spacing: -1.2px; }
+.credits-rows { display: flex; flex-direction: column; align-items: center; gap: 8px; font-family: var(--pretendard); font-weight: 300; line-height: 1.4; }
+.credits-rows p { display: flex; align-items: flex-end; justify-content: center; gap: 12px; }
+.credits-rows span { font-size: 24px; letter-spacing: -0.96px; }
+.credits-rows em { font-style: normal; font-size: 20px; letter-spacing: -0.8px; opacity: 0.6; }
+.credits-names { display: flex; align-items: center; gap: 24px; }
+
 /* ───────── 엔딩 영상 뒤 질문 (2255) */
 .after-bar { justify-content: center; }
 .after-q { font-family: var(--gothic); font-weight: 400; font-size: 40px; letter-spacing: -2.4px; animation: caption-in 0.6s ease both; }
