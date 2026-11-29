@@ -719,7 +719,7 @@ function NameEntry({ beat, onDone }) {
   }
   return (
     <div className="name-entry" onClick={() => ref.current?.focus()}>
-      <p className="name-q">당신의 이름을 알려주세요.</p>
+      <p className="name-q">당신의 이름을 알려 주세요.</p>
       <img className="name-fig" src={`${BASE}${beat.bg}`} alt="" />
       <input
         ref={ref} className="name-input" value={name} maxLength={NAME_MAX}

@@ -128,7 +128,7 @@ export default function Landing({ onStart, onSkip, onCommunity, muted, onMute })
         <div className="why-title">
           <div>
             <h1>Human Quotient</h1>
-            <p>AI가 나를 닮아갈수록, 인간다움은 무엇으로 남을까?</p>
+            <p>AI가 나를 닮아 갈수록, 인간다움은 무엇으로 남을까?</p>
           </div>
           <button className="why-playnow" onClick={start}><img src={img('play-arrow.svg')} alt="" /><span>Play Now</span></button>
         </div>
@@ -142,7 +142,7 @@ export default function Landing({ onStart, onSkip, onCommunity, muted, onMute })
         </div>
         <div className="why-prologue-body">
           <p>
-            취향을 정확히 읽어내고, 말투와 행동을 자연스럽게 모방하며, 지나온 기억마저 고스란히 이어받는 AI.<br />
+            취향을 정확히 읽어 내고, 말투와 행동을 자연스럽게 모방하며, 지나온 기억마저 고스란히 이어받는 AI.<br />
             기술이 발전할수록 AI는 단순히 인간을 보조하는 존재를 넘어, 한 사람의 정체성과 삶을 정교하게 재현하는 존재로<br />
             나아가고 있다. 나보다 나를 더 잘 이해하는 듯한 존재, 나의 기억과 취향을 공유하고 나와 구별하기 어려울 만큼<br />
             닮아 있는 존재가  눈앞에 나타난다면 어떨까? 그 존재를 여전히 나와 다른 타인이라고 말할 수 있을까?
@@ -154,7 +154,7 @@ export default function Landing({ onStart, onSkip, onCommunity, muted, onMute })
 
       {/* Ch.02 */}
       <section className="why-cases">
-        <p>영화와 문학은 오래전부터 나와 똑같은 존재가 만들어진다면 어떤 일이 벌어질지 상상해 왔다. 몸, 기억, 행동, 성격 등....<br />한때는 허구 속 이야기로 여겨졌던 이러한 상상은 이제 현실의 기술을 통해 구체화되고 있다.</p>
+        <p>영화와 문학은 오래전부터 나와 똑같은 존재가 만들어진다면 어떤 일이 벌어질지 상상해 왔다. 몸, 기억, 행동, 성격 등.<br />한때는 허구 속 이야기로 여겨졌던 이러한 상상은 이제 현실의 기술을 통해 구체화되고 있다.</p>
         <div className="why-cases-row">
           <div style={{ width: 752 }}><img src={img('case-a.jpg')} alt="" style={{ left: '-7.85%', width: '115.64%' }} /></div>
           <div style={{ width: 836 }}><img src={img('case-b.jpg')} alt="" /></div>
@@ -211,7 +211,7 @@ export default function Landing({ onStart, onSkip, onCommunity, muted, onMute })
 
       {/* Ch.05 */}
       <section className="why-sec light why-oneline">
-        <Head eyebrow="FINDINGS — HUMANITY" title={'왜냐면, AI는 “인간성"이 없기 때문!'}
+        <Head eyebrow="FINDINGS — HUMANITY" title={'왜냐면, AI는 “인간성”이 없기 때문!'}
           body="응답자들은 AI가 따라 하기 어렵다고 느낀 감정, 변덕, 고유성, 직접 경험, 존엄성, 유일성을 꼽았다. 우리는 이 답변을 바탕으로 사람들이 말하는 ‘인간다움’의 모습을 여섯 가지로 정리했다."
           meta={[['SOURCE', 'Field Research · N = 67']]} />
         <div className="why-words">

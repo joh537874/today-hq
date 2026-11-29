@@ -106,7 +106,7 @@ const raw = [
   {
     type: 'news', src: 'scene/news.mp4', img: 'p-call-bg', bgm: null, amb: null,
     cues: [
-      { at: 0.2, to: 8.9, text: '“속보입니다. HQ관리국이 발표한 이번 분기 평균 HQ 점수에서\nAI가 처음으로 인간을 넘어섰습니다.', en: '“Breaking news. According to the HQ Bureau’s latest quarterly report, AI has surpassed humans in average HQ scores for the first time.' },
+      { at: 0.2, to: 8.9, text: '“속보입니다. HQ 관리국이 발표한 이번 분기 평균 HQ 점수에서\nAI가 처음으로 인간을 넘어섰습니다.', en: '“Breaking news. According to the HQ Bureau’s latest quarterly report, AI has surpassed humans in average HQ scores for the first time.' },
       { at: 9.1, to: 15.3, text: '판별 시스템이 인간보다 AI를 더 높은 인간 점수로\n평가한 것은 이번이 처음인데요.', en: 'This marks the first time the identification system has rated AI as more human than humans themselves.' },
       { at: 15.5, to: 22.1, text: '인간과 AI의 경계에 또 한 번 큰 파장이 예상됩니다.”', en: 'The news is expected to send shockwaves through society, once again blurring the line between humans and AI.”' },
     ],
@@ -163,7 +163,7 @@ const raw = [
   N('책상에 앉아 클로이에게 줄 편지를 쓸 준비를 한다.', 'You sit at the desk and get ready to write a letter to Chloe.', { img: 's2-letter', sfx: 'pen' }),
   L(ME, '“……실수로 잘못 적었어. 오늘은 되는 일이 없네.”', '“...I made a typo. Nothing seems to be going right today.”', { img: 's2-letter-write' }),
   L('나인', '“너무 신경 쓰지 마세요. 요즘은 실수가 오히려 HQ를 높여 준다는 얘기도 있던데요. AI는 실수를 하지 않으니까요.”', '“Don’t worry too much. I’ve heard that making mistakes might actually raise your HQ. After all, AIs aren’t supposed to make mistakes.”'),
-  L('나인', '”그래서 일부러 편지에 오타를 넣는 사람들도 있대요.”', '”Apparently, some people even put typos in their letters on purpose.”'),
+  L('나인', '“그래서 일부러 편지에 오타를 넣는 사람들도 있대요.”', '“Apparently, some people even put typos in their letters on purpose.”'),
   L(ME, '“실수를 하면 HQ가 올라간다고?”', '"Making mistakes can raise your HQ?"'),
   L('나인', '“그런 소문이 있어요.”', '"That’s what people are saying."'),
   N('편지를 쓰던 중, 당신은 방금 적은 문장에서 맞춤법이 틀린 부분을 발견한다. 틀린 부분을 고칠지 잠시 망설인다.', 'While writing, you notice a misspelling in the sentence you just wrote. You hesitate, eraser in hand.', { img: 's2-letter-write' }),
@@ -172,11 +172,11 @@ const raw = [
     prompt: L(ME, '‘혹시 오타를 지우지 않고 그냥 주면, 내 HQ가 오르지 않을까? 하지만 오타를 그냥 두면 보기 안 좋을 텐데. 어떡하지?’', '‘If I just leave the typo, maybe my HQ will go up? But it won’t look good. What should I do?’'),
     options: [
       { text: '틀린 부분을 발견하고도 고치지 않고 그대로 둔다.', sign: 1 },
-      { text: '틀린 부분을 다시 고쳐쓴다.', sign: -1 },
+      { text: '틀린 부분을 다시 고쳐 쓴다.', sign: -1 },
     ],
   },
   N('편지를 다 쓰고, 봉투에 넣는다.', 'You finish the letter and put it in an envelope.', { img: 's2-envelope' }),
-  L('나인', '“다 썼어요? 편지 쓰는 동안 백화점에 선물도 미리 알아봐뒀어요. 파티에 가기전에 들려 볼까요?”', '“All done? I arranged a gift for Chloe while you were writing. We can pick it up on our way.”'),
+  L('나인', '“다 썼어요? 편지 쓰는 동안 백화점에 선물도 미리 알아봐 뒀어요. 파티에 가기 전에 들러 볼까요?”', '“All done? I arranged a gift for Chloe while you were writing. We can pick it up on our way.”'),
   L(ME, '“고마워, 나인. 그럼 바로 가자.”', '“Thanks, Nyin. Let’s get going.”'),
 
   // 백화점 입구 · 낮 (게이트: 나인 통과 → 내 차례 → 72 거부)
@@ -194,7 +194,7 @@ const raw = [
     ],
   },
   { when: ifPick('c2', 1), img: 's2-nine-after', ...L('나인', '“……어쩔 수 없네요. 다른 방법이 있는지 알아볼게요.”', '“...I suppose there’s no other choice. I’ll see if there’s another way.”') },
-  { when: ifPick('c2', -1), img: 's2-nine-after', ...L('나인', '“……그럼 제가 선물을 사올게요. 여기서 잠깐만 기다려 주세요.”', '“...I’ll go get the gift, then. Just wait here for a moment.”') },
+  { when: ifPick('c2', -1), img: 's2-nine-after', ...L('나인', '“……그럼 제가 선물을 사 올게요. 여기서 잠깐만 기다려 주세요.”', '“...I’ll go get the gift, then. Just wait here for a moment.”') },
 
   // 단골 카페 (입구 패널: 빈 화면 → 72 입장 허용)
   N('파티 장소로 향하던 중, 카페를 발견한다.', 'On the way to the party, you spot a café.', { img: 's2-cafe', amb: 'street-day' }),
@@ -208,8 +208,8 @@ const raw = [
     type: 'choice', id: 'c3', num: '③', axis: 'ai', at: [380, 260, 'left'],
     prompt: L('AI 바리스타', '“힘내시라고 컵에 작은 응원문구를 적어봤어요. 오늘도 화이팅이에요!”', '“...Oh, did something happen today? You look a little down, too.”'),
     options: [
-      { text: '‘마음이 따뜻해지네.’\n커피를 받아들며 미소를 짓는다.', sign: 1 },
-      { text: '‘AI가 내 마음을 이해할 수 있을까?’ \n대충 고개를 끄덕이고 커피를 받아 든다.', sign: -1 },
+      { text: '‘마음이 따뜻해지네.’\n커피를 받아 들며 미소를 짓는다.', sign: 1 },
+      { text: '‘AI가 내 마음을 이해할 수 있을까?’\n대충 고개를 끄덕이고 커피를 받아 든다.', sign: -1 },
     ],
   },
   { when: ifPick('c3', 1), img: 's2-barista-bye', ...L('AI 바리스타', '“맛있게 드세요. 안녕히 가세요.”', '“How about a little extra whipped cream? Something sweet might cheer you up.”') },
@@ -242,9 +242,9 @@ const raw = [
   L(ME, '“그러게. 오랜만이라 그런가 좀 걱정되네. 요즘 클로이가 뭘 좋아하는지도 잘 모르겠고.”', '“Yeah. I guess I’m a little nervous. I don’t even know what Chloe’s been into lately.”'),
   {
     type: 'choice', id: 'c5', num: '⑤', axis: 'ai', img: 's2-walk-nine', at: [380, 380, 'left'],
-    prompt: L('나인', '“그럼 제가 클로이의 관심사를 한번 찾아볼까요? 그리고 대화 주제와 축하 멘트를 추천해드릴게요.”', '“Would you like me to simulate a congratulatory conversation based on Chloe’s interests? If you just say the lines I’ve prepared, she’ll absolutely love it.”'),
+    prompt: L('나인', '“그럼 제가 클로이의 관심사를 한번 찾아볼까요? 그리고 대화 주제와 축하 멘트를 추천해 드릴게요.”', '“Would you like me to simulate a congratulatory conversation based on Chloe’s interests? If you just say the lines I’ve prepared, she’ll absolutely love it.”'),
     options: [
-      { text: '”좋아. 클로이가 요즘 뭘 좋아하는지부터 알아봐 줘.”', sign: 1 },
+      { text: '“좋아. 클로이가 요즘 뭘 좋아하는지부터 알아봐 줘.”', sign: 1 },
       { text: '“괜찮아. 이건 내가 직접 생각해야 진심이 전해질 것 같아.”', sign: -1 },
     ],
   },
@@ -253,7 +253,7 @@ const raw = [
   // ───────── 3장 · 지하철 · 저녁
   { chapter: 3, img: 's3-subway', bgm: 'evening', amb: 'subway-ride', ...N('잠시 후, 나인과 클로이의 집으로 향하는 지하철에 탔다.', 'Later that evening, you and Nyin are on the subway to Chloe’s place.') },
   N('맞은편에 앉아 있던 아이가 갑자기 울음을 터뜨린다.', 'A child sitting across from you suddenly bursts into tears.', { sfx: 'child-cry', sfxFadeOutOnExit: 1000 }),
-  N('가장 먼저 움직인 것은 옆자리의 AI 승객이었다. AI 승객은 익숙한 듯 아이에게 몸을 기울여 다정하게 말을 건냈다', 'The first to move is the AI passenger in the next seat, HQ 90 shown above its head. It leans toward the child as if used to this and speaks gently.', { img: 's3-passenger' }),
+  N('가장 먼저 움직인 것은 옆자리의 AI 승객이었다. AI 승객은 익숙한 듯 아이에게 몸을 기울여 다정하게 말을 건넸다.', 'The first to move is the AI passenger in the next seat, HQ 90 shown above its head. It leans toward the child as if used to this and speaks gently.', { img: 's3-passenger' }),
   N('이를 본 나인이 옆에서 조용히 말을 건넨다.', 'Seeing this, Nyin speaks quietly beside you.', { img: 's3-nine' }),
   {
     // hold: 대사가 먼저 뜨고, 계속하기(Space·Enter·클릭)를 한 번 누른 뒤에 선택지가 뜬다.
@@ -292,7 +292,7 @@ const raw = [
     prompt: L('줄리안', '“AI의 발전은 축복이 아니라 위협일 뿐이야. 인간을 닮아 갈수록 그 위험성은 커지는 법이지.”', '“AI’s progress isn’t a blessing. It’s a threat. The more it resembles us, the more dangerous it gets.”'),
     options: [
       { text: '“글쎄, 나는 나인 덕분에 훨씬 편해졌어.”', sign: 1 },
-      { text: '’정말 인간의 영역이 점점 위협받고 있는 걸까?’', sign: -1 },
+      { text: '‘정말 인간의 영역이 점점 위협받고 있는 걸까?’', sign: -1 },
     ],
   },
   N('줄리안이 내리며 나인을 턱으로 가리킨다.', 'As you are about to get off, Julian nods toward Nyin.', { img: 's3-julian-point' }),
@@ -301,8 +301,8 @@ const raw = [
     type: 'choice', id: 'c8', num: '⑧', axis: 'ai', at: [300, 380, 'left'],
     prompt: L('줄리안', '“그 깡통이랑 그만 어울려. 진심으로 하는 말이야. 언젠가는 후회하게 될 거야. 결국 우리 자리를 빼앗으려 들 테니까.”', '“Stop hanging around with that tin can. I’m serious. You’ll regret it someday. They’re going to take our place.”'),
     options: [
-      { text: '“그건 AI를 향한 질투야, \n사람한테 도움 받는 것과 뭐가 다르다고...”', sign: 1 },
-      { text: '‘...아까 백화점에서처럼? \n정말 AI가 나의 자리를 대체하고 있는 걸까.’', sign: -1 },
+      { text: '“그건 AI를 향한 질투야,\n사람한테 도움 받는 것과 뭐가 다르다고…”', sign: 1 },
+      { text: '‘…아까 백화점에서처럼?\n정말 AI가 나의 자리를 대체하고 있는 걸까.’', sign: -1 },
     ],
   },
 
@@ -326,7 +326,7 @@ const raw = [
   },
 
   // Route A · AI를 인정한 사람들
-  { when: ifRoute('A'), img: 's4-jin-a', bgm: 'door', amb: 'party', ...N('친구의 집에도 입장 기준이 있을 거라고는 미처 생각하지 못했다. \n‘이제 어떡하지?’', 'You never imagined even a friend’s home would have an entry requirement. Nyin quietly watches you, flustered.') },
+  { when: ifRoute('A'), img: 's4-jin-a', bgm: 'door', amb: 'party', ...N('친구의 집에도 입장 기준이 있을 거라고는 미처 생각하지 못했다.\n‘이제 어떡하지?’', 'You never imagined even a friend’s home would have an entry requirement. Nyin quietly watches you, flustered.') },
   {
     when: ifRoute('A'), type: 'final', num: '⑨',
     options: [
@@ -336,11 +336,11 @@ const raw = [
   },
   { when: ifFinal('adapter'), ...L(ME, '“나인, 나 꼭 이 파티에 가고 싶어. 어떻게든 HQ를 높여야 해. HQ를 높이려면 뭘 해야 해?”', '“Nyin, I really want to go to this party. I have to raise my HQ somehow. What do I need to do?”') },
   { when: ifFinal('adapter'), ...L('나인', '“HQ를 높이는 방법이 정확히 알려진 건 아니에요. 그래도 몇 가지 조언을 드리자면……”', '“No one knows exactly how to raise your HQ. But if I could offer a few tips...”') },
-  { when: ifFinal('adapter'), ...N('“인간다운거라면... 넘어진다든지, 마음을 나눈다든지..”\n나인은 몇 가지 정보를 조용히 말한다.\n나인의 말이 끝나기도 전에 달려나간다.', 'Nyin quietly recites a few things. You begin to follow them one by one. Until your HQ goes up. Until you can get into the party.') },
+  { when: ifFinal('adapter'), ...N('“인간다운 거라면… 넘어진다든지, 마음을 나눈다든지…”\n나인은 몇 가지 정보를 조용히 말한다.\n나인의 말이 끝나기도 전에 달려 나간다.', 'Nyin quietly recites a few things. You begin to follow them one by one. Until your HQ goes up. Until you can get into the party.') },
   { when: ifFinal('insurgent'), ...L(ME, '“사람들이 정한 인간다움에 맞추려고 내 행동까지 바꾸고 싶진 않아. 그런 걸 강요하는 사람들과 어울리면서까지 파티에 가고 싶지도 않고.”', '“I don’t want to change who I am to fit what people call human. And I don’t want to go to a party with people who force that on me.”') },
   { when: ifFinal('insurgent'), ...L('나인', '“그렇군요. 그럼 돌아갈까요?”', '“I see. Shall we go back, then?”') },
   { when: ifFinal('insurgent'), ...L(ME, '“편지는 그냥 우편으로 보내자. 자, 돌아가자.”', '“Let’s just send the letter by mail. Come on, let’s go.”') },
-  { when: ifFinal('insurgent'), ...N('당신은 나인과 함께 발걸음을 돌려 집으로 향한다. 클로이에게 무시당한 건 여전히 마음에 걸리지만, 한편으로는 마음 한켠이 한결 가볍다.', 'You turn around and head home with Nyin. Being brushed off by Chloe still stings, but part of you feels lighter.') },
+  { when: ifFinal('insurgent'), ...N('당신은 나인과 함께 발걸음을 돌려 집으로 향한다. 클로이에게 무시당한 건 여전히 마음에 걸리지만, 한편으로는 마음 한편이 한결 가볍다.', 'You turn around and head home with Nyin. Being brushed off by Chloe still stings, but part of you feels lighter.') },
 
   // Route B · AI를 배척한 사람들
   { when: ifRoute('B'), img: 's4-jin-b', bgm: 'door', amb: 'party', ...N('당신과 나인은 클로이의 집 앞에 멍하니 서 있다. 손에는 클로이에게 전할 편지와 선물이 들려 있다.', 'You and Nyin stand blankly at Chloe’s door, the letter and gift for Chloe in your hands.') },
@@ -359,10 +359,10 @@ const raw = [
   { when: ifFinal('zealot'), ...L(ME, '“……나인, 미안해.”', '“...Nyin, I’m sorry.”') },
   { when: ifFinal('zealot'), ...L('나인', '“네? {name}……?”', '“What? {name}...?”') },
   { when: ifFinal('zealot'), ...N('당신은 나인의 말이 끝나기도 전에 나인의 귀에 부착된 휴미터를 거칠게 뜯어낸다. 휴미터를 손에 쥐고 자신의 귀에 가져다 대자 HQ가 올라가는 것이 느껴진다. 당신은 바닥에 쓰러진 나인을 뒤로한 채, 망설임 없이 집 안으로 들어선다.', 'Before Nyin can finish, you rip the Humeter from Nyin’s ear. As you hold it to your own ear, you feel your HQ rise. Leaving Nyin collapsed on the floor, you walk into the house without hesitation.') },
-  { when: ifFinal('outlier'), ...L(ME, '”사람들이 정한 인간다움에 맞추려고 내 행동까지 바꾸고 싶진 않아. 그렇다고 AI의 도움을 받아서까지 그러고 싶지도 않고.”', '”I don\'t want to change the way I act just to fit someone else\'s idea of what it means to be human. And I don\'t want an AI\'s help to do it, either.”') },
-  { when: ifFinal('outlier'), ...L('나인', '”{name}, 설마 휴미터를 떼어내려는 건가요?”', '”{name}, you\'re not thinking of removing the Humeter, are you?”') },
-  { when: ifFinal('outlier'), ...L(ME, '”난 그냥 돌아갈래.”', '”I just want to go back.”') },
-  { when: ifFinal('outlier'), ...N('당신은 귀에 부착된 휴미터를 떼어 바닥에 내던진다. 그리고는 뒤돌아 집으로 향한다. 이제 공식적으로 가장 인간답지 않은 사람이 되었다. 하지만 정말 그럴까?', 'You rip the Humeter from your ear and hurl it to the ground. Then you turn and head home. Officially, you are now the least human person there is. But is that really true?') },
+  { when: ifFinal('outlier'), ...L(ME, '“사람들이 정한 인간다움에 맞추려고 내 행동까지 바꾸고 싶진 않아. 그렇다고 AI의 도움을 받아서까지 그러고 싶지도 않고.”', '“I don\'t want to change the way I act just to fit someone else\'s idea of what it means to be human. And I don\'t want an AI\'s help to do it, either.”') },
+  { when: ifFinal('outlier'), ...L('나인', '“{name}, 설마 휴미터를 떼어 내려는 건가요?”', '“{name}, you\'re not thinking of removing the Humeter, are you?”') },
+  { when: ifFinal('outlier'), ...L(ME, '“난 그냥 돌아갈래.”', '“I just want to go back.”') },
+  { when: ifFinal('outlier'), ...N('당신은 귀에 부착된 휴미터를 떼어 바닥에 내던진다. 그러고는 뒤돌아 집으로 향한다. 이제 공식적으로 가장 인간답지 않은 사람이 되었다. 하지만 정말 그럴까?', 'You rip the Humeter from your ear and hurl it to the ground. Then you turn and head home. Officially, you are now the least human person there is. But is that really true?') },
 
   // ───────── 5장 · 엔딩 (결과 화면 → 엔딩 영상 → 마지막 질문 → 내 루트 · 다른 결말 보기, Figma 2262 · 2254 · 2255)
   // 결과 화면은 내 결말에서만 나온다. 다른 결말을 고르면 그 아래 영상부터 재생한다(App.jsx endingStart).

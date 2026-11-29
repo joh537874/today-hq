@@ -118,7 +118,7 @@ function Home({ posts, status, played, liked, onLike, onClose, onStart }) {
       </div>
       {!played && (
         <footer className="cm-cta">
-          <p>게임을 플레이하여 의견을 남겨보세요.</p>
+          <p>게임을 플레이하여 의견을 남겨 보세요.</p>
           <button className="cm-play" onClick={onStart}>지금 플레이하기</button>
         </footer>
       )}
