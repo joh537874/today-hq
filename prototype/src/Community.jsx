@@ -4,15 +4,10 @@ import { listPosts, addPost, likePost, myIds, likedIds, ANSWER_MAX, NICK_MAX } f
 
 /* ───────── 커뮤니티 (Figma 3423:889 와이어프레임 S2~S7)
    경로 B(플레이 전): 첫 페이지 → 홈. 글은 흐리게 가려져 있고 쓰기는 막힌다.
-   경로 A(플레이 후): 분기 트리의 [의견 남기기] → 작성 패널 → 작성 완료 → 홈. */
+   경로 A(플레이 후): 분기 트리가 뜨고 1초 뒤 작성 창 → [남기기]·[닫기] 모두 분기 트리로 돌아간다 (Figma 3597:1723). */
 
 const BASE = import.meta.env.BASE_URL
 const UI = `${BASE}ui/community/`
-// 인원수·순번 문구는 글이 적을 때 초라해 보이므로 이 수 이상일 때만 보인다.
-const RANK_MIN = 10
-
-const hqText = (hq) => `HQ ${hq ?? '---'}`
-
 function ago(iso) {
   const min = Math.floor((Date.now() - new Date(iso).getTime()) / 60000)
   if (min < 1) return '방금'
@@ -22,7 +17,7 @@ function ago(iso) {
   return `${Math.floor(min / (60 * 24))}일 전`
 }
 
-// 의견 카드 (Figma 3550:2636). 피드·결말 탭·작성 완료 화면에서 같이 쓴다.
+// 의견 카드 (Figma 3550:2636). 피드·결말 탭에서 같이 쓴다.
 function Card({ post, mine = false, liked = false, onLike }) {
   return (
     <article className={`cm-card ${mine ? 'mine' : ''}`}>
@@ -34,7 +29,7 @@ function Card({ post, mine = false, liked = false, onLike }) {
       <div className="cm-card-row">
         <span className="cm-card-nick">{post.nick}</span>
         <button className={`cm-card-like ${liked ? 'on' : ''}`} onClick={onLike} disabled={!onLike || liked}>
-          <img src={`${UI}heart.svg`} alt="" width="24" height="24" /><span>공감</span><span>{post.likes}</span>
+          <img src={`${UI}${liked ? 'heart-filled' : 'heart'}.svg`} alt="" width="24" height="24" /><span>공감</span><span>{post.likes}</span>
         </button>
       </div>
     </article>
@@ -131,7 +126,7 @@ function Home({ posts, status, played, liked, onLike, onClose, onStart }) {
   )
 }
 
-// 작성 패널 (S6). 질문은 엔딩 화면의 문장을 그대로 쓰고, 결말과 HQ는 플레이 기록에서 붙는다.
+// 작성 창 (Figma 3597:1546). 질문은 엔딩 화면의 문장을 그대로 쓰고, 결말과 HQ는 플레이 기록에서 붙는다.
 function Compose({ me, onCancel, onDone }) {
   const end = ENDINGS[me.ending]
   const [answer, setAnswer] = useState('')
@@ -146,7 +141,7 @@ function Compose({ me, onCancel, onDone }) {
     setState('sending')
     try { onDone(await addPost({ ending: me.ending, hq: me.hq, answer, nick })) } catch { setState('error') }
   }
-  // 한글 조합 중의 Enter는 글자를 확정하는 입력이므로 넘기지 않는다.
+  // 한글 조합 중의 Enter는 글자를 확정하는 입력이므로 넘기지 않는다. 답변은 줄을 바꾸지 않고 Enter로 남긴다.
   const onEnter = (e) => {
     if (e.key !== 'Enter' || e.nativeEvent.isComposing || e.keyCode === 229) return
     e.preventDefault()
@@ -155,27 +150,32 @@ function Compose({ me, onCancel, onDone }) {
   return (
     <div className="cm-dim">
       <section className="cm-panel cm-compose">
-        <div className="cm-me"><b className="cm-badge">{end.name}</b><span>{hqText(me.hq)}</span></div>
-        <h2>{end.question}</h2>
-        <p className="cm-count">한 문장으로 남겨 주세요. 남긴 답은 커뮤니티에 그대로 공개됩니다.</p>
-        <p className="cm-label">닉네임</p>
-        <label className="cm-field cm-nick">
-          <input
-            value={nick} maxLength={NICK_MAX} spellCheck={false} autoComplete="off" aria-label="닉네임"
-            placeholder="이름 대신 쓸 말" onChange={(e) => setNick(e.target.value)} onKeyDown={onEnter}
-          />
-        </label>
-        <label className="cm-field cm-answer">
-          <input
-            ref={ref} value={answer} maxLength={ANSWER_MAX} spellCheck={false} autoComplete="off" aria-label="한 줄 답변"
-            placeholder="예) 들어가긴 했는데, 들어간 사람이 나인지 모르겠어요."
-            onChange={(e) => setAnswer(e.target.value)} onKeyDown={onEnter}
-          />
-          <span>{answer.length} / {ANSWER_MAX}</span>
-        </label>
+        <div className="cm-compose-head">
+          <b className="cm-badge">{end.name}</b>
+          <div className="cm-compose-title">
+            <h2>{end.question}</h2>
+            <p>간단한 의견을 남겨 주세요. 남긴 답변은 커뮤니티에 공개됩니다.</p>
+          </div>
+        </div>
+        <div className="cm-compose-fields">
+          <label className="cm-field cm-nick">
+            <input
+              value={nick} maxLength={NICK_MAX} spellCheck={false} autoComplete="off" aria-label="닉네임"
+              placeholder="닉네임" onChange={(e) => setNick(e.target.value)} onKeyDown={onEnter}
+            />
+          </label>
+          <label className="cm-field cm-answer">
+            <textarea
+              ref={ref} value={answer} maxLength={ANSWER_MAX} spellCheck={false} autoComplete="off" aria-label="답변"
+              placeholder="예) 처음엔 인간다움을 정의해 보려고 했는데, 끝나고 나니 그런 게 있긴 한가 싶어요."
+              onChange={(e) => setAnswer(e.target.value.replace(/\n/g, ' '))} onKeyDown={onEnter}
+            />
+            <span>{answer.length} / {ANSWER_MAX}</span>
+          </label>
+        </div>
         <div className="cm-actions">
           {state === 'error' && <p className="cm-error">올리지 못했습니다. 다시 눌러 주세요.</p>}
-          <button className="cm-btn" onClick={onCancel}>남기지 않기</button>
+          <button className="cm-btn" onClick={onCancel}>닫기</button>
           <button className="cm-btn dark" onClick={submit} disabled={!ok}>남기기</button>
         </div>
       </section>
@@ -183,40 +183,12 @@ function Compose({ me, onCancel, onDone }) {
   )
 }
 
-// 작성 완료 (S7). 내 답을 같은 결말 사람들의 답 옆에 바로 놓는다.
-function Done({ post, posts, liked, onLike, onHome, onCards, onRestart }) {
-  const same = posts.filter((p) => p.ending === post.ending)
-  const others = same.filter((p) => p.id !== post.id).sort((a, b) => b.likes - a.likes).slice(0, 2)
-  const name = ENDINGS[post.ending].name
-  return (
-    <div className="cm-dim">
-      <section className="cm-panel cm-done">
-        <h2>당신의 답이 올라갔습니다</h2>
-        <p className="cm-count">{same.length >= RANK_MIN ? `${name}에 도착한 사람들 중 ${same.length.toLocaleString()}번째 답입니다` : `${name}에 도착한 당신의 한 줄입니다`}</p>
-        <Card post={post} mine />
-        <h3>같은 결말에 도착한 사람들</h3>
-        <div className="cm-pair">
-          {others.map((p) => <Card key={p.id} post={p} liked={liked.has(p.id)} onLike={() => onLike(p.id)} />)}
-          {!others.length && <p className="cm-empty">아직 같은 결말에 도착한 다른 답이 없습니다</p>}
-        </div>
-        <div className="cm-actions spread">
-          <button className="cm-btn dark" onClick={onHome}>커뮤니티 전체 보기</button>
-          <i />
-          <button className="cm-btn" onClick={onCards}>다른 결말 보기</button>
-          <button className="cm-btn" onClick={onRestart}>다시 시작하기</button>
-        </div>
-      </section>
-    </div>
-  )
-}
-
 // entry: 'home'(열람) | 'compose'(작성부터). me: 플레이를 마친 경우의 { ending, hq }.
-export default function Community({ entry = 'home', played, me = null, onClose, onStart, onPosted, onCards, onRestart }) {
-  const [view, setView] = useState(entry)
+export default function Community({ entry = 'home', played, me = null, onClose, onStart, onPosted }) {
+  const view = entry
   const [posts, setPosts] = useState([])
   const [status, setStatus] = useState('loading')
   const [liked, setLiked] = useState(() => new Set(likedIds()))
-  const [mine, setMine] = useState(null)
 
   useEffect(() => {
     let alive = true
@@ -240,10 +212,9 @@ export default function Community({ entry = 'home', played, me = null, onClose, 
     setPosts((list) => list.map((p) => (p.id === id ? { ...p, likes: p.likes + 1 } : p)))
     likePost(id).catch(() => {})
   }
+  // 글이 올라가면 창을 닫고 뒤의 분기 트리로 돌아간다.
   const done = (post) => {
     setPosts((list) => [post, ...list])
-    setMine(post)
-    setView('done')
     onPosted?.()
   }
 
@@ -251,7 +222,6 @@ export default function Community({ entry = 'home', played, me = null, onClose, 
     <div className="cm">
       {view === 'home' && <Home posts={posts} status={status} played={played} liked={liked} onLike={like} onClose={onClose} onStart={onStart} />}
       {view === 'compose' && <Compose me={me} onCancel={onClose} onDone={done} />}
-      {view === 'done' && <Done post={mine} posts={posts} liked={liked} onLike={like} onHome={() => setView('home')} onCards={onCards} onRestart={onRestart} />}
     </div>
   )
 }

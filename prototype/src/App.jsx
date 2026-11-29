@@ -140,15 +140,14 @@ function AppInner() {
   const { scale, x, y } = useStageScale(ADMIN ? PANEL_W : 0)
   const beat = BEATS[state.idx]
 
-  // 커뮤니티(Community.jsx). comm: null | 'home'(열람) | 'compose'(엔딩 뒤 작성부터).
-  // posted: 이번 플레이에서 글을 남겼는지. cardsAt: 작성 완료 화면의 [다른 결말 보기]를 누른 횟수(Recap이 결말 카드로 넘어간다).
+  // 커뮤니티(Community.jsx). comm: null | 'home'(열람) | 'compose'(분기 트리 위에 뜨는 의견 작성 창).
+  // asked: 이번 플레이에서 의견 작성 창을 이미 띄웠는지. 창은 플레이마다 한 번만 뜬다.
   const [comm, setComm] = useState(null)
   // 시작 직전 화면(Gate). 첫 페이지의 [Play Now]로 들어오고, 게임이 시작되면 닫힌다.
   const [gate, setGate] = useState(false)
   useEffect(() => { if (state.started) setGate(false) }, [state.started])
-  const [posted, setPosted] = useState(false)
-  const [cardsAt, setCardsAt] = useState(0)
-  useEffect(() => { if (!state.started) setPosted(false) }, [state.started])
+  const [asked, setAsked] = useState(false)
+  useEffect(() => { if (!state.started) setAsked(false) }, [state.started])
   // 결과 화면까지 온 브라우저는 엔딩을 본 것으로 기억해, 커뮤니티의 글을 가리지 않는다.
   useEffect(() => { if (!ADMIN && state.started && beat?.type === 'result') markPlayed() }, [state.started, state.idx])
   const myEnding = state.mine ?? state.final
@@ -198,7 +197,7 @@ function AppInner() {
         {!state.started && !comm && gate && <Gate onStart={() => dispatch({ type: 'START' })} onBack={() => setGate(false)} onCommunity={() => setComm('home')} />}
         {state.started && beat.type === 'after' && <After key={state.final} state={state} dispatch={dispatch} />}
         {state.started && beat.type === 'result' && <Result key={state.final} state={state} dispatch={dispatch} />}
-        {state.started && beat.type === 'recap' && <Recap key={state.final} state={state} dispatch={dispatch} posted={posted} cardsAt={cardsAt} onOpinion={() => setComm(posted ? 'home' : 'compose')} />}
+        {state.started && beat.type === 'recap' && <Recap key={state.final} state={state} dispatch={dispatch} asked={asked} onOpinion={() => { setAsked(true); setComm('compose') }} />}
         {state.started && beat.type === 'video' && <OpeningVideo key={state.idx} beat={beat} dispatch={dispatch} muted={muted} />}
         {state.started && beat.type === 'news' && <NewsVideo key={state.idx} beat={beat} dispatch={dispatch} muted={muted} />}
         {state.started && beat.type === 'notice' && <Notice key={state.idx} beat={beat} dispatch={dispatch} />}
@@ -223,9 +222,7 @@ function AppInner() {
             entry={comm} played={Boolean(me)} me={me}
             onClose={() => setComm(null)}
             onStart={() => { setComm(null); dispatch({ type: 'START' }) }}
-            onPosted={() => setPosted(true)}
-            onCards={() => { setComm(null); setCardsAt((n) => n + 1) }}
-            onRestart={() => { setComm(null); dispatch({ type: 'RESTART' }) }}
+            onPosted={() => setComm(null)}
           />
         )}
       </div>
@@ -1151,11 +1148,16 @@ function Result({ state, dispatch }) {
    다른 결말 영상을 보고 돌아온 경우(state.replay)에는 내 루트를 건너뛰고 결말 카드부터 연다.
    내 루트는 방금 본 결말(final)이 아니라 내가 고른 결말(mine)을 기준으로 그린다. */
 
-function Recap({ state, dispatch, posted, cardsAt, onOpinion }) {
+function Recap({ state, dispatch, asked, onOpinion }) {
   const [view, setView] = useState(state.replay ? 'cards' : 'choices')
-  // 커뮤니티 작성 완료 화면에서 [다른 결말 보기]를 누르면 결말 카드로 넘어간다.
-  const seen = useRef(cardsAt)
-  useEffect(() => { if (cardsAt !== seen.current) { seen.current = cardsAt; setView('cards') } }, [cardsAt])
+  // 분기 트리가 다 넘어오고(0.7초) 1초 뒤에 의견 작성 창을 띄운다 (Figma 3597:1723). 플레이마다 한 번만.
+  const ask = useRef(onOpinion)
+  ask.current = onOpinion
+  useEffect(() => {
+    if (view !== 'branches' || asked) return
+    const t = setTimeout(() => ask.current(), 1700)
+    return () => clearTimeout(t)
+  }, [view, asked])
   const mine = { ...state, final: state.mine ?? state.final }
   const end = ENDINGS[mine.final]
   useKeys((e) => {
@@ -1174,7 +1176,7 @@ function Recap({ state, dispatch, posted, cardsAt, onOpinion }) {
         <ChapterTag chapter={6} />
         <div className="mychoices-slider" style={{ transform: view === 'branches' ? 'translateX(-1920px)' : undefined }}>
           <div className="mychoices-page"><Choices state={mine} sliding={view === 'branches'} onNext={() => setView('branches')} /></div>
-          <div className="mychoices-page"><BranchTree state={mine} dispatch={dispatch} onRestart={() => dispatch({ type: 'RESTART' })} onCards={() => setView('cards')} posted={posted} onOpinion={onOpinion} /></div>
+          <div className="mychoices-page"><BranchTree state={mine} dispatch={dispatch} onRestart={() => dispatch({ type: 'RESTART' })} onCards={() => setView('cards')} /></div>
         </div>
       </div>
     </div>
@@ -1239,7 +1241,7 @@ const FINAL_CHOICES = [
   { key: 'outlier', text: 'HQ 제도에 회의를 느낀다', route: 'B' },
 ]
 
-function BranchTree({ state, dispatch, onRestart, onCards, posted, onOpinion }) {
+function BranchTree({ state, dispatch, onRestart, onCards }) {
   const end = ENDINGS[state.final]
   const [pressed, press] = usePress()
   const isA = state.route === 'A'
@@ -1343,8 +1345,6 @@ function BranchTree({ state, dispatch, onRestart, onCards, posted, onOpinion }) 
         <div className="branch-buttons">
           <button className={`continue ${pressed === 'restart' ? 'on' : ''}`} onClick={(e) => { origin(e); press('restart', onRestart) }}><span>다시 시작하기</span></button>
           <button className={`continue ${pressed === 'cards' ? 'on' : ''}`} onClick={(e) => { origin(e); press('cards', onCards) }}><span>다른 결말 보기</span></button>
-          {/* 1순위 버튼 (Figma 3428:1035). 글을 남긴 뒤에는 커뮤니티 홈을 연다. */}
-          <button className="continue primary" onClick={onOpinion}><span>{posted ? '커뮤니티 보기' : '의견 남기기'}</span></button>
         </div>
       </footer>
       </div>
