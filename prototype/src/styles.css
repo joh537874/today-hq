@@ -1275,7 +1275,8 @@ li.admin-chapter:hover { background: #0e1014; }
 .gate { position: absolute; inset: 0; background: #000; color: #fff; }
 .gate-cover { display: block; width: 100%; height: 100%; object-fit: cover; }
 .gate-cover.ready { animation: screen-in 1120ms ease-out both; }
-.gate::after {
+.gate-art { position: absolute; inset: 0; }
+.gate-art::after {
   content: ""; position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(180deg, transparent 48%, rgba(8, 15, 20, 0.24) 72%, rgba(8, 15, 20, 0.82) 100%);
 }
@@ -1288,10 +1289,15 @@ li.admin-chapter:hover { background: #0e1014; }
 }
 .gate-title h1 { font-family: var(--hedvig); font-weight: 400; font-size: 116px; line-height: 1; letter-spacing: -5px; }
 .gate-title p { font-family: var(--gothic); font-size: 36px; line-height: 44px; letter-spacing: -2px; }
-.gate.with-title::before {
-  content: ""; position: absolute; z-index: 2; inset: 0; background: #000; pointer-events: none;
-  animation: screen-in 1s ease-in calc(var(--gate-title-duration) - 1s) both;
+.gate.exiting {
+  z-index: 6; background: transparent;
+  animation: cover-soften 1800ms ease-in-out both;
 }
+@keyframes cover-soften {
+  from { filter: blur(0); opacity: 1; }
+  to { filter: blur(14px); opacity: 0; }
+}
+.opening.prologue.from-cover { animation: none; }
 .opening.prologue { animation-duration: 1.6s; }
 .opening .video-cue { animation: opening-text-in 360ms ease-out both; }
 @keyframes opening-text-in {
@@ -1300,7 +1306,7 @@ li.admin-chapter:hover { background: #0e1014; }
 }
 @media (prefers-reduced-motion: reduce) {
   .gate-cover.ready, .gate-title, .opening, .opening .video-cue { animation: none; }
-  .gate.with-title::before { animation: none; opacity: 0; }
+  .gate.exiting { animation: screen-in 180ms ease-out reverse both; }
 }
 
 /* ───────── 의견 작성 창 (Figma 3597:1546). 분기 트리 위에 뜬다. */

@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 const BASE = import.meta.env.BASE_URL
 const img = (name) => `${BASE}why/${name}`
 const PLAY_NOW_COVER = `${BASE}ui/play-now-cover.jpg`
-const PLAY_NOW_TITLE_MS = 3500
+const PLAY_NOW_TITLE_MS = 2500
 // 표지 영상 재생 속도. 1이 원래 속도이며, 0.6이면 한 번 왕복에 약 20초가 걸린다.
 const TITLE_RATE = 0.6
 
@@ -350,8 +350,8 @@ export default function Landing({ onStart, onSkip, onCommunity, muted, onMute })
   )
 }
 
-// Play Now를 누르면 표지를 먼저 보여 주고, 제목이 나타나면 3.5초 뒤 프롤로그로 넘어간다.
-export function Gate({ onStart, onBack }) {
+// Play Now를 누르면 표지를 먼저 보여 주고, 제목이 나타나면 2.5초 뒤 프롤로그로 넘어간다.
+export function Gate({ onStart, onBack, exiting }) {
   const [coverReady, setCoverReady] = useState(false)
   const [showTitle, setShowTitle] = useState(false)
 
@@ -374,15 +374,20 @@ export function Gate({ onStart, onBack }) {
   }, [onBack])
 
   return (
-    <div className={`gate${showTitle ? ' with-title' : ''}`} style={{ '--gate-title-duration': `${PLAY_NOW_TITLE_MS}ms` }}>
-      <img className={`gate-cover${coverReady ? " ready" : ""}`} src={PLAY_NOW_COVER} alt=""
-        onLoad={() => setCoverReady(true)} onError={() => setCoverReady(true)} />
-      {showTitle && (
-        <div className="gate-title">
-          <h1>Human Quotient</h1>
-          <p>우리는 얼마나 인간다운가요?</p>
-        </div>
-      )}
+    <div className={`gate${exiting ? ' exiting' : ''}`}
+      onAnimationEnd={(event) => {
+        if (exiting && event.target === event.currentTarget) onBack()
+      }}>
+      <div className="gate-art">
+        <img className={`gate-cover${coverReady ? " ready" : ""}`} src={PLAY_NOW_COVER} alt=""
+          onLoad={() => setCoverReady(true)} onError={() => setCoverReady(true)} />
+        {showTitle && (
+          <div className="gate-title">
+            <h1>Human Quotient</h1>
+            <p>우리는 얼마나 인간다운가요?</p>
+          </div>
+        )}
+      </div>
     </div>
   )
 }

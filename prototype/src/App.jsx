@@ -147,7 +147,7 @@ function AppInner() {
   const [gate, setGate] = useState(false)
   const startGame = useCallback(() => dispatch({ type: 'START' }), [dispatch])
   const closeGate = useCallback(() => setGate(false), [])
-  useEffect(() => { if (state.started) setGate(false) }, [state.started])
+  useEffect(() => { if (state.started && state.idx !== 0) setGate(false) }, [state.started, state.idx])
   const [asked, setAsked] = useState(false)
   useEffect(() => { if (!state.started) setAsked(false) }, [state.started])
   // 결과 화면까지 온 브라우저는 엔딩을 본 것으로 기억해, 커뮤니티의 글을 가리지 않는다.
@@ -196,12 +196,12 @@ function AppInner() {
     <div className="viewport" style={ADMIN ? { left: PANEL_W } : undefined}>
       <div className="stage" style={{ left: x, top: y, transform: `scale(${scale})` }}>
         {!state.started && !comm && !gate && <Landing onStart={() => setGate(true)} onSkip={() => dispatch({ type: 'JUMP_ENDING', key: 'adapter' })} onCommunity={() => setComm('home')} muted={muted} onMute={() => setMutedState((m) => !m)} />}
-        {!state.started && !comm && gate && <Gate onStart={startGame} onBack={closeGate} />}
+        {!comm && gate && state.idx === 0 && <Gate exiting={state.started} onStart={startGame} onBack={closeGate} />}
         {state.started && beat.type === 'after' && <After key={state.final} state={state} dispatch={dispatch} />}
         {state.started && beat.type === 'credits' && <Credits key={state.idx} dispatch={dispatch} />}
         {state.started && beat.type === 'result' && <Result key={state.final} state={state} dispatch={dispatch} />}
         {state.started && beat.type === 'recap' && <Recap key={state.final} state={state} dispatch={dispatch} asked={asked} onOpinion={() => { setAsked(true); setComm('compose') }} />}
-        {state.started && beat.type === 'video' && <OpeningVideo key={state.idx} beat={beat} dispatch={dispatch} muted={muted} />}
+        {state.started && beat.type === 'video' && <OpeningVideo coverExiting={gate && state.idx === 0} key={state.idx} beat={beat} dispatch={dispatch} muted={muted} />}
         {state.started && beat.type === 'news' && <NewsVideo key={state.idx} beat={beat} dispatch={dispatch} muted={muted} />}
         {state.started && beat.type === 'notice' && <Notice key={state.idx} beat={beat} dispatch={dispatch} />}
         {state.started && beat.type === 'voice' && <VoiceOver key={state.idx} beat={beat} dispatch={dispatch} muted={muted} />}
@@ -464,8 +464,9 @@ function Hud({ hq, delta, note, sound }) {
 // 결말 영상(beat.ending)은 자막을 띄우지 않고, 끝의 END_FADE초 동안 화면과 소리를 함께 검은 화면으로 줄인다.
 // 결말 영상의 cues는 관리자 뷰어의 문장 순번(FIELDS)을 유지하려고 story.js에 남겨 두었다.
 const END_FADE = 1.6
-function OpeningVideo({ beat, dispatch, muted }) {
+function OpeningVideo({ beat, dispatch, muted, coverExiting }) {
   const ref = useRef(null)
+  const enteredFromCover = useRef(coverExiting)
   const black = useRef(null)
   const cues = beat.ending ? null : beat.cues
   const [cue, setCue] = useState(-1)
@@ -494,13 +495,14 @@ function OpeningVideo({ beat, dispatch, muted }) {
   const c = cues && cue >= 0 ? cues[cue] : null
   // 영상은 Space로 넘어가지 않는다(자막을 넘기던 Space에 영상까지 넘어가는 일을 막는다). Enter와 클릭으로만 넘긴다.
   useKeys((e) => {
+    if (coverExiting) return
     if (e.code === 'Enter') next()
     if (e.key === 'ArrowLeft' || e.key === 'Backspace') dispatch({ type: 'BACK' })
     if (e.code === 'KeyS') dispatch({ type: 'JUMP_ENDING', key: 'adapter' })
   })
   return (
-    <div className={`opening${beat.src === "opening/prologue.mp4" ? " prologue" : ""}`} onClick={next}>
-      <video ref={ref} src={`${BASE}${beat.src}`} playsInline preload="auto" muted={muted} onEnded={next} />
+    <div className={`opening${beat.src === "opening/prologue.mp4" ? " prologue" : ""}${enteredFromCover.current ? " from-cover" : ""}`} onClick={next}>
+      <video ref={ref} src={`${BASE}${beat.src}${enteredFromCover.current ? "#t=0.32" : ""}`} poster={enteredFromCover.current ? `${BASE}opening/prologue-preview.jpg` : undefined} playsInline preload="auto" muted={muted} onEnded={next} />
       {c && (
         <div key={cue} className={`video-cue${c.tone === 'dark' ? ' dark' : ''}`}>
           <p className="ko">{c.text.split('\n').map((l, i) => <span key={i}>{l}</span>)}</p>
