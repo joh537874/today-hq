@@ -4,6 +4,8 @@ import { useTypewriter } from './ui.jsx'
 import { setBgm, setAmb, setVib, sfx, stopAll, setMuted, isMuted, ui, charge } from './sound.js'
 import { isAdmin, PANEL_W, AdminPanel, buildState, defaultCfg, loadAdmin, saveAdmin } from './Admin.jsx'
 import { setInstant as setTypeInstant } from './ui.jsx'
+import Community from './Community.jsx'
+import { BASE_HQ, hasPlayed, markPlayed } from './community-store.js'
 
 const ADMIN = isAdmin()
 
@@ -127,6 +129,17 @@ function AppInner() {
   }, [])
   const { scale, x, y } = useStageScale(ADMIN ? PANEL_W : 0)
   const beat = BEATS[state.idx]
+
+  // 커뮤니티(Community.jsx). comm: null | 'home'(열람) | 'compose'(엔딩 뒤 작성부터).
+  // posted: 이번 플레이에서 글을 남겼는지. cardsAt: 작성 완료 화면의 [다른 결말 보기]를 누른 횟수(Recap이 결말 카드로 넘어간다).
+  const [comm, setComm] = useState(null)
+  const [posted, setPosted] = useState(false)
+  const [cardsAt, setCardsAt] = useState(0)
+  useEffect(() => { if (!state.started) setPosted(false) }, [state.started])
+  // 결과 화면까지 온 브라우저는 엔딩을 본 것으로 기억해, 커뮤니티의 글을 가리지 않는다.
+  useEffect(() => { if (!ADMIN && state.started && beat?.type === 'result') markPlayed() }, [state.started, state.idx])
+  const myEnding = state.mine ?? state.final
+  const me = state.started && myEnding ? { ending: myEnding, hq: myEnding === 'outlier' ? null : BASE_HQ + state.hq } : null
   if (state.started && !beat) return <div className="viewport"><p style={{ color: 'red', padding: 40 }}>beat {state.idx} not found (총 {BEATS.length}개)</p></div>
 
   // 소리 끄기. 선택은 이 브라우저에 기억한다(저장이 막혀 있어도 동작한다).
@@ -167,17 +180,17 @@ function AppInner() {
     {ADMIN && <AdminPanel state={state} cfg={cfg} setCfg={setCfg} dispatch={dispatch} instant={instant} setInstant={setInstant} />}
     <div className="viewport" style={ADMIN ? { left: PANEL_W } : undefined}>
       <div className="stage" style={{ left: x, top: y, transform: `scale(${scale})` }}>
-        {!state.started && <Title onStart={() => dispatch({ type: 'START' })} onSkip={() => dispatch({ type: 'JUMP_ENDING', key: 'adapter' })} />}
+        {!state.started && !comm && <Title onStart={() => dispatch({ type: 'START' })} onSkip={() => dispatch({ type: 'JUMP_ENDING', key: 'adapter' })} onCommunity={() => setComm('home')} />}
         {state.started && beat.type === 'after' && <After key={state.final} state={state} dispatch={dispatch} />}
         {state.started && beat.type === 'result' && <Result key={state.final} state={state} dispatch={dispatch} />}
-        {state.started && beat.type === 'recap' && <Recap key={state.final} state={state} dispatch={dispatch} />}
+        {state.started && beat.type === 'recap' && <Recap key={state.final} state={state} dispatch={dispatch} posted={posted} cardsAt={cardsAt} onOpinion={() => setComm(posted ? 'home' : 'compose')} />}
         {state.started && beat.type === 'video' && <OpeningVideo key={state.idx} beat={beat} dispatch={dispatch} muted={muted} />}
         {state.started && beat.type === 'news' && <NewsVideo key={state.idx} beat={beat} dispatch={dispatch} muted={muted} />}
         {state.started && beat.type === 'notice' && <Notice key={state.idx} beat={beat} dispatch={dispatch} />}
         {state.started && beat.type === 'voice' && <VoiceOver key={state.idx} beat={beat} dispatch={dispatch} muted={muted} />}
         {/* 관리자 뷰어는 비트 순번을 기본 이름 기준으로 계산해 두므로, 이름을 바꾸지 않고 넘어가기만 한다. */}
         {state.started && beat.type === 'name' && <NameEntry key={state.idx} beat={beat} onDone={(name) => { if (!ADMIN) applyName(name); dispatch({ type: 'NEXT' }) }} />}
-        <div className="top-ctrl">
+        <div className={`top-ctrl ${state.started ? '' : 'at-title'}`}>
           {/* 되돌리기. 화면마다 ← 키 처리가 다르므로(결과 화면은 안쪽 단계부터 되돌린다) 같은 키 입력을 보낸다. */}
           {canBack && (
             <button className="top-btn back" onClick={(e) => { e.stopPropagation(); window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft' })) }} aria-label="뒤로 가기">
@@ -189,6 +202,16 @@ function AppInner() {
           </button>
         </div>
         {state.started && !['after', 'result', 'recap', 'video', 'voice', 'name', 'notice', 'news'].includes(beat.type) && <Film state={state} beat={beat} dispatch={dispatch} />}
+        {comm && (
+          <Community
+            entry={comm} played={Boolean(me) || hasPlayed()} me={me}
+            onClose={() => setComm(null)}
+            onStart={() => { setComm(null); dispatch({ type: 'START' }) }}
+            onPosted={() => setPosted(true)}
+            onCards={() => { setComm(null); setCardsAt((n) => n + 1) }}
+            onRestart={() => { setComm(null); dispatch({ type: 'RESTART' }) }}
+          />
+        )}
       </div>
       <Cursor scale={scale} minX={ADMIN ? PANEL_W : 0} />
     </div>
@@ -674,7 +697,7 @@ function NameEntry({ beat, onDone }) {
 
 /* ───────── 타이틀 (Figma 2227) */
 
-function Title({ onStart, onSkip }) {
+function Title({ onStart, onSkip, onCommunity }) {
   const [pressed, press] = usePress()
   const start = () => press('start', onStart)
   useKeys((e) => {
@@ -684,6 +707,11 @@ function Title({ onStart, onSkip }) {
   return (
     <div className="title">
       <div className="photo" style={{ backgroundImage: `url(${BASE}ui/title.jpg)` }} />
+      {/* 우측 상단 (Figma 3381:981 · 3381:983). [이 게임이 만들어진 이유]는 이어질 화면이 아직 없어 자리만 둔다. */}
+      <div className="title-top">
+        <button className="pill">이 게임이 만들어진 이유</button>
+        <button className={`pill ${pressed === 'community' ? 'on' : ''}`} onClick={(e) => { origin(e); press('community', onCommunity) }}>커뮤니티</button>
+      </div>
       <div className="title-bottom">
         <div className="title-text">
           <span className="eyebrow">Interactive Story Film</span>
@@ -1108,8 +1136,11 @@ function Result({ state, dispatch }) {
    다른 결말 영상을 보고 돌아온 경우(state.replay)에는 내 루트를 건너뛰고 결말 카드부터 연다.
    내 루트는 방금 본 결말(final)이 아니라 내가 고른 결말(mine)을 기준으로 그린다. */
 
-function Recap({ state, dispatch }) {
+function Recap({ state, dispatch, posted, cardsAt, onOpinion }) {
   const [view, setView] = useState(state.replay ? 'cards' : 'choices')
+  // 커뮤니티 작성 완료 화면에서 [다른 결말 보기]를 누르면 결말 카드로 넘어간다.
+  const seen = useRef(cardsAt)
+  useEffect(() => { if (cardsAt !== seen.current) { seen.current = cardsAt; setView('cards') } }, [cardsAt])
   const mine = { ...state, final: state.mine ?? state.final }
   const end = ENDINGS[mine.final]
   useKeys((e) => {
@@ -1128,7 +1159,7 @@ function Recap({ state, dispatch }) {
         <ChapterTag chapter={6} />
         <div className="mychoices-slider" style={{ transform: view === 'branches' ? 'translateX(-1920px)' : undefined }}>
           <div className="mychoices-page"><Choices state={mine} sliding={view === 'branches'} onNext={() => setView('branches')} /></div>
-          <div className="mychoices-page"><BranchTree state={mine} dispatch={dispatch} onRestart={() => dispatch({ type: 'RESTART' })} onCards={() => setView('cards')} /></div>
+          <div className="mychoices-page"><BranchTree state={mine} dispatch={dispatch} onRestart={() => dispatch({ type: 'RESTART' })} onCards={() => setView('cards')} posted={posted} onOpinion={onOpinion} /></div>
         </div>
       </div>
     </div>
@@ -1193,7 +1224,7 @@ const FINAL_CHOICES = [
   { key: 'outlier', text: 'HQ 제도에 회의를 느낀다', route: 'B' },
 ]
 
-function BranchTree({ state, dispatch, onRestart, onCards }) {
+function BranchTree({ state, dispatch, onRestart, onCards, posted, onOpinion }) {
   const end = ENDINGS[state.final]
   const [pressed, press] = usePress()
   const isA = state.route === 'A'
@@ -1297,6 +1328,8 @@ function BranchTree({ state, dispatch, onRestart, onCards }) {
         <div className="branch-buttons">
           <button className={`continue ${pressed === 'restart' ? 'on' : ''}`} onClick={(e) => { origin(e); press('restart', onRestart) }}><span>다시 시작하기</span></button>
           <button className={`continue ${pressed === 'cards' ? 'on' : ''}`} onClick={(e) => { origin(e); press('cards', onCards) }}><span>다른 결말 보기</span></button>
+          {/* 1순위 버튼 (Figma 3428:1035). 글을 남긴 뒤에는 커뮤니티 홈을 연다. */}
+          <button className="continue primary" onClick={onOpinion}><span>{posted ? '커뮤니티 보기' : '의견 남기기'}</span></button>
         </div>
       </footer>
       </div>

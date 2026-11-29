@@ -1,0 +1,31 @@
+-- 커뮤니티 글 표. Supabase SQL Editor에서 한 번 실행한다.
+-- 로그인이 없으므로 누구나 읽고 쓸 수 있고, 고치기·지우기는 막아 둔다.
+-- 운영진은 대시보드에서 hidden을 true로 바꿔 글을 숨긴다.
+
+create table if not exists public.hq_posts (
+  id uuid primary key default gen_random_uuid(),
+  ending text not null check (ending in ('adapter', 'insurgent', 'zealot', 'outlier')),
+  hq int check (hq between 0 and 100),
+  answer text not null check (char_length(answer) between 1 and 60),
+  nick text not null check (char_length(nick) between 1 and 8),
+  likes int not null default 0,
+  hidden boolean not null default false,
+  created_at timestamptz not null default now()
+);
+
+alter table public.hq_posts enable row level security;
+
+create policy "read visible posts" on public.hq_posts
+  for select to anon using (hidden = false);
+
+-- 새 글은 공감 0, 숨김 아님으로만 들어온다.
+create policy "write a post" on public.hq_posts
+  for insert to anon with check (likes = 0 and hidden = false);
+
+-- 공감 수는 이 함수로만 올린다.
+create or replace function public.hq_like(post_id uuid) returns void
+language sql security definer set search_path = public as $$
+  update public.hq_posts set likes = likes + 1 where id = post_id and hidden = false;
+$$;
+
+grant execute on function public.hq_like(uuid) to anon;
