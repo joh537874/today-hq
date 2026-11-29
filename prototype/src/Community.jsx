@@ -96,7 +96,6 @@ function Home({ posts, status, played, liked, onLike, onClose, onStart }) {
       <header className="cm-head">
         <button className="cm-back" onClick={onClose}>← 돌아가기</button>
         <h1>커뮤니티</h1>
-        <button className="cm-btn dark small" onClick={onStart}>시작하기</button>
       </header>
       <div className={`cm-body ${played ? '' : 'has-cta'}`}>
         {end ? (
