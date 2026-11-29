@@ -15,7 +15,8 @@
 | `jae-protest/session-1125/` | 재이 시위 영상 1 제작. 음성 생성(`gen*.py`), 자막(`subs*.py`), 효과음(`sfx.py`) | |
 | `jae-protest/session-1126/` | 재이 시위 영상 1·2 합치기, 전환 다듬기 | `public/scene/jae-protest.mp4` |
 | `opening/` | 오프닝 작업 파일(`op`), 효과음(`sfx`) | |
-| `subtitle-removal/` | 영상에 구워져 있던 자막 지우기(11-28). `before/`에 자막이 구워진 이전 영상, `build.sh`로 다시 만든다. 자막은 `story.js`의 `cues`로 웹에서 얹는다 | `public/scene/jae-protest.mp4`, `public/opening/prologue.mp4` 현재 버전 |
+| `opening/v2-1130/` | 오프닝 영상 교체(11-30). 새 원본(`src.mp4`, 56.7초)을 `build.sh`로 영상 구간(46.8초)과 검은 화면 나레이션 구간(9.9초)으로 나누고 음량을 맞춘다 | `public/opening/prologue.mp4`, `public/opening/after.mp3` 현재 버전 |
+| `subtitle-removal/` | 영상에 구워져 있던 자막 지우기(11-28). `before/`에 자막이 구워진 이전 영상, `build.sh`로 다시 만든다. 자막은 `story.js`의 `cues`로 웹에서 얹는다 | `public/scene/jae-protest.mp4` 현재 버전, `public/opening/prologue.mp4` 이전 버전 |
 | `misc/rah/` | 다른 세션 작업 폴더. 내용 미확인 | |
 
 ## 다시 만들기
@@ -26,4 +27,4 @@
 ## 한계
 
 - 재이 영상의 최종 빌드 명령은 스크립트로 남아 있지 않다. 당시 세션에서 명령을 직접 실행했기 때문이다.
-- 오프닝 영상(`opening/prologue.mp4`)의 원본은 `~/Downloads/HQ_1막_키프레임/`에 있으며 이 폴더로 옮기지 않았다.
+- 이전 오프닝 영상(11-30 교체 전, 38.4초)의 원본은 `~/Downloads/HQ_1막_키프레임/`에 있으며 이 폴더로 옮기지 않았다.

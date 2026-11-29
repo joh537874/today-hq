@@ -66,27 +66,29 @@ const ifFinal = (k) => (s) => s.final === k
 
 const raw = [
   // ───────── 1장 · 프롤로그 (선택 없음)
-  // 오프닝 영상(38.4초). 끝나면 검은 화면에 나레이션 목소리와 자막만 이어진다.
-  // 자막은 영상에 굽지 않고 코드로 얹는다. 시점은 예전에 영상에 구워져 있던 자막이 뜨고 지던 때를 재서 옮겼다(media-src/subtitle-removal).
-  // 흰 배경 구간(18~27초)의 자막은 tone: 'dark'로 어두운 글씨를 쓴다.
+  // 오프닝 영상(46.8초, 2026-11-30 교체). 끝나면 검은 화면에 나레이션 목소리와 자막만 이어진다.
+  // 원본(56.7초)의 화면이 있는 구간이 prologue.mp4, 검은 화면 나레이션 구간이 after.mp3다(media-src/opening/v2-1130/build.sh).
+  // 자막은 영상에 굽지 않고 코드로 얹는다. 시점은 영상의 영어 나레이션을 전사해 단어가 시작하고 끝나는 때를 재서 옮겼다.
+  // 밝은 배경 구간(24.7~38.75초: Human Quotient 타이틀, HQ 숫자, 휴미터 제품 컷)의 자막은 어두운 글씨를 쓴다.
+  // 자막 하나가 밝은 구간과 어두운 구간에 걸치면 dark: [시작, 끝]으로 어두운 글씨를 쓸 시간대를 적는다.
+  // (자막을 둘로 나누지 않는 까닭: cues 개수가 바뀌면 관리자 뷰어의 문장 순번이 밀린다.)
   {
     chapter: 1, type: 'video', src: 'opening/prologue.mp4', bgm: null,
     cues: [
-      { at: 0.5, to: 4.25, text: '2030년대, AI는 우리가 알던 인류의 삶을 바꾸어 놓았습니다.', en: 'In the 2030s, AI transformed human life as we knew it.' },
-      { at: 4.5, to: 9.85, text: '인간을 훨씬 뛰어넘는 능력으로,\nAI는 전례 없는 편리함과 풍요를 가져왔습니다.', en: 'With abilities far beyond our own, AI brought unprecedented convenience and abundance.' },
-      { at: 9.95, to: 17.3, text: 'AI가 인간처럼 보고, 말하고, 감정까지 이해하기 시작하자,\n사람들은 AI와 관계를 맺고 감정을 나누는 데 익숙해졌습니다.', en: 'As AI began to look, speak, and even understand emotions like humans, people grew accustomed to forming relationships and sharing feelings with them.' },
-      { at: 18.0, to: 22.7, tone: 'dark', text: 'AI를 동등한 존재로 받아들이지 못한 사람들은 선을 그을 방법을 찾았고,\n그렇게 HQ가 탄생했습니다.', en: 'Unwilling to accept AI as equals, people sought a way to draw the line, and so HQ was born.' },
-      { at: 22.85, to: 27.0, tone: 'dark', text: 'HQ는 한 사람이 얼마나 인간다운지를\n0부터 100까지의 수치로 나타낸 척도입니다.', en: 'HQ is a measure of how human-like someone is, expressed on a scale from zero to one hundred.' },
-      { at: 27.7, to: 37.3, text: '이를 산정하기 위해 HQ 관리국은 귀 뒤에 착용하는 휴미터를 개발했습니다.\n휴미터는 말과 행동, 표정을 분석해 HQ를 실시간으로 측정합니다.', en: 'To calculate it, the HQ Bureau developed the Humeter, a device worn behind the ear that analyzes words, actions, and facial expressions to determine HQ in real time.' },
+      { at: 0.2, to: 4.0, text: '2030년대, AI는 우리가 알던 인류의 삶을 바꾸어 놓았습니다.', en: 'In the 2030s, AI transformed human life as we knew it.' },
+      { at: 4.1, to: 10.15, text: '인간을 훨씬 뛰어넘는 능력으로,\nAI는 전례 없는 편리함과 풍요를 가져왔습니다.', en: 'With capabilities far beyond those of humans, AI brought unprecedented convenience and prosperity.' },
+      { at: 10.4, to: 19.6, text: 'AI가 인간처럼 보고, 말하고, 감정까지 이해하기 시작하자,\n사람들은 AI와 관계를 맺고 감정을 나누는 데 익숙해졌습니다.', en: 'As AI began to see, speak, and even understand emotions like humans, people grew accustomed to forming relationships and sharing emotions with AI.' },
+      { at: 19.85, to: 26.75, dark: [24.5, 99], text: 'AI를 동등한 존재로 받아들이지 못한 사람들은 선을 그을 방법을 찾았고,\n그렇게 HQ가 탄생했습니다.', en: 'Those who could not accept AI as their equals sought a way to draw the line. And so, HQ was born.' },
+      { at: 26.85, to: 32.9, tone: 'dark', text: 'HQ는 한 사람이 얼마나 인간다운지를\n0부터 100까지의 수치로 나타낸 척도입니다.', en: 'HQ is a measure of how human a person is, expressed on a scale from 0 to 100.' },
+      { at: 33.1, to: 44.9, dark: [0, 38.75], text: '이를 산정하기 위해 HQ 관리국은 귀 뒤에 착용하는 휴미터를 개발했습니다.\n휴미터는 말과 행동, 표정을 분석해 HQ를 실시간으로 측정합니다.', en: 'To measure this, the HQ Administration developed the Humeter, a device worn behind the ear. The Humeter measures HQ in real time by analyzing speech, behavior, and facial expressions.' },
     ],
   },
   {
     type: 'voice', audio: 'opening/after.mp3',
-    // ElevenLabs Brian(eleven_v3, 숨 한 번 + 속삭임), 앞 1초 정적, 배경음은 아주 작게.
-    // 2026-11-28 1.1배속 음원(media-src/opening/op/after_1.1x.mp3)을 0.91배로 늦췄다. 자막 시점도 1.1배로 늘렸다.
+    // 2026-11-30 새 오프닝 영상의 끝부분(검은 화면 나레이션, 9.9초)을 잘라 쓴다. 자막 시점은 목소리가 시작하는 때(0.36초, 3.45초)에 맞췄다.
     cues: [
-      { at: 1.1, text: '하지만… 정말 이걸로 충분할까요?', en: 'But is this really enough?' },
-      { at: 4.3, text: '언젠가 AI가 인간다움마저 따라잡는다면,\n우리는 무엇으로 구분될까요?', en: 'If AI one day catches up with our humanity, what will set us apart?' },
+      { at: 0.3, text: '하지만… 정말 이걸로 충분할까요?', en: 'But is this really enough?' },
+      { at: 3.4, text: '언젠가 AI가 인간다움마저 따라잡는다면,\n우리는 무엇으로 구분될까요?', en: 'If AI someday catches up with us in what makes us human, what will set us apart?' },
     ],
   },
   // 플레이 방법 안내. 오프닝 나레이션이 끝난 뒤 검은 화면에 5초 동안 띄우고 이름 입력으로 넘어간다.
