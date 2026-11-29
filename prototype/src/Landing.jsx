@@ -114,10 +114,11 @@ export default function Landing({ onStart, onSkip, onCommunity, muted, onMute })
         {/* 상단 메뉴. 히어로를 지나는 동안에는 화면 위에 붙어 있다. */}
         <div className="why-nav-track">
           <nav className="why-nav">
-            <img src={img('logo.svg')} alt="Human Quotient" />
+            {/* 소리 켜기·끄기. 로고 자리(왼쪽)에 메뉴와 같은 글자 모양으로 둔다. */}
             <div className="why-menu">
-              {/* 소리 켜기·끄기. 시안에는 없지만 표지 배경음을 끌 방법이 필요해 같은 글자 모양으로 둔다. */}
               <button className="why-sound" onClick={onMute}>{muted ? 'Sound Off' : 'Sound On'}</button>
+            </div>
+            <div className="why-menu">
               <button onClick={() => go('why-overview')}>Overview</button>
               <button onClick={() => go('why-characters')}>Characters</button>
               <button onClick={community}>Community</button>

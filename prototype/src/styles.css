@@ -823,6 +823,8 @@ li.admin-chapter:hover { background: #0e1014; }
 .title-top { position: absolute; right: 36px; top: 46px; z-index: 2; display: flex; gap: 28px; }
 /* 타이틀에서는 그 자리에 버튼이 놓이므로 소리 버튼을 왼쪽 위로 옮긴다 */
 .top-ctrl.at-title { right: auto; left: 80px; top: 64px; }
+/* 시작 직전 화면(Gate)에서는 Community가 왼쪽에 놓이므로 소리 버튼은 오른쪽 위에 둔다 */
+.top-ctrl.at-gate { right: 80px; top: 64px; }
 
 /* 분기 트리의 1순위 버튼 [의견 남기기] (Figma 3428:1035). 화면이 뜨고 2초 뒤 이 버튼만 밝아진다 */
 .continue.primary { animation: primary-on 0.6s ease 2s both; }
@@ -983,7 +985,6 @@ li.admin-chapter:hover { background: #0e1014; }
   position: sticky; top: 0; width: 1920px; padding: 28px 80px; pointer-events: auto;
   display: flex; align-items: center; justify-content: space-between; background: rgba(31, 45, 51, 0.18);
 }
-.why-nav > img { width: 231px; height: 24px; }
 .why-menu { display: flex; gap: 36px; align-items: center; font-family: var(--helvetica); font-size: 20px; line-height: 1.2; letter-spacing: -0.4px; color: #fff; white-space: nowrap; }
 .why-menu button { transition: opacity 0.2s ease; }
 .why-menu button:hover { opacity: 0.7; }
@@ -1250,7 +1251,7 @@ li.admin-chapter:hover { background: #0e1014; }
 /* ───────── 시작 직전 화면 (Figma 3550:2356) */
 .gate { position: absolute; inset: 0; background: #1f2d33; color: #fff; animation: screen-in 0.6s ease both; }
 .gate-grad { position: absolute; left: 0; right: 0; bottom: 0; height: 560px; background: linear-gradient(to bottom, rgba(11, 15, 16, 0), rgba(11, 15, 16, 0.7)); pointer-events: none; }
-.gate-top { position: absolute; left: 0; top: 0; width: 1920px; padding: 40px 80px 0; display: flex; justify-content: flex-end; }
+.gate-top { position: absolute; left: 0; top: 0; width: 1920px; padding: 40px 80px 0; display: flex; justify-content: flex-start; }
 .gate-top button { font-family: var(--helvetica); font-weight: 300; font-size: 28px; line-height: 1.45; letter-spacing: -0.84px; filter: var(--drop); transition: opacity 0.2s ease; }
 .gate-top button:hover { opacity: 0.7; }
 .gate-bottom { position: absolute; left: 0; bottom: 0; width: 1920px; padding: 0 80px 80px; display: flex; align-items: flex-end; justify-content: space-between; }
