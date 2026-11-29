@@ -206,7 +206,7 @@ const raw = [
   L('AI 바리스타', '“안녕하세요! 오늘 날씨가 참 흐리네요. 저는 흐린 날이면 기분이 처지더라고요.”', '“Hello~! The weather is so gloomy today, isn’t it? Days like this always bring my mood down.”'),
   {
     type: 'choice', id: 'c3', num: '③', axis: 'ai', at: [380, 260, 'left'],
-    prompt: L('AI 바리스타', '“손님 오늘 무슨 안 좋은 일 있으셨어요? 표정이 좀 어두우시네요.”', '“...Oh, did something happen today? You look a little down, too.”'),
+    prompt: L('AI 바리스타', '“힘내시라고 컵에 작은 응원문구를 적어봤어요. 오늘도 화이팅이에요!”', '“...Oh, did something happen today? You look a little down, too.”'),
     options: [
       { text: '‘마음이 따뜻해지네.’\n커피를 받아들며 미소를 짓는다.', sign: 1 },
       { text: '‘AI가 내 마음을 이해할 수 있을까?’ \n대충 고개를 끄덕이고 커피를 받아 든다.', sign: -1 },
