@@ -29,3 +29,11 @@ language sql security definer set search_path = public as $$
 $$;
 
 grant execute on function public.hq_like(uuid) to anon;
+
+-- 공감 해제. 공감 수를 하나 내린다(0 아래로는 내려가지 않는다).
+create or replace function public.hq_unlike(post_id uuid) returns void
+language sql security definer set search_path = public as $$
+  update public.hq_posts set likes = greatest(likes - 1, 0) where id = post_id and hidden = false;
+$$;
+
+grant execute on function public.hq_unlike(uuid) to anon;

@@ -470,6 +470,8 @@ function OpeningVideo({ beat, dispatch, muted, coverExiting }) {
   const black = useRef(null)
   const cues = beat.ending ? null : beat.cues
   const [cue, setCue] = useState(-1)
+  const [dark, setDark] = useState(false)
+  const lastTick = useRef(0)
   const next = () => dispatch({ type: 'NEXT' })
   useEffect(() => {
     const v = ref.current
@@ -480,7 +482,20 @@ function OpeningVideo({ beat, dispatch, muted, coverExiting }) {
     let raf = 0
     const tick = () => {
       const t = v.currentTime
-      if (cues) setCue(cues.findIndex((c) => t >= c.at && t < c.to))
+      if (cues) {
+        const k = cues.findIndex((c) => t >= c.at && t < c.to)
+        setCue(k)
+        // 어두운 글씨: 자막 전체(tone: 'dark')이거나, 자막이 밝은 배경에 걸친 시간대(dark: [시작, 끝])일 때.
+        const q = cues[k]
+        setDark(!!q && (q.tone === 'dark' || (!!q.dark && t >= q.dark[0] && t < q.dark[1])))
+      }
+      // 숫자가 올라가는 구간(beat.ticks: [시작, 끝])에서는 타자기 글쇠 소리를 촘촘히 낸다. 끝의 0.7초 동안 간격이 벌어진다.
+      if (beat.ticks && !v.paused && t >= beat.ticks[0] && t < beat.ticks[1]) {
+        const left = beat.ticks[1] - t
+        const gap = left > 0.7 ? 55 : 55 + (1 - left / 0.7) * 110
+        const now = performance.now()
+        if (now - lastTick.current >= gap) { lastTick.current = now; ui.tick() }
+      }
       // 결말 영상의 끝: 남은 시간에 맞춰 화면은 검게, 소리는 0으로 줄인다. 다 어두워진 뒤(영상 종료) 다음 화면으로 넘어간다.
       if (beat.ending && isFinite(v.duration)) {
         const p = Math.min(1, Math.max(0, 1 - (v.duration - t) / END_FADE))
@@ -503,8 +518,10 @@ function OpeningVideo({ beat, dispatch, muted, coverExiting }) {
   return (
     <div className={`opening${beat.src === "opening/prologue.mp4" ? " prologue" : ""}${enteredFromCover.current ? " from-cover" : ""}`} onClick={next}>
       <video ref={ref} src={`${BASE}${beat.src}${enteredFromCover.current ? "#t=0.32" : ""}`} poster={enteredFromCover.current ? `${BASE}opening/prologue-preview.jpg` : undefined} playsInline preload="auto" muted={muted} onEnded={next} />
+      {/* 자막 뒤 딤(오프닝 영상만). 밝은 배경 구간에서는 깔지 않는다. */}
+      {cues && beat.src === 'opening/prologue.mp4' && <div className={`video-dim${c && !dark ? ' on' : ''}`} />}
       {c && (
-        <div key={cue} className={`video-cue${c.tone === 'dark' ? ' dark' : ''}`}>
+        <div key={cue} className={`video-cue${dark ? ' dark' : ''}`}>
           <p className="ko">{c.text.split('\n').map((l, i) => <span key={i}>{l}</span>)}</p>
         </div>
       )}

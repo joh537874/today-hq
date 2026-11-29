@@ -1,6 +1,7 @@
 // 시작 화면. '이 게임이 만들어진 이유'를 위에서 아래로 읽는 긴 페이지다(Figma 3461:1092).
 // 1920px 너비의 무대 안에서 세로로 스크롤한다. 맨 위 히어로에 표지 영상이 깔린다.
 import { useEffect, useRef, useState } from 'react'
+import HeroDepth from './HeroDepth.jsx'
 
 const BASE = import.meta.env.BASE_URL
 const img = (name) => `${BASE}why/${name}`
@@ -114,8 +115,8 @@ export default function Landing({ onStart, onSkip, onCommunity, muted, onMute })
       {/* Hero */}
       <section className="why-hero">
         {/* 표지 영상. 원본 1~7초를 정방향으로 붙이고 이어서 역방향으로 붙인 파일이라, 반복해도 끊기는 자리가 없다. 소리는 없다. */}
-        <video className="why-hero-video" src={`${BASE}ui/title.mp4`} poster={`${BASE}ui/title.jpg`} autoPlay loop muted playsInline
-          ref={(v) => { if (v) v.playbackRate = TITLE_RATE }} />
+        {/* 깊이 맵을 합친 영상을 캔버스에 그려, 마우스를 따라 인물이 배경에서 떠 보이게 한다. */}
+        <HeroDepth className="why-hero-video" rate={TITLE_RATE} poster={`${BASE}ui/title.jpg`} />
         <div className="why-hero-grad" />
         {/* 상단 메뉴. 히어로를 지나는 동안에는 화면 위에 붙어 있다. */}
         <div className="why-nav-track">
