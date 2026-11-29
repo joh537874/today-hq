@@ -1,4 +1,4 @@
-import React, { useEffect, useReducer, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useReducer, useRef, useState } from 'react'
 import { BEATS, CHAPTERS, ENDINGS, ENDING_ORDER, WHO_EN, CHOICE_LABELS, CHOICE_MAP, NAME, NAME_MAX, DEFAULT_NAME, applyName } from './story.js'
 import { useTypewriter } from './ui.jsx'
 import Landing, { Gate } from './Landing.jsx'
@@ -145,6 +145,8 @@ function AppInner() {
   const [comm, setComm] = useState(null)
   // 시작 직전 화면(Gate). 첫 페이지의 [Play Now]로 들어오고, 게임이 시작되면 닫힌다.
   const [gate, setGate] = useState(false)
+  const startGame = useCallback(() => dispatch({ type: 'START' }), [dispatch])
+  const closeGate = useCallback(() => setGate(false), [])
   useEffect(() => { if (state.started) setGate(false) }, [state.started])
   const [asked, setAsked] = useState(false)
   useEffect(() => { if (!state.started) setAsked(false) }, [state.started])
@@ -194,7 +196,7 @@ function AppInner() {
     <div className="viewport" style={ADMIN ? { left: PANEL_W } : undefined}>
       <div className="stage" style={{ left: x, top: y, transform: `scale(${scale})` }}>
         {!state.started && !comm && !gate && <Landing onStart={() => setGate(true)} onSkip={() => dispatch({ type: 'JUMP_ENDING', key: 'adapter' })} onCommunity={() => setComm('home')} muted={muted} onMute={() => setMutedState((m) => !m)} />}
-        {!state.started && !comm && gate && <Gate onStart={() => dispatch({ type: 'START' })} onBack={() => setGate(false)} onCommunity={() => setComm('home')} />}
+        {!state.started && !comm && gate && <Gate onStart={startGame} onBack={closeGate} />}
         {state.started && beat.type === 'after' && <After key={state.final} state={state} dispatch={dispatch} />}
         {state.started && beat.type === 'result' && <Result key={state.final} state={state} dispatch={dispatch} />}
         {state.started && beat.type === 'recap' && <Recap key={state.final} state={state} dispatch={dispatch} asked={asked} onOpinion={() => { setAsked(true); setComm('compose') }} />}
@@ -204,7 +206,7 @@ function AppInner() {
         {state.started && beat.type === 'voice' && <VoiceOver key={state.idx} beat={beat} dispatch={dispatch} muted={muted} />}
         {/* 관리자 뷰어는 비트 순번을 기본 이름 기준으로 계산해 두므로, 이름을 바꾸지 않고 넘어가기만 한다. */}
         {state.started && beat.type === 'name' && <NameEntry key={state.idx} beat={beat} onDone={(name) => { if (!ADMIN) applyName(name); dispatch({ type: 'NEXT' }) }} />}
-        <div className={`top-ctrl ${state.started ? '' : comm ? 'at-title' : gate ? 'at-gate' : 'at-landing'}`}>
+        <div className={`top-ctrl ${state.started ? '' : comm ? 'at-title' : 'at-landing'}`}>
           {/* 되돌리기. 화면마다 ← 키 처리가 다르므로(결과 화면은 안쪽 단계부터 되돌린다) 같은 키 입력을 보낸다. */}
           {canBack && (
             <button className="top-btn back" onClick={(e) => { e.stopPropagation(); window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft' })) }} aria-label="뒤로 가기">
@@ -496,10 +498,10 @@ function OpeningVideo({ beat, dispatch, muted }) {
     if (e.code === 'KeyS') dispatch({ type: 'JUMP_ENDING', key: 'adapter' })
   })
   return (
-    <div className="opening" onClick={next}>
+    <div className={`opening${beat.src === "opening/prologue.mp4" ? " prologue" : ""}`} onClick={next}>
       <video ref={ref} src={`${BASE}${beat.src}`} playsInline preload="auto" muted={muted} onEnded={next} />
       {c && (
-        <div className={`video-cue${c.tone === 'dark' ? ' dark' : ''}`}>
+        <div key={cue} className={`video-cue${c.tone === 'dark' ? ' dark' : ''}`}>
           <p className="ko">{c.text.split('\n').map((l, i) => <span key={i}>{l}</span>)}</p>
         </div>
       )}

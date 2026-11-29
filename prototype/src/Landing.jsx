@@ -1,9 +1,11 @@
 // 시작 화면. '이 게임이 만들어진 이유'를 위에서 아래로 읽는 긴 페이지다(Figma 3461:1092).
 // 1920px 너비의 무대 안에서 세로로 스크롤한다. 맨 위 히어로에 표지 영상이 깔린다.
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 const BASE = import.meta.env.BASE_URL
 const img = (name) => `${BASE}why/${name}`
+const PLAY_NOW_COVER = `${BASE}ui/play-now-cover.jpg`
+const PLAY_NOW_TITLE_MS = 3500
 // 표지 영상 재생 속도. 1이 원래 속도이며, 0.6이면 한 번 왕복에 약 20초가 걸린다.
 const TITLE_RATE = 0.6
 
@@ -81,6 +83,10 @@ const REFS = [
 
 export default function Landing({ onStart, onSkip, onCommunity, muted, onMute }) {
   const scroller = useRef(null)
+  useEffect(() => {
+    const cover = new Image()
+    cover.src = PLAY_NOW_COVER
+  }, [])
   const start = onStart
   const community = onCommunity
   // 상단 메뉴로 해당 챕터까지 부드럽게 내려간다.
@@ -344,31 +350,39 @@ export default function Landing({ onStart, onSkip, onCommunity, muted, onMute })
   )
 }
 
-// Play Now를 누르면 오는 시작 직전 화면 (Figma 3550:2356). 표지 영상 위에 제목과 [시작하기]만 둔다.
-// Space·Enter로 시작하고, Esc로 앞 페이지로 돌아간다.
-export function Gate({ onStart, onBack, onCommunity }) {
+// Play Now를 누르면 표지를 먼저 보여 주고, 제목이 나타나면 3.5초 뒤 프롤로그로 넘어간다.
+export function Gate({ onStart, onBack }) {
+  const [coverReady, setCoverReady] = useState(false)
+  const [showTitle, setShowTitle] = useState(false)
+
   useEffect(() => {
-    const onKey = (e) => {
-      if (e.repeat) return
-      if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); onStart() }
-      if (e.code === 'Escape') onBack()
-    }
+    if (!coverReady) return
+    const timer = setTimeout(() => setShowTitle(true), 300)
+    return () => clearTimeout(timer)
+  }, [coverReady])
+
+  useEffect(() => {
+    if (!showTitle) return
+    const timer = setTimeout(onStart, PLAY_NOW_TITLE_MS)
+    return () => clearTimeout(timer)
+  }, [showTitle, onStart])
+
+  useEffect(() => {
+    const onKey = (e) => { if (e.code === 'Escape') onBack() }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  })
+  }, [onBack])
+
   return (
-    <div className="gate">
-      <video className="why-hero-video" src={`${BASE}ui/title.mp4`} poster={`${BASE}ui/title.jpg`} autoPlay loop muted playsInline
-        ref={(v) => { if (v) v.playbackRate = TITLE_RATE }} />
-      <div className="gate-grad" />
-      <div className="gate-top"><button onClick={onCommunity}>Community</button></div>
-      <div className="gate-bottom">
-        <div>
+    <div className={`gate${showTitle ? ' with-title' : ''}`} style={{ '--gate-title-duration': `${PLAY_NOW_TITLE_MS}ms` }}>
+      <img className={`gate-cover${coverReady ? " ready" : ""}`} src={PLAY_NOW_COVER} alt=""
+        onLoad={() => setCoverReady(true)} onError={() => setCoverReady(true)} />
+      {showTitle && (
+        <div className="gate-title">
           <h1>Human Quotient</h1>
           <p>우리는 얼마나 인간다운가요?</p>
         </div>
-        <button className="gate-start" onClick={onStart}>시작하기</button>
-      </div>
+      )}
     </div>
   )
 }

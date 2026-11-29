@@ -825,8 +825,7 @@ li.admin-chapter:hover { background: #0e1014; }
 .title-top { position: absolute; right: 36px; top: 46px; z-index: 2; display: flex; gap: 28px; }
 /* 타이틀에서는 그 자리에 버튼이 놓이므로 소리 버튼을 왼쪽 위로 옮긴다 */
 .top-ctrl.at-title { right: auto; left: 80px; top: 64px; }
-/* 시작 직전 화면(Gate)에서는 Community가 왼쪽에 놓이므로 소리 버튼은 오른쪽 위에 둔다 */
-.top-ctrl.at-gate { right: 80px; top: 64px; }
+
 
 
 /* ───────── 커뮤니티 (Figma 3423:889 와이어프레임. 색·서체는 와이어프레임 그대로 둔다) */
@@ -1224,22 +1223,37 @@ li.admin-chapter:hover { background: #0e1014; }
 }
 .cm-play:hover { background-color: var(--ink); color: #fff; }
 
-/* ───────── 시작 직전 화면 (Figma 3550:2356) */
-.gate { position: absolute; inset: 0; background: #1f2d33; color: #fff; animation: screen-in 0.6s ease both; }
-.gate-grad { position: absolute; left: 0; right: 0; bottom: 0; height: 560px; background: linear-gradient(to bottom, rgba(11, 15, 16, 0), rgba(11, 15, 16, 0.7)); pointer-events: none; }
-.gate-top { position: absolute; left: 0; top: 0; width: 1920px; padding: 40px 80px 0; display: flex; justify-content: flex-start; }
-.gate-top button { font-family: var(--helvetica); font-weight: 300; font-size: 28px; line-height: 1.45; letter-spacing: -0.84px; filter: var(--drop); transition: opacity 0.2s ease; }
-.gate-top button:hover { opacity: 0.7; }
-.gate-bottom { position: absolute; left: 0; bottom: 0; width: 1920px; padding: 0 80px 80px; display: flex; align-items: flex-end; justify-content: space-between; }
-.gate-bottom > div { display: flex; flex-direction: column; gap: 16px; align-items: flex-start; white-space: nowrap; }
-.gate-bottom h1 { font-family: var(--hedvig); font-weight: 400; font-size: 100px; line-height: 1; letter-spacing: -5px; }
-.gate-bottom p { font-family: var(--gothic); font-size: 32px; line-height: 40px; letter-spacing: -1.92px; }
-.gate-start {
-  padding: 12px 28px; border: 1px solid #fff; filter: var(--drop); white-space: nowrap;
-  font-family: var(--gothic); font-size: 32px; line-height: 1.4; letter-spacing: -1.6px; color: #fff;
-  transition: background-color 0.2s ease, color 0.2s ease;
+/* ───────── Play Now 타이틀 (Figma 3623:4688) */
+.gate { position: absolute; inset: 0; background: #000; color: #fff; }
+.gate-cover { display: block; width: 100%; height: 100%; object-fit: cover; }
+.gate-cover.ready { animation: screen-in 1120ms ease-out both; }
+.gate::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, transparent 48%, rgba(8, 15, 20, 0.24) 72%, rgba(8, 15, 20, 0.82) 100%);
 }
-.gate-start:hover { background: #fff; color: #0b0f10; }
+.gate-title {
+  position: absolute; z-index: 1; inset: auto 0 96px;
+  display: flex; flex-direction: column; align-items: center; gap: 22px;
+  text-align: center;
+  --text-rise: 8px;
+  animation: opening-text-in 950ms cubic-bezier(0.35, 0, 0.25, 1) both;
+}
+.gate-title h1 { font-family: var(--hedvig); font-weight: 400; font-size: 116px; line-height: 1; letter-spacing: -5px; }
+.gate-title p { font-family: var(--gothic); font-size: 36px; line-height: 44px; letter-spacing: -2px; }
+.gate.with-title::before {
+  content: ""; position: absolute; z-index: 2; inset: 0; background: #000; pointer-events: none;
+  animation: screen-in 1s ease-in calc(var(--gate-title-duration) - 1s) both;
+}
+.opening.prologue { animation-duration: 1.6s; }
+.opening .video-cue { animation: opening-text-in 360ms ease-out both; }
+@keyframes opening-text-in {
+  from { opacity: 0; transform: translateY(var(--text-rise, 14px)); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gate-cover.ready, .gate-title, .opening, .opening .video-cue { animation: none; }
+  .gate.with-title::before { animation: none; opacity: 0; }
+}
 
 /* ───────── 의견 작성 창 (Figma 3597:1546). 분기 트리 위에 뜬다. */
 .cm-compose { width: 928px; padding: 40px 48px; display: flex; flex-direction: column; gap: 40px; background: #fff; border: 0; border-radius: 0; }
