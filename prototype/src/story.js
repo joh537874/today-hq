@@ -300,8 +300,8 @@ const raw = [
     type: 'choice', id: 'c8', num: '⑧', axis: 'ai', at: [300, 380, 'left'],
     prompt: L('줄리안', '“그 깡통이랑 그만 어울려. 진심으로 하는 말이야. 언젠가는 후회하게 될 거야. 결국 우리 자리를 빼앗으려 들 테니까.”', '“Stop hanging around with that tin can. I’m serious. You’ll regret it someday. They’re going to take our place.”'),
     options: [
-      { text: '”AI한테 도움받는 거랑\n사람한테 도움받는 거랑 뭐가 달라?”', sign: 1 },
-      { text: '‘이미 나인의 HQ가 나의 HQ를 넘어서긴 했지.’', sign: -1 },
+      { text: '“그건 AI를 향한 질투야, \n사람한테 도움 받는 것과 뭐가 다르다고...”', sign: 1 },
+      { text: '‘...아까 백화점에서처럼? \n정말 AI가 나의 자리를 대체하고 있는 걸까.’', sign: -1 },
     ],
   },
 
