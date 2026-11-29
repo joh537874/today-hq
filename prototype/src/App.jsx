@@ -1,6 +1,7 @@
 import React, { useEffect, useReducer, useRef, useState } from 'react'
 import { BEATS, CHAPTERS, ENDINGS, ENDING_ORDER, WHO_EN, CHOICE_LABELS, CHOICE_MAP, NAME, NAME_MAX, DEFAULT_NAME, applyName } from './story.js'
 import { useTypewriter } from './ui.jsx'
+import Landing, { Gate } from './Landing.jsx'
 import { setBgm, setAmb, setVib, sfx, stopAll, setMuted, isMuted, ui, charge } from './sound.js'
 import { isAdmin, PANEL_W, AdminPanel, buildState, defaultCfg, loadAdmin, saveAdmin } from './Admin.jsx'
 import { setInstant as setTypeInstant } from './ui.jsx'
@@ -16,8 +17,6 @@ try { CSS.registerProperty({ name: '--trace-angle', syntax: '<angle>', inherits:
 const cut = (name) => `${BASE}cut/${name}.jpg`
 const PASSIVE = ['narr', 'line']
 const TITLE_BGM = 'night'
-// 표지 영상 재생 속도. 1이 원래 속도이며, 0.6이면 한 번 왕복에 약 20초가 걸린다.
-const TITLE_RATE = 0.6
 
 const initial = { started: false, idx: 0, ai: 0, hq: 0, picks: [], route: null, final: null, mine: null, replay: false, history: [] }
 // 엔딩 영상의 첫 비트. 다른 결말을 고르면 여기서부터 그 결말을 재생한다(결과 화면은 건너뛴다).
@@ -135,6 +134,9 @@ function AppInner() {
   // 커뮤니티(Community.jsx). comm: null | 'home'(열람) | 'compose'(엔딩 뒤 작성부터).
   // posted: 이번 플레이에서 글을 남겼는지. cardsAt: 작성 완료 화면의 [다른 결말 보기]를 누른 횟수(Recap이 결말 카드로 넘어간다).
   const [comm, setComm] = useState(null)
+  // 시작 직전 화면(Gate). 첫 페이지의 [Play Now]로 들어오고, 게임이 시작되면 닫힌다.
+  const [gate, setGate] = useState(false)
+  useEffect(() => { if (state.started) setGate(false) }, [state.started])
   const [posted, setPosted] = useState(false)
   const [cardsAt, setCardsAt] = useState(0)
   useEffect(() => { if (!state.started) setPosted(false) }, [state.started])
@@ -182,7 +184,8 @@ function AppInner() {
     {ADMIN && <AdminPanel state={state} cfg={cfg} setCfg={setCfg} dispatch={dispatch} instant={instant} setInstant={setInstant} />}
     <div className="viewport" style={ADMIN ? { left: PANEL_W } : undefined}>
       <div className="stage" style={{ left: x, top: y, transform: `scale(${scale})` }}>
-        {!state.started && !comm && <Title onStart={() => dispatch({ type: 'START' })} onSkip={() => dispatch({ type: 'JUMP_ENDING', key: 'adapter' })} onCommunity={() => setComm('home')} />}
+        {!state.started && !comm && !gate && <Landing onStart={() => setGate(true)} onSkip={() => dispatch({ type: 'JUMP_ENDING', key: 'adapter' })} onCommunity={() => setComm('home')} muted={muted} onMute={() => setMutedState((m) => !m)} />}
+        {!state.started && !comm && gate && <Gate onStart={() => dispatch({ type: 'START' })} onBack={() => setGate(false)} onCommunity={() => setComm('home')} />}
         {state.started && beat.type === 'after' && <After key={state.final} state={state} dispatch={dispatch} />}
         {state.started && beat.type === 'result' && <Result key={state.final} state={state} dispatch={dispatch} />}
         {state.started && beat.type === 'recap' && <Recap key={state.final} state={state} dispatch={dispatch} posted={posted} cardsAt={cardsAt} onOpinion={() => setComm(posted ? 'home' : 'compose')} />}
@@ -192,7 +195,7 @@ function AppInner() {
         {state.started && beat.type === 'voice' && <VoiceOver key={state.idx} beat={beat} dispatch={dispatch} muted={muted} />}
         {/* 관리자 뷰어는 비트 순번을 기본 이름 기준으로 계산해 두므로, 이름을 바꾸지 않고 넘어가기만 한다. */}
         {state.started && beat.type === 'name' && <NameEntry key={state.idx} beat={beat} onDone={(name) => { if (!ADMIN) applyName(name); dispatch({ type: 'NEXT' }) }} />}
-        <div className={`top-ctrl ${state.started ? '' : 'at-title'}`}>
+        <div className={`top-ctrl ${state.started ? '' : comm || gate ? 'at-title' : 'at-landing'}`}>
           {/* 되돌리기. 화면마다 ← 키 처리가 다르므로(결과 화면은 안쪽 단계부터 되돌린다) 같은 키 입력을 보낸다. */}
           {canBack && (
             <button className="top-btn back" onClick={(e) => { e.stopPropagation(); window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft' })) }} aria-label="뒤로 가기">
@@ -693,41 +696,6 @@ function NameEntry({ beat, onDone }) {
         spellCheck={false} autoComplete="off" aria-label="이름"
         onChange={(e) => setName(e.target.value)} onKeyDown={onKeyDown}
       />
-    </div>
-  )
-}
-
-/* ───────── 타이틀 (Figma 2227) */
-
-function Title({ onStart, onSkip, onCommunity }) {
-  const [pressed, press] = usePress()
-  const start = () => press('start', onStart)
-  useKeys((e) => {
-    if (e.code === 'Space' || e.code === 'Enter') start()
-    if (e.code === 'KeyS') onSkip()
-  })
-  return (
-    <div className="title">
-      {/* 표지 영상. 원본 1~7초를 정방향으로 붙이고 이어서 역방향으로 붙인 파일이라, 반복해도 끊기는 자리가 없다. 소리는 없다. */}
-      <div className="photo" style={{ backgroundImage: `url(${BASE}ui/title.jpg)` }}>
-        <video className="photo-video" src={`${BASE}ui/title.mp4`} poster={`${BASE}ui/title.jpg`} autoPlay loop muted playsInline
-          ref={(v) => { if (v) v.playbackRate = TITLE_RATE }} />
-      </div>
-      {/* 우측 상단 (Figma 3381:981 · 3381:983). [이 게임이 만들어진 이유]는 이어질 화면이 아직 없어 자리만 둔다. */}
-      <div className="title-top">
-        <button className="pill">이 게임이 만들어진 이유</button>
-        <button className={`pill ${pressed === 'community' ? 'on' : ''}`} onClick={(e) => { origin(e); press('community', onCommunity) }}>커뮤니티</button>
-      </div>
-      <div className="title-bottom">
-        <div className="title-text">
-          <span className="eyebrow">Interactive Story Film</span>
-          <div className="title-stack">
-            <h1>Human Quotient</h1>
-            <p>우리는 얼마나 인간다운가요?</p>
-          </div>
-        </div>
-        <button className={`pill ${pressed === 'start' ? 'on' : ''}`} onClick={(e) => { origin(e); start() }}>시작하기</button>
-      </div>
     </div>
   )
 }

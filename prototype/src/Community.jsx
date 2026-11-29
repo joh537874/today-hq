@@ -22,64 +22,51 @@ function ago(iso) {
   return `${Math.floor(min / (60 * 24))}일 전`
 }
 
-// 의견 카드 (Figma 3423:943). 피드·결말 탭·작성 완료 화면에서 같이 쓴다.
-function Card({ post, blurred = false, mine = false, liked = false, onReveal, onLike }) {
-  if (blurred) {
-    return (
-      <button className="cm-card cm-card-blur" onClick={onReveal} aria-label="가려진 글 보기">
-        <i style={{ left: 23, top: 23, width: 150, height: 30, borderRadius: 999 }} />
-        <i style={{ left: 187, top: 27, width: 74, height: 22, borderRadius: 999 }} />
-        <i style={{ left: 23, top: 85, width: 470, height: 20 }} />
-        <i style={{ left: 23, top: 117, width: 390, height: 20 }} />
-        <i style={{ left: 23, top: 165, width: 120, height: 18 }} />
-        <span>탭하면 보입니다</span>
-      </button>
-    )
-  }
+// 의견 카드 (Figma 3550:2636). 피드·결말 탭·작성 완료 화면에서 같이 쓴다.
+function Card({ post, mine = false, liked = false, onLike }) {
   return (
     <article className={`cm-card ${mine ? 'mine' : ''}`}>
       <div className="cm-card-row">
         <b className="cm-badge">{ENDINGS[post.ending].name}</b>
-        <span className="cm-card-hq">{hqText(post.hq)}</span>
         <span className="cm-card-time">{ago(post.created_at)}</span>
       </div>
       <p className="cm-card-answer">{post.answer}</p>
       <div className="cm-card-row">
         <span className="cm-card-nick">{post.nick}</span>
-        <button className={`cm-card-like ${liked ? 'on' : ''}`} onClick={onLike} disabled={!onLike || liked}>공감 · {post.likes}</button>
+        <button className={`cm-card-like ${liked ? 'on' : ''}`} onClick={onLike} disabled={!onLike || liked}>
+          <img src={`${UI}heart.svg`} alt="" width="24" height="24" /><span>공감</span><span>{post.likes}</span>
+        </button>
       </div>
     </article>
   )
 }
 
-// 결말 분포 바와 범례. 결말 탭을 고르면 그 구간만 남기고 흐려진다.
-function Distribution({ counts, total, tab }) {
+// 결말 분포 바와 범례.
+function Distribution({ counts, total }) {
   return (
-    <>
+    <div className="cm-dist">
       <div className="cm-bar">
-        {ENDING_ORDER.map((k, i) => (
-          <i key={k} className={`cm-seg-${i + 1} ${tab !== 'all' && tab !== k ? 'dim' : ''}`} style={{ flexGrow: counts[k] }} />
-        ))}
+        {ENDING_ORDER.map((k, i) => <i key={k} className={`cm-seg-${i + 1}`} style={{ flexGrow: counts[k] }} />)}
       </div>
       <div className="cm-legend">
         {ENDING_ORDER.map((k, i) => (
-          <div key={k} className={tab !== 'all' && tab !== k ? 'dim' : ''}>
+          <div key={k}>
             <img src={`${UI}dot-${i + 1}.svg`} alt="" />
             <b>{ENDINGS[k].name}</b>
             <span>{total ? Math.round((counts[k] / total) * 100) : 0}%</span>
           </div>
         ))}
       </div>
-    </>
+    </div>
   )
 }
 
+// 커뮤니티 홈 (Figma 3550:2773 · 3550:3147 · 3550:3492)
 function Home({ posts, status, played, liked, onLike, onClose, onStart }) {
   const [tab, setTab] = useState('all')
   const [sort, setSort] = useState('new')
-  // 플레이한 사람에게는 처음부터 풀어 둔다.
-  const [all, setAll] = useState(played)
-  const [revealed, setRevealed] = useState(() => new Set())
+  // 스포일러 방지. 켜져 있으면 글 전체가 흐려진다. 플레이한 사람에게는 처음부터 꺼 둔다.
+  const [guard, setGuard] = useState(!played)
   const mine = useMemo(() => new Set(myIds()), [posts])
 
   const counts = useMemo(() => Object.fromEntries(ENDING_ORDER.map((k) => [k, posts.filter((p) => p.ending === k).length])), [posts])
@@ -93,52 +80,51 @@ function Home({ posts, status, played, liked, onLike, onClose, onStart }) {
 
   return (
     <div className="cm-home">
-      <header className="cm-head">
-        <button className="cm-back" onClick={onClose}>← 돌아가기</button>
-        <h1>커뮤니티</h1>
-      </header>
       <div className={`cm-body ${played ? '' : 'has-cta'}`}>
-        {end ? (
-          <div className="cm-summary ending">
-            <h2>{end.name}</h2>
-            <p className="cm-desc">{end.desc}</p>
-            <p className="cm-count">전체의 {total ? Math.round((counts[tab] / total) * 100) : 0}% · {counts[tab].toLocaleString()}명이 이 결말에 도착했습니다</p>
+        <header className="cm-head">
+          <button className="cm-back" onClick={onClose} aria-label="돌아가기">←</button>
+          <h1>Community</h1>
+        </header>
+        <div className="cm-main">
+          <div className="cm-top">
+            <div className="cm-summary">
+              <h2>{end ? end.name : '다른 사람들은 어떤 결말에 도착했나요?'}</h2>
+              <p className="cm-count">
+                {end
+                  ? `전체의 ${total ? Math.round((counts[tab] / total) * 100) : 0}% · ${counts[tab].toLocaleString()}명이 이 결말에 도착했습니다`
+                  : `${total.toLocaleString()}명이 자신의 결말에 한 줄을 남겼습니다`}
+              </p>
+            </div>
+            <Distribution counts={counts} total={total} />
           </div>
-        ) : (
-          <div className="cm-summary">
-            <h2>다른 사람들은 어떤 결말에 도착했나요?</h2>
-            <p className="cm-count">{total.toLocaleString()}명이 자신의 결말에 한 줄을 남겼습니다</p>
+          <div className="cm-feed">
+            <div className="cm-tabs">
+              {['all', ...ENDING_ORDER].map((k) => (
+                <button key={k} className={`cm-tab ${tab === k ? 'on' : ''}`} onClick={() => setTab(k)}>{k === 'all' ? '전체' : ENDINGS[k].name}</button>
+              ))}
+            </div>
+            <div className="cm-tools">
+              <button className="cm-sort" onClick={() => setSort((s) => (s === 'new' ? 'like' : 'new'))}>{sort === 'new' ? '최신순' : '공감순'}  ▾</button>
+              <button className="cm-toggle" onClick={() => setGuard((v) => !v)} role="switch" aria-checked={guard}>
+                <span>스포일러 방지</span>
+                <img src={`${UI}switch-${guard ? 'on' : 'off'}.svg`} alt="" width="62" height="34" />
+              </button>
+            </div>
+            {status === 'loading' && <p className="cm-empty">글을 불러오는 중입니다</p>}
+            {status === 'error' && <p className="cm-empty">글을 불러오지 못했습니다. 잠시 뒤에 다시 열어 주세요.</p>}
+            {status === 'ready' && !shown.length && <p className="cm-empty">아직 남겨진 답이 없습니다</p>}
+            <div className={`cm-grid ${guard ? 'veiled' : ''}`} aria-hidden={guard}>
+              {shown.map((p) => (
+                <Card key={p.id} post={p} mine={mine.has(p.id)} liked={liked.has(p.id)} onLike={() => onLike(p.id)} />
+              ))}
+            </div>
           </div>
-        )}
-        <Distribution counts={counts} total={total} tab={tab} />
-        <div className="cm-tabs">
-          {['all', ...ENDING_ORDER].map((k) => (
-            <button key={k} className={`cm-btn small ${tab === k ? 'dark' : ''}`} onClick={() => setTab(k)}>{k === 'all' ? '전체' : ENDINGS[k].name}</button>
-          ))}
-          <button className="cm-sort" onClick={() => setSort((s) => (s === 'new' ? 'like' : 'new'))}>{sort === 'new' ? '최신순' : '공감순'}  ▾</button>
-        </div>
-        <button className={`cm-toggle ${all ? 'on' : ''}`} onClick={() => setAll((v) => !v)} role="switch" aria-checked={all}>
-          <span>스포일러 모두 보기</span>
-          <img src={`${UI}switch-${all ? 'on' : 'off'}.svg`} alt="" width="62" height="34" />
-        </button>
-        {status === 'loading' && <p className="cm-empty">글을 불러오는 중입니다</p>}
-        {status === 'error' && <p className="cm-empty">글을 불러오지 못했습니다. 잠시 뒤에 다시 열어 주세요.</p>}
-        {status === 'ready' && !shown.length && <p className="cm-empty">아직 남겨진 답이 없습니다</p>}
-        <div className="cm-grid">
-          {shown.map((p) => (
-            <Card
-              key={p.id} post={p} mine={mine.has(p.id)} liked={liked.has(p.id)}
-              blurred={!all && !revealed.has(p.id) && !mine.has(p.id)}
-              onReveal={() => setRevealed((s) => new Set(s).add(p.id))}
-              onLike={() => onLike(p.id)}
-            />
-          ))}
         </div>
       </div>
       {!played && (
         <footer className="cm-cta">
-          <p>{end ? '이 결말의 영상은 직접 도착해야 볼 수 있습니다' : '아직 플레이하지 않았다면, 답을 남길 수는 없습니다'}</p>
-          <button className="cm-btn dark" onClick={onStart}>지금 플레이하기</button>
+          <p>게임을 플레이하여 의견을 남겨보세요.</p>
+          <button className="cm-play" onClick={onStart}>지금 플레이하기</button>
         </footer>
       )}
     </div>
