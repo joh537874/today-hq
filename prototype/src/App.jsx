@@ -706,7 +706,10 @@ function Title({ onStart, onSkip, onCommunity }) {
   })
   return (
     <div className="title">
-      <div className="photo" style={{ backgroundImage: `url(${BASE}ui/title.jpg)` }} />
+      {/* 표지 영상. 원본 1~7초를 정방향으로 붙이고 이어서 역방향으로 붙인 파일이라, 반복해도 끊기는 자리가 없다. 소리는 없다. */}
+      <div className="photo" style={{ backgroundImage: `url(${BASE}ui/title.jpg)` }}>
+        <video className="photo-video" src={`${BASE}ui/title.mp4`} poster={`${BASE}ui/title.jpg`} autoPlay loop muted playsInline />
+      </div>
       {/* 우측 상단 (Figma 3381:981 · 3381:983). [이 게임이 만들어진 이유]는 이어질 화면이 아직 없어 자리만 둔다. */}
       <div className="title-top">
         <button className="pill">이 게임이 만들어진 이유</button>
