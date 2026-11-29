@@ -950,9 +950,7 @@ li.admin-chapter:hover { background: #0e1014; }
 .cm-answer { height: 124px; margin-top: 29px; }
 .cm-answer span { position: absolute; right: 27px; bottom: 13px; font-size: 21px; letter-spacing: -0.42px; color: var(--ink-3); }
 .cm-label { margin-top: 30px; font-weight: 600; font-size: 23px; line-height: 27px; letter-spacing: -0.46px; color: var(--ink-2); }
-.cm-nick-row { display: flex; align-items: center; gap: 32px; margin-top: 9px; }
-.cm-nick { flex: none; width: 420px; height: 76px; }
-.cm-nick-row p { font-size: 21px; line-height: 1.55; letter-spacing: -0.42px; color: var(--ink-3); }
+.cm-nick { width: 420px; height: 76px; margin-top: 9px; }
 .cm-actions { display: flex; align-items: center; justify-content: flex-end; gap: 16px; margin-top: 36px; }
 .cm-actions.spread { margin-top: 20px; }
 .cm-actions.spread i { flex: 1; }

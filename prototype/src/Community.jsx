@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { ENDINGS, ENDING_ORDER } from './story.js'
+import { ENDINGS, ENDING_ORDER, NAME } from './story.js'
 import { listPosts, addPost, likePost, myIds, likedIds, ANSWER_MAX, NICK_MAX } from './community-store.js'
 
 /* ───────── 커뮤니티 (Figma 3423:889 와이어프레임 S2~S7)
@@ -135,7 +135,8 @@ function Home({ posts, status, played, liked, onLike, onClose, onStart }) {
 function Compose({ me, onCancel, onDone }) {
   const end = ENDINGS[me.ending]
   const [answer, setAnswer] = useState('')
-  const [nick, setNick] = useState('')
+  // 닉네임은 플레이할 때 정한 이름으로 채워 두고, 고쳐 쓸 수 있게 한다.
+  const [nick, setNick] = useState(NAME)
   const [state, setState] = useState('idle')
   const ref = useRef(null)
   useEffect(() => { ref.current?.focus() }, [])
@@ -157,6 +158,13 @@ function Compose({ me, onCancel, onDone }) {
         <div className="cm-me"><b className="cm-badge">{end.name}</b><span>{hqText(me.hq)}</span></div>
         <h2>{end.question}</h2>
         <p className="cm-count">한 문장으로 남겨 주세요. 남긴 답은 커뮤니티에 그대로 공개됩니다.</p>
+        <p className="cm-label">닉네임</p>
+        <label className="cm-field cm-nick">
+          <input
+            value={nick} maxLength={NICK_MAX} spellCheck={false} autoComplete="off" aria-label="닉네임"
+            placeholder="이름 대신 쓸 말" onChange={(e) => setNick(e.target.value)} onKeyDown={onEnter}
+          />
+        </label>
         <label className="cm-field cm-answer">
           <input
             ref={ref} value={answer} maxLength={ANSWER_MAX} spellCheck={false} autoComplete="off" aria-label="한 줄 답변"
@@ -165,16 +173,6 @@ function Compose({ me, onCancel, onDone }) {
           />
           <span>{answer.length} / {ANSWER_MAX}</span>
         </label>
-        <p className="cm-label">닉네임</p>
-        <div className="cm-nick-row">
-          <label className="cm-field cm-nick">
-            <input
-              value={nick} maxLength={NICK_MAX} spellCheck={false} autoComplete="off" aria-label="닉네임"
-              placeholder="이름 대신 쓸 말" onChange={(e) => setNick(e.target.value)} onKeyDown={onEnter}
-            />
-          </label>
-          <p>최대 {NICK_MAX}자 · 중복 가능<br />로그인이 없어 수정·삭제는 이 브라우저에서만 됩니다.</p>
-        </div>
         <div className="cm-actions">
           {state === 'error' && <p className="cm-error">올리지 못했습니다. 다시 눌러 주세요.</p>}
           <button className="cm-btn" onClick={onCancel}>남기지 않기</button>

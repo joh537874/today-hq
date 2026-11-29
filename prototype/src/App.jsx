@@ -6,7 +6,7 @@ import { setBgm, setAmb, setVib, sfx, stopAll, setMuted, isMuted, ui, charge } f
 import { isAdmin, PANEL_W, AdminPanel, buildState, defaultCfg, loadAdmin, saveAdmin } from './Admin.jsx'
 import { setInstant as setTypeInstant } from './ui.jsx'
 import Community from './Community.jsx'
-import { BASE_HQ, hasPlayed, markPlayed } from './community-store.js'
+import { BASE_HQ, markPlayed } from './community-store.js'
 
 const ADMIN = isAdmin()
 
@@ -46,16 +46,25 @@ function enter(state, from) {
 
 const snap = ({ history, ...rest }) => rest
 
+// 되돌리기는 플레이어가 눌러야 넘어가는 화면에서만 멈춘다.
+// 저절로 넘어가는 화면(영상·검은 화면 나레이션·안내·컷·HQ 카드)에 멈추면 곧바로 다시 앞으로 넘어가 버리므로 그 앞까지 간다.
+const AUTO_BEATS = ['cut', 'video', 'voice', 'notice', 'news', 'callvid', 'clip', 'after']
+const stopsAt = (s) => { const b = BEATS[s.idx]; return Boolean(b) && !AUTO_BEATS.includes(b.type) && !b.hud }
+// 되돌아갈 자리(history 안의 순번). 없으면 -1.
+function backIndex(history) {
+  let k = history.length - 1
+  while (k >= 0 && !stopsAt(history[k])) k -= 1
+  return k
+}
+
 function reducer(state, a) {
   switch (a.type) {
     case 'START': return enter({ ...initial, started: true }, 0)
     case 'RESTART': return initial
     case 'BACK': {
-      // 저절로 넘어가는 컷(type: 'cut')에는 되돌아가 멈추지 않고 그 앞까지 간다.
-      let h = state.history
-      while (h.length > 1 && BEATS[h[h.length - 1].idx]?.type === 'cut') h = h.slice(0, -1)
-      if (!h.length) return state
-      return { ...h[h.length - 1], history: h.slice(0, -1) }
+      const k = backIndex(state.history)
+      if (k < 0) return state
+      return { ...state.history[k], history: state.history.slice(0, k) }
     }
     case 'NEXT': return enter({ ...state, history: [...state.history, snap(state)] }, state.idx + 1)
     case 'CHOOSE': {
@@ -178,7 +187,8 @@ function AppInner() {
   }, [state.started, state.idx])
 
   // 이름 입력 중에는 ← 키를 글자 지우기로 쓰므로 버튼을 두지 않는다. 영상·나레이션은 되돌리기가 없다.
-  const canBack = state.started && (state.history.length > 0 || beat.type === 'result' || beat.type === 'recap') && !['name', 'video', 'voice', 'notice', 'news'].includes(beat.type)
+  // 되돌아갈 자리가 있는 화면에는 모두 Back을 띄운다(영상 중에도 된다). 결과 정리 화면은 안쪽 단계를 되돌리므로 늘 띄운다.
+  const canBack = state.started && (backIndex(state.history) >= 0 || beat.type === 'recap')
   return (
     <>
     {ADMIN && <AdminPanel state={state} cfg={cfg} setCfg={setCfg} dispatch={dispatch} instant={instant} setInstant={setInstant} />}
@@ -209,7 +219,8 @@ function AppInner() {
         {state.started && !['after', 'result', 'recap', 'video', 'voice', 'name', 'notice', 'news'].includes(beat.type) && <Film state={state} beat={beat} dispatch={dispatch} />}
         {comm && (
           <Community
-            entry={comm} played={Boolean(me) || hasPlayed()} me={me}
+            // 이번 플레이에서 결말을 본 뒤에만 글을 연다. 예전에 플레이한 브라우저라도 시작 화면에서 열면 스포일러 방지가 켜져 있다.
+            entry={comm} played={Boolean(me)} me={me}
             onClose={() => setComm(null)}
             onStart={() => { setComm(null); dispatch({ type: 'START' }) }}
             onPosted={() => setPosted(true)}
@@ -481,8 +492,10 @@ function OpeningVideo({ beat, dispatch, muted }) {
     return () => cancelAnimationFrame(raf)
   }, [])
   const c = cues && cue >= 0 ? cues[cue] : null
+  // 영상은 Space로 넘어가지 않는다(자막을 넘기던 Space에 영상까지 넘어가는 일을 막는다). Enter와 클릭으로만 넘긴다.
   useKeys((e) => {
-    if (e.code === 'Space' || e.code === 'Enter') next()
+    if (e.code === 'Enter') next()
+    if (e.key === 'ArrowLeft' || e.key === 'Backspace') dispatch({ type: 'BACK' })
     if (e.code === 'KeyS') dispatch({ type: 'JUMP_ENDING', key: 'adapter' })
   })
   return (
@@ -598,8 +611,9 @@ function NewsVideo({ beat, dispatch, muted }) {
     raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
   }, [])
+  // 영상은 Space로 넘어가지 않는다. Enter와 클릭으로만 넘긴다.
   useKeys((e) => {
-    if (e.code === 'Space' || e.code === 'Enter') next()
+    if (e.code === 'Enter') next()
     if (e.key === 'ArrowLeft' || e.key === 'Backspace') dispatch({ type: 'BACK' })
   })
   const c = cue >= 0 ? beat.cues[cue] : null
@@ -646,6 +660,7 @@ function VoiceOver({ beat, dispatch, muted }) {
   }, [])
   useKeys((e) => {
     if (e.code === 'Space' || e.code === 'Enter') next()
+    if (e.key === 'ArrowLeft' || e.key === 'Backspace') dispatch({ type: 'BACK' })
     if (e.code === 'KeyS') dispatch({ type: 'JUMP_ENDING', key: 'adapter' })
   })
   const c = i >= 0 ? beat.cues[i] : null
@@ -671,7 +686,10 @@ function Notice({ beat, dispatch }) {
     const t = setTimeout(leave, (beat.ms ?? 5000) - 700)
     return () => clearTimeout(t)
   }, [])
-  useKeys((e) => { if ((e.code === 'Space' || e.code === 'Enter') && !out) leave() })
+  useKeys((e) => {
+    if ((e.code === 'Space' || e.code === 'Enter') && !out) leave()
+    if ((e.key === 'ArrowLeft' || e.key === 'Backspace') && !out) dispatch({ type: 'BACK' })
+  })
   return (
     <div className={`notice ${out ? 'out' : ''}`} onClick={() => !out && leave()}>
       <div className="notice-body">
@@ -801,8 +819,9 @@ function Film({ state, beat, dispatch }) {
   }
 
   useKeys((e) => {
-    if (e.code === 'Space' || e.code === 'Enter') advance()
-    if ((e.key === 'ArrowLeft' || e.key === 'Backspace') && state.history.length) dispatch({ type: 'BACK' })
+    // 영상 컷(clip)은 Space로 넘어가지 않는다. Enter와 클릭으로만 넘긴다.
+    if (e.code === 'Enter' || (e.code === 'Space' && beat.type !== 'clip')) advance()
+    if (e.key === 'ArrowLeft' || e.key === 'Backspace') dispatch({ type: 'BACK' })
     // S키: 어드민용 — adapter 엔딩으로 바로 이동
     if (e.code === 'KeyS') {
       dispatch({ type: 'JUMP_ENDING', key: 'adapter' })
