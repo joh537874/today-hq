@@ -51,7 +51,7 @@ const PEOPLE = [
     id: 'julian', en: 'Julian', ko: '줄리안',
     body: ['HQ를 인간과 AI의 가치를 가르는 절대적 기준이자 신념으로 여긴다. 높은 HQ를 지닌', 'AI에 강한 적대감을 품고, AI의 발전을 인간의 존엄을 위협하는 일로 본다.'],
     specs: [['ROLE', 'HQ 절대주의자'], ['PERSONALITY', '확고한 신념 · AI에 적대적'], ['HQ', '96']],
-    avatar: 'cast-julian.webp', avatarCrop: [-96.89, -2.62, 295.26, 295.39], hero: 'julian-hero.webp',
+    avatar: 'cast-julian.webp', hero: 'julian-hero.webp',
     view: 'julian-view.webp', views: [{ crop: [-36.74, -5.53, 475.68, 108.93] }, { crop: [-186.84, -5.51, 473.29, 108.39] }, { crop: [-344.22, -5.53, 475.68, 108.93] }],
   },
   {
@@ -65,7 +65,7 @@ const PEOPLE = [
     id: 'jay', en: 'Jae', ko: '재이',
     body: ['휴미터를 빼고 살아가며 숫자로 사람을 나누는 규칙을 따르지 않는다.', '측정이 오히려 사람을 덜 인간답게 만든다고 믿고,', '모두가 서로의 숫자를 확인하는 거리 한가운데서 홀로 HQ 폐지를 외친다.'],
     specs: [['ROLE', 'HQ 폐지를 외치는 사람'], ['PERSONALITY', '독립적 · 규칙을 거부함'], ['HQ', '-']],
-    avatar: 'jay-avatar.webp', hero: 'jay-hero.webp',
+    avatar: 'cast-jay.webp', hero: 'jay-hero.webp',
     view: 'jay-view.webp', views: [
       { crop: [-92.84, -3.65, 681.68, 100] },
       { box: [110.67, 36, 344, 1340], crop: [-290.95, -2.36, 682.27, 98.51] },
@@ -252,7 +252,9 @@ export default function Worldbuilding({ onOverview, onCommunity }) {
             <div className="wb-info">
               <div className="wb-identity">
                 <div className="wb-id">
-                  <div className="wb-avatar-s"><div><Photo src={p.avatar} crop={p.avatarCrop} /></div></div>
+                  <div className="wb-avatar-s" data-person={p.id}>
+                    <div><img src={img(p.avatar)} alt="" /></div>
+                  </div>
                   <div className="wb-name"><strong>{p.en}</strong><span>{p.ko}</span></div>
                 </div>
                 <p>{p.body.map((line, i) => <span key={i}>{i > 0 && <br />}{line}</span>)}</p>

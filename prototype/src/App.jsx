@@ -1171,7 +1171,7 @@ function After({ state, dispatch }) {
 
 // 인터뷰 참여자 13명(Figma 3603:4626). 다섯 명씩 끊어 5·5·3으로 세 줄에 놓는다.
 const INTERVIEWEES = ['홍진하', '배다빈', '권소정', '이유리', '이상연', '신채연', '김민주', '조자영', '정윤서', '박재우', '임기주', '이경훈', '윤소연']
-const PRODUCERS = [['정아린', 'Arin Jung'], ['권지민', 'Jimin Kwon'], ['윤유빈', 'Yubin Yoon'], ['이민석', 'Minseok Lee'], ['조효진', 'Hyojin Jo']]
+const PRODUCERS = [['정아린', 'Arin Jung'], ['권지민', 'Jimin Kwon'], ['윤유빈', 'Yubin Yoon'], ['이민석', 'Minsuk Lee'], ['조효진', 'Hyojin Jo']]
 
 function CreditGroup({ title, rows, children, className = '', onAnimationEnd }) {
   return (

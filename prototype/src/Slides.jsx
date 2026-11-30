@@ -29,16 +29,16 @@ function Glow({ file, box, bleed: [v, h] }) {
 
 /* 1 · 결말 분포 (3876:70 → 3924:1617) */
 const DIST = [
-  { name: 'The Adapter', pct: '22', n: 2, h: 189, color: '#1f2d33' },
-  { name: 'The Insurgent', pct: '11', n: 1, h: 94, color: '#5d7476', tight: true },
-  { name: 'The Zealot', pct: '11', n: 1, h: 94, color: '#a9b9bb', tight: true },
-  { name: 'The Outlier', pct: '56', n: 5, h: 481, color: '#c9d3d4', top: true },
+  { name: 'The Adapter', pct: '8', n: 1, h: 69, color: '#1f2d33' },
+  { name: 'The Insurgent', pct: '31', n: 4, h: 275, color: '#5d7476', tight: true },
+  { name: 'The Zealot', pct: '8', n: 1, h: 69, color: '#a9b9bb' },
+  { name: 'The Outlier', pct: '54', n: 7, h: 481, color: '#c9d3d4', top: true },
 ]
 
 function Dist({ sub }) {
   return (
     <>
-      <Head label="Playtest" title="주변인을 대상으로 인터뷰와 테스트를 진행했습니다" sub="9명 참여 (2026. 11. 30 기준)" />
+      <Head label="Playtest" title="주변인을 대상으로 인터뷰와 테스트를 진행했습니다" sub="13명 참여 (2026. 12. 01 기준)" />
       <div className="deck-dist">
         <div className="deck-bars">
           {DIST.map((d) => <i key={d.name} style={{ height: sub ? d.h : 1, background: d.color }} />)}
