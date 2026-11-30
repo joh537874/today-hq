@@ -143,7 +143,7 @@ function AppInner() {
   }, [])
   const beat = BEATS[state.idx]
 
-  // 커뮤니티(Community.jsx). comm: null | 'home'(열람) | 'compose'(분기 트리 위에 뜨는 의견 작성 창).
+  // 커뮤니티(Community.jsx). comm: null | 'home'(열람) | 'compose'(나의 선택 화면 위에, 분기 트리가 나오기 전에 뜨는 의견 작성 창).
   // asked: 이번 플레이에서 의견 작성 창을 이미 띄웠는지. 창은 플레이마다 한 번만 뜬다.
   const [comm, setComm] = useState(null)
   // 세계관 페이지(Worldbuilding.jsx). 주소(#/worldbuilding)와 맞물려, 주소를 공유하거나 뒤로 가기로 드나들 수 있다.
@@ -216,7 +216,7 @@ function AppInner() {
         {state.started && beat.type === 'after' && <After key={state.final} state={state} dispatch={dispatch} />}
         {state.started && beat.type === 'credits' && <Credits key={state.idx} dispatch={dispatch} />}
         {state.started && beat.type === 'result' && <Result key={state.final} state={state} dispatch={dispatch} />}
-        {state.started && beat.type === 'recap' && <Recap key={state.final} state={state} dispatch={dispatch} asked={asked} onOpinion={() => { setAsked(true); setComm('compose') }} />}
+        {state.started && beat.type === 'recap' && <Recap key={state.final} state={state} dispatch={dispatch} asked={asked} composing={comm === 'compose'} onOpinion={() => { setAsked(true); setComm('compose') }} />}
         {state.started && beat.type === 'video' && <OpeningVideo coverExiting={gate && state.idx === 0} key={state.idx} beat={beat} dispatch={dispatch} muted={muted} />}
         {state.started && beat.type === 'news' && <NewsVideo key={state.idx} beat={beat} dispatch={dispatch} muted={muted} />}
         {state.started && beat.type === 'notice' && <Notice key={state.idx} beat={beat} dispatch={dispatch} />}
@@ -1256,19 +1256,25 @@ function Result({ state, dispatch }) {
    다른 결말 영상을 보고 돌아온 경우(state.replay)에는 내 루트를 건너뛰고 결말 카드부터 연다.
    내 루트는 방금 본 결말(final)이 아니라 내가 고른 결말(mine)을 기준으로 그린다. */
 
-function Recap({ state, dispatch, asked, onOpinion }) {
+function Recap({ state, dispatch, asked, composing, onOpinion }) {
   const [view, setView] = useState(state.replay ? 'cards' : 'choices')
-  // 분기 트리가 다 넘어오고(0.7초) 1초 뒤에 의견 작성 창을 띄운다 (Figma 3597:1723). 플레이마다 한 번만.
-  const ask = useRef(onOpinion)
-  ask.current = onOpinion
+  // 나의 선택에서 계속하기를 누르면 분기 트리(내 루트)가 나오기 전에 의견 작성 창을 바로 띄운다 (Figma 3597:1723). 플레이마다 한 번만.
+  // 창을 닫거나 글을 남기면 그때 분기 트리로 넘어간다. 이미 창을 본 플레이에서는 바로 넘어간다.
+  const [pending, setPending] = useState(false)
+  const toBranches = () => {
+    if (composing) return
+    if (asked) return setView('branches')
+    setPending(true)
+    onOpinion()
+  }
   useEffect(() => {
-    if (view !== 'branches' || asked) return
-    const t = setTimeout(() => ask.current(), 1700)
-    return () => clearTimeout(t)
-  }, [view, asked])
+    if (pending && !composing) { setPending(false); setView('branches') }
+  }, [pending, composing])
   const mine = { ...state, final: state.mine ?? state.final }
   const end = ENDINGS[mine.final]
   useKeys((e) => {
+    // 의견 작성 창이 떠 있는 동안에는 뒤 화면을 움직이지 않는다.
+    if (composing) return
     if (e.key === 'Escape' || e.key === 'ArrowLeft' || e.key === 'Backspace') {
       if (view === 'cards') setView('branches')
       else if (view === 'branches') setView('choices')
@@ -1283,7 +1289,7 @@ function Recap({ state, dispatch, asked, onOpinion }) {
         <div className="mychoices-overlay" />
         <ChapterTag chapter={6} />
         <div className="mychoices-slider" style={{ transform: view === 'branches' ? 'translateX(-1920px)' : undefined }}>
-          <div className="mychoices-page"><Choices state={mine} sliding={view === 'branches'} onNext={() => setView('branches')} /></div>
+          <div className="mychoices-page"><Choices state={mine} sliding={view === 'branches'} onNext={toBranches} /></div>
           <div className="mychoices-page"><BranchTree state={mine} dispatch={dispatch} onRestart={() => dispatch({ type: 'RESTART' })} onCards={() => setView('cards')} /></div>
         </div>
       </div>
