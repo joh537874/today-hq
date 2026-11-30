@@ -1,6 +1,7 @@
 // 세계관 페이지(#/worldbuilding). 세계의 설정과 인물을 위에서 아래로 읽는 긴 페이지다(Figma 3707:21).
 // 랜딩과 같이 1920px 너비의 무대 안에서 세로로 스크롤한다.
 import { useEffect, useRef, useState } from 'react'
+import Footer from './Footer.jsx'
 
 const BASE = import.meta.env.BASE_URL
 const img = (name) => `${BASE}world/${name}`
@@ -65,18 +66,6 @@ const PEOPLE = [
     view: 'jay-view.webp', viewTop: 41, views: [[-92.84, 0, 681.68, 100], [-290.7, 0, 681.68, 100], [-487.23, 0, 681.68, 100]],
     stills: ['jay-still-1.webp', 'jay-still-2.webp', 'jay-still-3.webp'],
   },
-]
-const CHAPTERS = ['AI가 나를 더 잘 아는 시대', '스크린 안에서, 현실에서', '엇갈리는 철학적 입장', '사람들의 판단', '인간성', '반증', '경계로서의 인간성', '우리가 재정의한 오인', '인간다움이 점수가 되는 도시', '당신의 선택']
-const REFS = [
-  'Lacan, J. (1949). Le stade du miroir.',
-  'Searle, J. (1980). Minds, Brains, and Programs. Behavioral and Brain Sciences.',
-  'Parfit, D. (1984). Reasons and Persons.',
-  'Olson, E. (1997). The Human Animal.',
-  'Chalmers, D. (2010). The Singularity: A Philosophical Analysis.',
-  'Ferrari, F., Paladino, M. P., & Jetten, J. (2016). Int. J. of Social Robotics, 8(2).',
-  'Santoro, E., & Monin, B. (2023). The AI Effect. J. of Experimental Social Psychology.',
-  'Harari, Y. N. (2026, Jan 20). An Honest Conversation on AI and Humanity. World Economic Forum, Davos.',
-  'Anthropic. (2026). Emotion Concepts and Their Function in a Large Language Model.',
 ]
 
 // 틀 안에 사진을 넣는다. crop이 있으면 그 값대로 잘라 보이고, 없으면 틀에 꽉 채운다.
@@ -249,20 +238,7 @@ export default function Worldbuilding({ onOverview, onCommunity }) {
       ))}
 
       {/* Footer */}
-      <footer className="wb-footer">
-        <div className="wb-brand">
-          <strong>Human Quotient</strong>
-          <p>HQ Research Archive — Vol. 2026.11<br />2026-2 AI 워크숍</p>
-        </div>
-        <div className="wb-index">
-          <span>CHAPTERS</span>
-          <div>{CHAPTERS.map((c, i) => <p key={c}>{`${String(i + 1).padStart(2, '0')}  ${c}`}</p>)}</div>
-        </div>
-        <div className="wb-refs">
-          <span>REFERENCES</span>
-          <div>{REFS.map((r) => <p key={r}>{r}</p>)}</div>
-        </div>
-      </footer>
+      <Footer />
     </div>
   )
 }
