@@ -202,7 +202,7 @@ export function charge(ms) {
 // ───────── 박수 (발표 장표의 마지막 감사 인사). 음원 없이 합성한다.
 // 손뼉 한 번은 아주 짧은 잡음을 공명 필터에 통과시킨 것이다. 예순 명이 저마다의 음색·빠르기·자리로 치는 것을
 // 한 버퍼에 미리 섞고, 홀의 잔향을 입혀 크게 낸다. 처음에 와르르 차오르고, 끝에서는 한 사람씩 멈추며 잦아든다.
-// 돌려주는 함수를 부르면 바로 잦아든다.
+// 돌려주는 함수를 부르면 1초에 걸쳐 잦아든다.
 let clapBuf = null
 function renderApplause(c, sec) {
   const sr = c.sampleRate
@@ -255,6 +255,7 @@ function hall(c, sec = 1.8) {
   v.buffer = ir
   return v
 }
+const CLAP_VOL = 0.4                                         // 박수의 전체 크기(이전 1)
 export function applause(sec = 10) {
   const c = ac()
   if (!c || muted) return () => {}
@@ -263,10 +264,11 @@ export function applause(sec = 10) {
   const src = c.createBufferSource()
   src.buffer = clapBuf
   const master = c.createGain()
-  master.gain.setValueAtTime(0.0001, t0)
-  master.gain.exponentialRampToValueAtTime(1, t0 + 0.25)
-  master.gain.setValueAtTime(1, t0 + sec - 2.5)
-  master.gain.exponentialRampToValueAtTime(0.0001, t0 + sec)
+  // 1.5초에 걸쳐 차오르고(페이드 인), 끝의 3.5초 동안 잦아든다(페이드 아웃). 가장 클 때의 크기는 CLAP_VOL이다.
+  master.gain.setValueAtTime(0, t0)
+  master.gain.linearRampToValueAtTime(CLAP_VOL, t0 + 1.5)
+  master.gain.setValueAtTime(CLAP_VOL, t0 + sec - 3.5)
+  master.gain.linearRampToValueAtTime(0, t0 + sec)
   const dry = c.createGain(); dry.gain.value = 1.3
   const wet = c.createGain(); wet.gain.value = 0.5
   const comp = c.createDynamicsCompressor()                  // 크게 올려도 찢어지지 않게 눌러 준다
@@ -278,8 +280,8 @@ export function applause(sec = 10) {
   return () => {
     const t = c.currentTime
     master.gain.cancelScheduledValues(t)
-    master.gain.setValueAtTime(Math.max(master.gain.value, 0.0001), t)
-    master.gain.exponentialRampToValueAtTime(0.0001, t + 0.3)
-    setTimeout(() => { try { src.stop() } catch {} master.disconnect() }, 450)
+    master.gain.setValueAtTime(master.gain.value, t)
+    master.gain.linearRampToValueAtTime(0, t + 1)
+    setTimeout(() => { try { src.stop() } catch {} master.disconnect() }, 1150)
   }
 }
