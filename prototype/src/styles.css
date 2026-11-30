@@ -1471,7 +1471,22 @@ button.wb-node.on { scale: 1.2; z-index: 1; }
 .wb-timeline.in .wb-dot { scale: 1; }
 .wb-eras > div { opacity: 0; translate: 0 36px; transition: opacity 0.8s ease calc(0.15s + var(--i) * 0.55s), translate 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) calc(0.15s + var(--i) * 0.55s); }
 .wb-timeline.in .wb-eras > div { opacity: 1; translate: 0 0; }
+/* 용어 카드의 등장. 용어 → 선 → 한 줄 정의 → 설명 순이며, 오른쪽 카드는 0.2초 늦게 시작한다. */
+.wb-term, .wb-term-body h3, .wb-term-body p { opacity: 0; translate: 0 32px; transition: opacity 0.8s ease var(--d), translate 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d); }
+.wb-term { --d: calc(var(--i) * 0.2s); }
+.wb-terms i { scale: 0 1; transform-origin: left; transition: scale 0.9s cubic-bezier(0.4, 0, 0.2, 1) calc(0.7s + var(--i) * 0.2s), background-color 0.3s ease; }
+.wb-term-body h3 { --d: calc(1.15s + var(--i) * 0.2s); }
+.wb-term-body p { --d: calc(1.35s + var(--i) * 0.2s); }
+.wb-terms.in .wb-term, .wb-terms.in .wb-term-body h3, .wb-terms.in .wb-term-body p { opacity: 1; translate: 0 0; }
+.wb-terms.in i { scale: 1 1; }
+/* 카드에 마우스를 올리면 살짝 떠오르고, 바탕과 선이 진해진다. */
+.wb-terms > div { transition: translate 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.3s ease, box-shadow 0.4s ease; }
+.wb-terms > div:hover { translate: 0 -10px; background: #f1f3f4; box-shadow: 0 24px 48px -24px rgba(31, 45, 51, 0.28); }
+.wb-terms > div:hover i { background: rgba(31, 45, 51, 0.55); }
+.wb-term strong { transition: letter-spacing 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.wb-terms > div:hover .wb-term strong { letter-spacing: -2px; }
 @media (prefers-reduced-motion: reduce) {
+  .wb-term, .wb-term-body h3, .wb-term-body p, .wb-terms i, .wb-terms > div { transition: none; }
   .wb-timeline .wb-line, .wb-timeline .wb-dot, .wb-eras > div, .wb-humeter-zoom { transition: none; }
   .wb-led-off, .wb-led-on { animation: none; }
 }

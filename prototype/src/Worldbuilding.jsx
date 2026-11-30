@@ -167,9 +167,10 @@ export default function Worldbuilding({ onOverview, onCommunity }) {
       </section>
 
       {/* HQ와 휴미터 */}
-      <section className="wb-terms">
-        {TERMS.map(([term, sub, lead, body]) => (
-          <div key={term}>
+      {/* 화면에 들어오면 용어가 먼저 나타나고, 이어서 선이 그어지며 설명이 떠오른다. */}
+      <section className="wb-terms" data-reveal>
+        {TERMS.map(([term, sub, lead, body], i) => (
+          <div key={term} style={{ '--i': i }}>
             <div className="wb-term"><strong>{term}</strong>{sub && <span>{sub}</span>}</div>
             <i />
             <div className="wb-term-body"><h3>{lead}</h3><p>{body}</p></div>
