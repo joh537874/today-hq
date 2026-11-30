@@ -200,6 +200,8 @@ export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, 
   }, [])
   // 상단 메뉴는 평소에 숨어 있다. 스크롤하거나 마우스가 화면 위쪽(메뉴 높이)에 오면 나타나고, 1.6초 동안 움직임이 없으면 다시 숨는다.
   // 마우스가 메뉴 위에 있는 동안에는 숨지 않는다.
+  // 다만 Space·PageDown·PageUp으로 화면 단위 이동을 하는 동안(aim이 잡혀 있는 동안)에는 나타나지 않는다.
+  const aim = useRef(null)
   const navEl = useRef(null)
   useEffect(() => {
     const el = scroller.current
@@ -218,19 +220,19 @@ export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, 
       if (over || was) show()
     }
     const onLeave = () => { over = false; show() }
-    el.addEventListener('scroll', show, { passive: true })
+    const onScroll = () => { if (aim.current == null) show() }
+    el.addEventListener('scroll', onScroll, { passive: true })
     el.addEventListener('mousemove', onMove, { passive: true })
     el.addEventListener('mouseleave', onLeave)
     return () => {
       clearTimeout(timer)
-      el.removeEventListener('scroll', show)
+      el.removeEventListener('scroll', onScroll)
       el.removeEventListener('mousemove', onMove)
       el.removeEventListener('mouseleave', onLeave)
     }
   }, [])
   // Enter로 시작한다. Space와 PageDown은 다음 화면으로, Shift+Space와 PageUp은 이전 화면으로 간다. 방향키는 조금씩 움직인다.
   // 구획이 화면 높이의 배수로 맞춰져 있어, 한 화면씩 움직이면 늘 장면의 머리에 멈춘다.
-  const aim = useRef(null)
   useEffect(() => {
     const el = scroller.current
     let revealFrame = 0
