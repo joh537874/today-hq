@@ -41,10 +41,10 @@ const RESEARCH_ARTICLES = [
 ]
 
 const ENDINGS = [
-  ['zealot.jpg', 'E-01', 'AI 배척 · HQ 맹신', 'The Zealot', 'HQ를 신앙처럼 따르며, AI를 지워야 할 존재로 여기는 사람.'],
-  ['insurgent.jpg', 'E-02', 'AI 수용 · HQ 거부', 'The Insurgent', '인간을 규정하는 기준 자체를 무너뜨리려는 사람.'],
-  ['adapter.jpg', 'E-03', 'AI 수용 · HQ 수용', 'The Adapter', 'AI와 공존하며, 기준에 맞춰 스스로를 바꿔 가는 사람.'],
-  ['outlier.jpg', 'E-04', 'AI 배척 · HQ 거부', 'The Outlier', '기준 바깥으로 밀려나, 점수 없이 살아가는 사람.'],
+  ['ending-insurgent.png', 'E-02', 'AI 수용 · HQ 거부', 'The Insurgent', '인간을 규정하는 기준 자체를 무너뜨리려는 사람.'],
+  ['ending-zealot.png', 'E-01', 'AI 배척 · HQ 맹신', 'The Zealot', 'HQ를 신앙처럼 따르며, AI를 지워야 할 존재로 여기는 사람.'],
+  ['ending-adapter.png', 'E-03', 'AI 수용 · HQ 수용', 'The Adapter', 'AI와 공존하며, 기준에 맞춰 스스로를 바꿔 가는 사람.'],
+  ['ending-outlier.png', 'E-04', 'AI 배척 · HQ 거부', 'The Outlier', '기준 바깥으로 밀려나, 점수 없이 살아가는 사람.'],
 ]
 const CHAPTERS = ['AI가 나를 더 잘 아는 시대', '스크린 안에서, 현실에서', '엇갈리는 철학적 입장', '사람들의 판단', '인간성', '반증', '경계로서의 인간성', '우리가 재정의한 오인', '인간다움이 점수가 되는 도시', '당신의 선택']
 const REFS = [
@@ -70,7 +70,7 @@ export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, 
     const update = () => {
       const bounds = viewport.getBoundingClientRect()
       const distance = bounds.bottom - chart.getBoundingClientRect().top
-      const progress = Math.min(1, Math.max(0, distance / (bounds.height * 0.65)))
+      const progress = Math.min(1, Math.max(0, distance / (bounds.height * 0.8)))
       chart.style.setProperty('--survey-progress', progress)
 
     }
@@ -337,7 +337,7 @@ export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, 
         <p>당신의 선택은,<br />또 하나의 기록으로 남습니다.</p>
         <div>
           <button className="why-btn line" onClick={community}>Community</button>
-          <button className="why-btn fill" onClick={start}>Play Now</button>
+          <button className="why-btn fill" onClick={start}><img src={img('play-arrow.svg')} alt="" />Play Now</button>
         </div>
       </section>
 
