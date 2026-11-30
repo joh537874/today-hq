@@ -2,6 +2,7 @@
 // 1920px 너비의 무대 안에서 세로로 스크롤한다. 맨 위 히어로에 표지 영상이 깔린다.
 import { useEffect, useRef, useState } from 'react'
 import HeroDepth from './HeroDepth.jsx'
+import Footer from './Footer.jsx'
 
 const BASE = import.meta.env.BASE_URL
 const img = (name) => `${BASE}why/${name}`
@@ -45,20 +46,6 @@ const ENDINGS = [
   ['ending-zealot.png', 'E-01', 'AI 배척 · HQ 맹신', 'The Zealot', 'HQ를 신앙처럼 따르며, AI를 지워야 할 존재로 여기는 사람.'],
   ['ending-adapter.png', 'E-03', 'AI 수용 · HQ 수용', 'The Adapter', 'AI와 공존하며, 기준에 맞춰 스스로를 바꿔 가는 사람.'],
   ['ending-outlier.png', 'E-04', 'AI 배척 · HQ 거부', 'The Outlier', '기준 바깥으로 밀려나, 점수 없이 살아가는 사람.'],
-]
-const CHAPTERS = ['AI가 나를 더 잘 아는 시대', '스크린 안에서, 현실에서', '엇갈리는 철학적 입장', '사람들의 판단', '인간성', '반증', '경계로서의 인간성', '우리가 재정의한 오인', '인간다움이 점수가 되는 도시', '당신의 선택']
-const REFS = [
-  'Lacan, J. (1949). Le stade du miroir.',
-  'Searle, J. (1980). Minds, Brains, and Programs. Behavioral and Brain Sciences.',
-  'Parfit, D. (1984). Reasons and Persons.',
-  'Olson, E. (1997). The Human Animal.',
-  'Chalmers, D. (2010). The Singularity: A Philosophical Analysis.',
-  'Ferrari, F., Paladino, M. P., & Jetten, J. (2016). Int. J. of Social Robotics, 8(2).',
-  'Santoro, E., & Monin, B. (2023). The AI Effect. J. of Experimental Social Psychology.',
-  'Ayers, J. W. et al. (2023). JAMA Internal Medicine, 183(6).',
-  'Butlin, P., Long, R. et al. (2023). Consciousness in Artificial Intelligence.',
-  'Hubert, K. F., Awa, K. N., & Zabelina, D. L. (2024). Scientific Reports, 14.',
-  'Jones, C. R., & Bergen, B. K. (2025). Large Language Models Pass the Turing Test.',
 ]
 
 export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, onMute }) {
@@ -342,20 +329,7 @@ export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, 
       </section>
 
       {/* Footer */}
-      <footer className="why-footer">
-        <div className="why-brand">
-          <strong>Human Quotient</strong>
-          <p>HQ Research Archive — Vol. 2026.02<br />2026-2 AI 워크숍 · 아린 · 민석 · 지민 · 유빈</p>
-        </div>
-        <div className="why-index">
-          <span>CHAPTERS</span>
-          {CHAPTERS.map((c, i) => <p key={c}>{`${String(i + 1).padStart(2, '0')}  ${c}`}</p>)}
-        </div>
-        <div className="why-refs">
-          <span>REFERENCES</span>
-          {REFS.map((r) => <p key={r}>{r}</p>)}
-        </div>
-      </footer>
+      <Footer dark />
     </div>
   )
 }

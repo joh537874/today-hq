@@ -1146,7 +1146,7 @@ function After({ state, dispatch }) {
    시간 배분은 styles.css의 .credits-* 애니메이션에 있다. */
 
 const INTERVIEWEES = Array(10).fill('이이름') // TODO: 인터뷰 참여자 이름(디자인도 아직 자리 표시다)
-const PRODUCERS = [['정아린', 'Arin Jung'], ['권지민', 'Jimin Kwon'], ['윤유빈', 'Yubin Yoon'], ['이민석', 'Minseok Lee'], ['조효진', 'Hyojin Cho']]
+const PRODUCERS = [['정아린', 'Arin Jung'], ['권지민', 'Jimin Kwon'], ['윤유빈', 'Yubin Yoon'], ['이민석', 'Minseok Lee'], ['조효진', 'Hyojin Jo']]
 
 function CreditGroup({ title, rows, children, className = '', onAnimationEnd }) {
   return (

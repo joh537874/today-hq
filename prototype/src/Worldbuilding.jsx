@@ -1,6 +1,7 @@
 // 세계관 페이지(#/worldbuilding). 세계의 설정과 인물을 위에서 아래로 읽는 긴 페이지다(Figma 3707:21).
 // 랜딩과 같이 1920px 너비의 무대 안에서 세로로 스크롤한다.
 import { useEffect, useRef, useState } from 'react'
+import Footer from './Footer.jsx'
 
 const BASE = import.meta.env.BASE_URL
 const img = (name) => `${BASE}world/${name}`
@@ -35,49 +36,44 @@ const NODES = [
 const LABELS = [['nyin', 'AI 비서', 470, 351], ['julian', '친구', 1099, 351], ['chloe', '친구', 483, 643], ['jay', '길에서 마주친 사람', 1028, 643]]
 // 클로이와 줄리안의 선은 한 장의 그림이라, 가운데에서 반씩 잘라 쓴다.
 const EDGES = [['chloe', 'a left', 'edge-a.svg'], ['julian', 'a right', 'edge-a.svg'], ['nyin', 'b', 'edge-b.svg'], ['jay', 'c', 'edge-c.svg']]
-// 인물 상세. views는 3면도 한 장에서 정면·측면·후면을 잘라 보이는 자리, viewTop은 3면도 틀의 위쪽 여백이다.
+// 인물 상세(프로필 시트, Figma 3763:1912 · 1971 · 2007 · 2043). avatar는 원 안의 사진, hero는 오른쪽 스틸,
+// views는 3면도 한 장에서 정면·측면·후면을 잘라 보이는 자리다. 3면도 틀의 자리가 따로 없으면 기본 자리(VIEW_BOX)를 쓴다.
+const VIEW_BOX = [111, 56, 344.3, 1320]
 const PEOPLE = [
   {
-    id: 'nyin', en: 'Nyin', ko: '나인', enFont: 'helvetica', gap: 12, textW: 902, pad: '200px 100px 160px',
-    body: '주인공의 개인용 AI 비서. 인간과 거의 구별할 수 없을 만큼 정교하며, 수차례의 업데이트 끝에 크로스오버 시점에는 매우 높은 HQ를 지닌다. 차분하고 친절한 성격으로, 오랜 세월 주인공의 일상을 함께해 왔다.',
-    portrait: 'nyin-portrait.webp', portraitCrop: [-7.24, 0.02, 114.33, 139.18],
-    view: 'nyin-view.webp', viewTop: 85, views: [[-38.27, -4.03, 487.72, 107.42], [-199.91, -4.03, 487.72, 107.42], [-355.14, -4.03, 487.72, 107.42]],
-    stills: ['nyin-still-1.webp', 'nyin-still-2.webp', 'nyin-still-3.webp'], square: true,
+    id: 'nyin', en: 'Nyin', ko: '나인',
+    body: ['주인공의 개인용 AI 비서. 인간과 거의 구별할 수 없을 만큼 정교하며, 수차례의 업데이트 끝에 크로스오버 시점에는 매우 높은 HQ를 지닌다. 차분하고 친절한 성격으로, 오랜 세월 주인공의 일상을 함께해 왔다.'],
+    specs: [['ROLE', '주인공의 개인용 AI 비서'], ['PERSONALITY', '차분함 · 친절함'], ['HQ', '88']],
+    avatar: 'cast-nyin.webp', hero: 'nyin-hero.webp',
+    view: 'nyin-view.webp', views: [{ crop: [-38.27, -4.03, 487.72, 107.42] }, { crop: [-199.91, -4.03, 487.72, 107.42] }, { crop: [-355.14, -4.03, 487.72, 107.42] }],
   },
   {
-    id: 'julian', en: 'Julian', ko: '줄리안', gap: 12, textW: 868, pad: '160px 100px',
-    body: 'HQ를 인간과 AI의 가치를 가르는 절대적 기준이자 신념으로 여긴다. 높은 HQ를 지닌 AI에 강한 적대감을 품고, AI의 발전을 인간의 존엄을 위협하는 일로 본다.',
-    portrait: 'cast-julian.webp', portraitCrop: [-82.84, -3.71, 265.75, 322.88],
-    view: 'julian-view.webp', viewTop: 72, views: [[-36.74, -5.53, 475.68, 108.93], [-186.84, -5.51, 473.29, 108.39], [-344.22, -5.53, 475.68, 108.93]],
-    stills: ['julian-still-1.webp', 'julian-still-2.webp', 'julian-still-3.webp'],
+    id: 'julian', en: 'Julian', ko: '줄리안',
+    body: ['HQ를 인간과 AI의 가치를 가르는 절대적 기준이자 신념으로 여긴다. 높은 HQ를 지닌', 'AI에 강한 적대감을 품고, AI의 발전을 인간의 존엄을 위협하는 일로 본다.'],
+    specs: [['ROLE', 'HQ 절대주의자'], ['PERSONALITY', '확고한 신념 · AI에 적대적'], ['HQ', '96']],
+    avatar: 'cast-julian.webp', avatarCrop: [-96.89, -2.62, 295.26, 295.39], hero: 'julian-hero.webp',
+    view: 'julian-view.webp', views: [{ crop: [-36.74, -5.53, 475.68, 108.93] }, { crop: [-186.84, -5.51, 473.29, 108.39] }, { crop: [-344.22, -5.53, 475.68, 108.93] }],
   },
   {
-    id: 'chloe', en: 'Chloe', ko: '클로이', gap: 20, textW: 856, pad: '200px 100px 160px',
-    body: '사회적 평판과 현실적 이점 때문에 높은 HQ를 가장 중요한 가치로 여긴다. HQ가 낮은 사람을 은근히 깔보며, 높은 HQ를 지닌 자신이 더 우월하고 인간다운 존재라고 믿는다.',
-    portrait: 'chloe-portrait.webp',
-    view: 'chloe-view.webp', viewTop: 84, views: [[-370.44, -5.44, 501.87, 109.72], [-207.89, -5.44, 501.87, 109.72], [-39.09, -5.44, 501.87, 109.72]],
-    stills: ['chloe-still-1.webp', 'chloe-still-2.webp', 'chloe-still-3.webp'],
+    id: 'chloe', en: 'Chloe', ko: '클로이',
+    body: ['사회적 평판과 현실적 이점 때문에 높은 HQ를 가장 중요한 가치로 여긴다. HQ가 낮은', '사람을 은근히 깔보며, 높은 HQ를 지닌 자신이 더 우월하고 인간다운 존재라고 믿는다.'],
+    specs: [['ROLE', '평판을 좇는 HQ 신봉자'], ['PERSONALITY', '현실적 · 은근한 우월감'], ['HQ', '86']],
+    avatar: 'cast-chloe.webp', hero: 'chloe-hero.webp',
+    view: 'chloe-view.webp', views: [{ crop: [-39.09, -5.44, 501.87, 109.72] }, { crop: [-207.89, -5.44, 501.87, 109.72] }, { crop: [-370.44, -5.44, 501.87, 109.72] }],
   },
   {
-    id: 'jay', en: 'Jay', ko: '재이', gap: 20, textW: 946, pad: '200px 100px 160px', last: true,
-    body: '휴미터를 빼고 살아가며 숫자로 사람을 나누는 규칙을 따르지 않는다. 측정이 오히려 사람을 덜 인간답게 만든다고 믿고, 모두가 서로의 숫자를 확인하는 거리 한가운데서 홀로 HQ 폐지를 외친다.',
-    portrait: 'jay-portrait.webp',
-    view: 'jay-view.webp', viewTop: 41, views: [[-92.84, 0, 681.68, 100], [-290.7, 0, 681.68, 100], [-487.23, 0, 681.68, 100]],
-    stills: ['jay-still-1.webp', 'jay-still-2.webp', 'jay-still-3.webp'],
+    id: 'jay', en: 'Jae', ko: '재이',
+    body: ['휴미터를 빼고 살아가며 숫자로 사람을 나누는 규칙을 따르지 않는다. 측정이 오히려', '사람을 덜 인간답게 만든다고 믿고, 모두가 서로의 숫자를 확인하는 거리 한가운데서', '홀로 HQ 폐지를 외친다.'],
+    specs: [['ROLE', 'HQ 폐지를 외치는 사람'], ['PERSONALITY', '독립적 · 규칙을 거부함'], ['HQ', '-']],
+    avatar: 'jay-avatar.webp', hero: 'jay-hero.webp',
+    view: 'jay-view.webp', views: [
+      { crop: [-92.84, -3.65, 681.68, 100] },
+      { box: [110.67, 36, 344, 1340], crop: [-290.95, -2.36, 682.27, 98.51] },
+      { box: [96.33, 36, 372, 1340], crop: [-447.19, -1.81, 630.92, 98.51] },
+    ],
   },
 ]
-const CHAPTERS = ['AI가 나를 더 잘 아는 시대', '스크린 안에서, 현실에서', '엇갈리는 철학적 입장', '사람들의 판단', '인간성', '반증', '경계로서의 인간성', '우리가 재정의한 오인', '인간다움이 점수가 되는 도시', '당신의 선택']
-const REFS = [
-  'Lacan, J. (1949). Le stade du miroir.',
-  'Searle, J. (1980). Minds, Brains, and Programs. Behavioral and Brain Sciences.',
-  'Parfit, D. (1984). Reasons and Persons.',
-  'Olson, E. (1997). The Human Animal.',
-  'Chalmers, D. (2010). The Singularity: A Philosophical Analysis.',
-  'Ferrari, F., Paladino, M. P., & Jetten, J. (2016). Int. J. of Social Robotics, 8(2).',
-  'Santoro, E., & Monin, B. (2023). The AI Effect. J. of Experimental Social Psychology.',
-  'Harari, Y. N. (2026, Jan 20). An Honest Conversation on AI and Humanity. World Economic Forum, Davos.',
-  'Anthropic. (2026). Emotion Concepts and Their Function in a Large Language Model.',
-]
+const VIEW_NAMES = ['FRONT', 'SIDE', 'BACK']
 
 // 틀 안에 사진을 넣는다. crop이 있으면 그 값대로 잘라 보이고, 없으면 틀에 꽉 채운다.
 function Photo({ src, crop: c }) {
@@ -225,44 +221,38 @@ export default function Worldbuilding({ onOverview, onCommunity }) {
 
       {/* 인물 상세 */}
       {PEOPLE.map((p) => (
-        <section className={`wb-person${p.last ? ' last' : ''}`} id={`wb-${p.id}`} key={p.id} style={{ padding: p.pad }}>
+        <section className="wb-person" id={`wb-${p.id}`} key={p.id}>
           <div className="wb-person-row">
-            <div className="wb-portrait"><Photo src={p.portrait} crop={p.portraitCrop} /></div>
             <div className="wb-info">
-              <div className="wb-info-text">
-                <div className="wb-name" style={{ gap: p.gap }}>
-                  <strong style={p.enFont ? { fontFamily: `var(--${p.enFont})` } : undefined}>{p.en}</strong><span>{p.ko}</span>
+              <div className="wb-identity">
+                <div className="wb-id">
+                  <div className="wb-avatar-s"><div><Photo src={p.avatar} crop={p.avatarCrop} /></div></div>
+                  <div className="wb-name"><strong>{p.en}</strong><span>{p.ko}</span></div>
                 </div>
-                <p style={{ width: p.textW }}>{p.body}</p>
+                <p>{p.body.map((line, i) => <span key={i}>{i > 0 && <br />}{line}</span>)}</p>
               </div>
-              <div className="wb-panel">
-                {p.views.map((v, i) => (
-                  <div className="wb-view" key={i} style={{ left: [31, 380, 747][i], top: p.viewTop }}><img className="wb-crop" src={img(p.view)} alt="" style={crop(v)} /></div>
-                ))}
-              </div>
+              <dl className="wb-specs">
+                {p.specs.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
+              </dl>
             </div>
+            <div className="wb-hero"><img src={img(p.hero)} alt="" /></div>
           </div>
-          <div className={`wb-stills${p.square ? ' square' : ''}`}>
-            {p.stills.map((s) => <div key={s}><img src={img(s)} alt="" /></div>)}
+          <div className="wb-turn">
+            {p.views.map((v, i) => {
+              const [left, top, width, height] = v.box ?? VIEW_BOX
+              return (
+                <div key={i}>
+                  <div className="wb-view" style={{ left, top, width, height }}><img className="wb-crop" src={img(p.view)} alt="" style={crop(v.crop)} /></div>
+                  <span>{VIEW_NAMES[i]}</span>
+                </div>
+              )
+            })}
           </div>
         </section>
       ))}
 
       {/* Footer */}
-      <footer className="wb-footer">
-        <div className="wb-brand">
-          <strong>Human Quotient</strong>
-          <p>HQ Research Archive — Vol. 2026.11<br />2026-2 AI 워크숍</p>
-        </div>
-        <div className="wb-index">
-          <span>CHAPTERS</span>
-          <div>{CHAPTERS.map((c, i) => <p key={c}>{`${String(i + 1).padStart(2, '0')}  ${c}`}</p>)}</div>
-        </div>
-        <div className="wb-refs">
-          <span>REFERENCES</span>
-          <div>{REFS.map((r) => <p key={r}>{r}</p>)}</div>
-        </div>
-      </footer>
+      <Footer />
     </div>
   )
 }
