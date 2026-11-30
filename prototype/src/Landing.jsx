@@ -11,10 +11,11 @@ const PLAY_NOW_TITLE_MS = 2500
 // 표지 영상 재생 속도. 1이 원래 속도이며, 0.6이면 한 번 왕복에 약 20초가 걸린다.
 const TITLE_RATE = 0.6
 
-function ResearchIntro({ title, children }) {
+function ResearchIntro({ eyebrow = '', title, children }) {
   return (
     <header className="why-research-intro">
       <div className="why-prologue-head">
+        {eyebrow && <span>{eyebrow}</span>}
         <h2>{title}</h2>
       </div>
       <p>{children}</p>
@@ -36,8 +37,8 @@ const PHILOSOPHERS = [
 ]
 
 const RESEARCH_ARTICLES = [
-  ['harari', 'Yuval Noah Harari, “An Honest Conversation on AI and Humanity”, WEF Annual Meeting Davos, 2026', '단어를 순서대로 놓는 일이라면, AI는 이미 인간을 앞선다.', '2026년 다보스 포럼에서 역사학자 유발 하라리는 인간을 ‘생각하는 존재’로 정의해\n왔기에, 말로 사고하는 능력에서 AI가 앞서는 순간 인간의 정체성이 흔들릴 것이라고 경고했다.'],
-  ['anthropic', 'Anthropic, Emotion Concepts and Their Function in a Large Language Model, 2026', '‘행복’부터 ‘절망’까지, AI 안에서 발견된 171가지 감정의 패턴', 'Anthropic 연구진은 Claude 내부에서 감정 개념에 대응하는 신경 패턴 171가지를\n발견했다. 비슷한 감정일수록 패턴도 닮았으며, 이는 실제 Claude의 선택과 행동에도 영향을 주었다.'],
+  ['harari', 'Yuval Noah Harari, “An Honest Conversation on AI and Humanity”, WEF Annual Meeting Davos, 2026', '단어를 순서대로 놓는 일이라면, AI는 이미 인간을 앞선다.', '2026년 다보스 포럼에서 역사학자 유발 하라리는 인간을 ‘생각하는 존재’로 정의해\n왔기에, 말로 사고하는 능력에서 AI가 앞서는 순간 인간의 정체성이 흔들릴 것이라고\n경고했다.'],
+  ['anthropic', 'Anthropic, Emotion Concepts and Their Function in a Large Language Model, 2026', '‘행복’부터 ‘절망’까지, AI 안에서 발견된 171가지 감정의 패턴', 'Anthropic 연구진은 Claude 내부에서 감정 개념에 대응하는 신경 패턴 171가지를\n발견했다. 비슷한 감정일수록 패턴도 닮았으며, 이는 실제 Claude의 선택과 행동에도\n영향을 주었다.'],
 ]
 
 const ENDINGS = [
@@ -50,22 +51,87 @@ const ENDINGS = [
 export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, onMute }) {
   const scroller = useRef(null)
   const survey = useRef(null)
+  const researchArticles = useRef(null)
+  const philosophy = useRef(null)
+  const kronos = useRef(null)
+  const kronosCopy = useRef(null)
+  const trailer = useRef(null)
+  const notes = useRef(null)
   useEffect(() => {
     const viewport = scroller.current
     const chart = survey.current
+    const articles = researchArticles.current
+    const trailerVideo = trailer.current.querySelector('video')
+    let trailerTargetTime = null
+    let smoothedTrailerTime = null
+    let trailerFrame = 0
+    let previousFrameTime = 0
+    let lastVideoSeek = 0
+    const animateTrailer = (now) => {
+      trailerFrame = 0
+      if (trailerTargetTime === null || trailerVideo.readyState < 1) return
+      if (smoothedTrailerTime === null) smoothedTrailerTime = trailerVideo.currentTime
+      const elapsed = previousFrameTime ? Math.min(now - previousFrameTime, 50) : 16
+      previousFrameTime = now
+      const follow = 1 - Math.exp(-elapsed / 90)
+      smoothedTrailerTime += (trailerTargetTime - smoothedTrailerTime) * follow
+      if (now - lastVideoSeek >= 32 && Math.abs(trailerVideo.currentTime - smoothedTrailerTime) >= 0.045) {
+        trailerVideo.currentTime = smoothedTrailerTime
+        lastVideoSeek = now
+      }
+      if (Math.abs(trailerTargetTime - smoothedTrailerTime) > 0.012) {
+        trailerFrame = requestAnimationFrame(animateTrailer)
+      } else {
+        smoothedTrailerTime = trailerTargetTime
+        if (Math.abs(trailerVideo.currentTime - trailerTargetTime) > 0.04) trailerVideo.currentTime = trailerTargetTime
+        previousFrameTime = 0
+      }
+    }
+    const scheduleTrailerFrame = () => {
+      if (!trailerFrame) trailerFrame = requestAnimationFrame(animateTrailer)
+    }
     const update = () => {
       const bounds = viewport.getBoundingClientRect()
       const distance = bounds.bottom - chart.getBoundingClientRect().top
       const progress = Math.min(1, Math.max(0, distance / (bounds.height * 0.8)))
       chart.style.setProperty('--survey-progress', progress)
-
+      const articleBounds = articles.getBoundingClientRect()
+      const revealLine = bounds.bottom - Math.min(articleBounds.height, bounds.height) * 0.18
+      articles.classList.toggle('visible', articleBounds.top <= revealLine)
+      const philosophyBounds = philosophy.current.getBoundingClientRect()
+      const philosophyRevealLine = bounds.bottom - Math.min(philosophyBounds.height, bounds.height) * 0.18
+      philosophy.current.classList.toggle('visible', philosophyBounds.top <= philosophyRevealLine)
+      kronosCopy.current.querySelectorAll('h2, p').forEach((element) => {
+        const textBounds = element.getBoundingClientRect()
+        const travel = Math.max(textBounds.height + 360, 520)
+        const progress = Math.min(1, Math.max(0, (bounds.bottom - 100 - textBounds.top) / travel))
+        element.style.setProperty('--scroll-reveal', progress)
+      })
+      const abilityGroups = notes.current.querySelector('.why-ability-groups')
+      const threatChart = notes.current.querySelector('.why-threat-chart')
+      const isInView = (element) => element.getBoundingClientRect().top <= bounds.bottom - 160
+      abilityGroups.classList.toggle('visible', isInView(abilityGroups))
+      threatChart.classList.toggle('visible', isInView(threatChart))
+      if (trailerVideo.readyState >= 1) {
+        const trailerBounds = trailer.current.getBoundingClientRect()
+        const videoProgress = Math.min(1, Math.max(0, (bounds.bottom - trailerBounds.top) / (bounds.height + trailerBounds.height)))
+        const clipStart = 12.8
+        const clipEnd = 16.2
+        trailerTargetTime = clipStart + (clipEnd - clipStart) * videoProgress
+        scheduleTrailerFrame()
+      }
     }
     update()
+    trailerVideo.addEventListener('loadedmetadata', update)
+    trailerVideo.addEventListener('loadeddata', update)
     viewport.addEventListener('scroll', update, { passive: true })
     window.addEventListener('resize', update)
     return () => {
       viewport.removeEventListener('scroll', update)
       window.removeEventListener('resize', update)
+      trailerVideo.removeEventListener('loadedmetadata', update)
+      trailerVideo.removeEventListener('loadeddata', update)
+      if (trailerFrame) cancelAnimationFrame(trailerFrame)
     }
   }, [])
   const [activeEnding, setActiveEnding] = useState(null)
@@ -97,25 +163,24 @@ export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, 
   })
   return (
     <div className="why" ref={scroller}>
+      <div className="why-nav-track">
+        <nav className="why-nav">
+          <div className="why-menu">
+            <button className="why-sound" onClick={onMute}>{muted ? 'Sound Off' : 'Sound On'}</button>
+          </div>
+          <div className="why-menu">
+            <button onClick={() => go('why-overview')}>Overview</button>
+            <button onClick={onWorld}>Worldbuilding</button>
+            <button onClick={community}>Community</button>
+          </div>
+        </nav>
+      </div>
       {/* Hero */}
       <section className="why-hero">
         {/* 표지 영상. 원본 1~7초를 정방향으로 붙이고 이어서 역방향으로 붙인 파일이라, 반복해도 끊기는 자리가 없다. 소리는 없다. */}
         {/* 깊이 맵을 합친 영상을 캔버스에 그려, 마우스를 따라 인물이 배경에서 떠 보이게 한다. */}
         <HeroDepth className="why-hero-video" rate={TITLE_RATE} poster={`${BASE}ui/title.jpg`} />
         <div className="why-hero-grad" />
-        {/* 상단 메뉴. 히어로를 지나는 동안에는 화면 위에 붙어 있다. */}
-        <div className="why-nav-track">
-          <nav className="why-nav">
-            <div className="why-menu">
-              <button className="why-sound" onClick={onMute}>{muted ? 'Sound Off' : 'Sound On'}</button>
-            </div>
-            <div className="why-menu">
-              <button onClick={() => go('why-overview')}>Overview</button>
-              <button onClick={onWorld}>Worldbuilding</button>
-              <button onClick={community}>Community</button>
-            </div>
-          </nav>
-        </div>
         <div className="why-title">
           <div>
             <h1>Human Quotient</h1>
@@ -169,7 +234,7 @@ export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, 
         <ResearchIntro title={<>도래한 AI 시대,<br /> 나를 정의하는 새로운 기준이 필요하다</>}>
           AI가 인간의 기억과 사고방식까지 닮아가는 시대, 인간과 인간을 닮은 존재 사이의 경계는 점점 모호해지고 있다. 기억이 같고 성격이 닮았다는 이유만으로 같은 사람이라고 할 수 있을까. 혹은 몸과 의식이 다르다는 이유만으로 완전히 다른 존재라고<br />구분할 수 있을까. 철학자들은 기억과 의식, 신체 등 서로 다른 관점에서 인간의 정체성을 탐구해 왔다.
         </ResearchIntro>
-        <div className="why-philosophy-grid">
+        <div ref={philosophy} className="why-philosophy-grid">
           {['YES', 'NO'].map((side, index) => (
             <div key={side}>
               <h3>{side}</h3>
@@ -185,7 +250,7 @@ export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, 
       </section>
 
       <section className="why-research why-research-survey">
-        <ResearchIntro title={<>여러 의견에도 불구하고, 대다수의 사람들은<br /> AI를 나와 같은 존재로 보지 않는다</>}>
+        <ResearchIntro eyebrow="Interview" title={<>여러 의견에도 불구하고, 대다수의 사람들은<br /> AI를 나와 같은 존재로 보지 않는다</>}>
           대다수의 응답자는 AI가 아무리 인간과 닮고 비슷하게 행동하더라도, 인간을 대체할 수 없는 도구적 존재에<br />머무른다고 생각했다. 그 이유로는 감정, 존엄성, 고유성 등 인간과 AI를 구분 짓는 다양한 기준이 언급되었다.
         </ResearchIntro>
         <div ref={survey} className="why-survey-results">
@@ -205,7 +270,7 @@ export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, 
             <div className="why-survey-dots" aria-hidden="true">
               {Array.from({ length: 67 }, (_, index) => <i key={index} className={index < 36 ? 'in-person' : ''} style={index < 36 ? { '--dot-index': index } : undefined} />)}
             </div>
-            <p className="why-survey-legend"><span>● 대면 게릴라 인터뷰　36명 · 54%</span><span>● 챗봇 인터뷰　31명 · 46%</span></p>
+            <p className="why-survey-legend"><span><i aria-hidden="true" />대면 게릴라 인터뷰　36명 · 54%</span><span><i aria-hidden="true" />챗봇 인터뷰　31명 · 46%</span></p>
           </div>
         </div>
         <div className="why-humanity">
@@ -213,11 +278,15 @@ export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, 
           <h3>그런데.. 정말 이게 인간성일까?</h3>
           <div className="why-humanity-equation">
             <div className="why-humanity-words" aria-label="감정, 변덕, 고유성, 직접 경험, 존엄성, 유일성">
-              <div className="why-humanity-reel" aria-hidden="true">
-                {['감정', '변덕', '고유성', '직접 경험', '존엄성', '유일성', '감정'].map((word, index) => (
-                  <span key={index}>{word}</span>
-                ))}
+              <span className="why-humanity-bracket" aria-hidden="true">[</span>
+              <div className="why-humanity-reel-window" aria-hidden="true">
+                <div className="why-humanity-reel">
+                  {['감정', '변덕', '고유성', '직접 경험', '존엄성', '유일성', '감정'].map((word, index) => (
+                    <span key={index} className={index === 3 ? 'compact' : undefined}>{word}</span>
+                  ))}
+                </div>
               </div>
+              <span className="why-humanity-bracket" aria-hidden="true">]</span>
             </div>
             <b>=</b><strong>인간성</strong>
           </div>
@@ -228,7 +297,7 @@ export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, 
         <ResearchIntro title={<>인간의 전유물이라 여겨졌던 것들이<br /> AI에 의해 재현된다면?</>}>
           사람들이 인간만의 영역이라고 여겼던 생각하는 능력과 감정까지. 인간다움의 일부는 이제 AI에 의해 재현되고 있다.<br />관련 연구에서도 AI가 인간과 유사한 능력을 보인다는 결과가 잇따르고 있다. 그러나 능력이 닮았다고 해서 같은 존재로<br />받아들여지는 것은 아니다. 그렇다면 사람들은 여전히 AI와 인간 사이에 어떤 차이가 있다고 생각하는 것일까?
         </ResearchIntro>
-        <div className="why-research-articles">
+        <div ref={researchArticles} className="why-research-articles">
           {RESEARCH_ARTICLES.map(([photo, source, headline, description]) => (
             <article key={photo}>
               <img src={img(`research-${photo}.png`)} alt="" loading="lazy" />
@@ -240,15 +309,15 @@ export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, 
         </div>
       </section>
 
-      <section className="why-kronos why-research-kronos">
-        <img src={img('kronos-full-bleed.png')} alt="" loading="lazy" />
-        <div className="why-kronos-copy">
+      <section ref={kronos} className="why-kronos why-research-kronos">
+        <img src={img('kronos.jpg')} alt="" loading="lazy" />
+        <div ref={kronosCopy} className="why-kronos-copy">
           <h2>인간성은 인간의 지위를 지키기 위해<br /> 인간이 정한 경계선이 되었다</h2>
           <p>자신의 지위를 지키기 위해 자식마저 삼켰던 크로노스. 어쩌면 인간 역시 AI와의 차이를 증명하고, 인간만의 자리를 지키기 위해 ‘인간성’이라는 경계를 만들어낸 것은 아닐까?</p>
         </div>
       </section>
 
-      <section className="why-research-notes">
+      <section ref={notes} className="why-research-notes">
         <div className="why-note-panels">
           <article>
             <h3>AI가 늘수록 줄어드는 ‘인간다움’</h3>
@@ -296,7 +365,9 @@ export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, 
           <div><dt>Director</dt><dd>정아린, 권지민, 이민석, 윤유빈, 조효진</dd></div>
         </dl>
       </section>
-      <div className="why-trailer"><img src={img('portfolio-trailer.png')} alt="Human Quotient" loading="lazy" /></div>
+      <div ref={trailer} className="why-trailer">
+        <video src={`${BASE}opening/prologue.mp4`} muted playsInline preload="auto" aria-hidden="true" />
+      </div>
 
       <section className="why-portfolio-world why-portfolio-endings" id="why-characters">
         <div className="why-prologue-head">
