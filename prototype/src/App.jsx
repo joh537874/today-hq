@@ -699,7 +699,8 @@ function VoiceOver({ beat, dispatch, muted }) {
     return () => { cancelAnimationFrame(raf); a.pause() }
   }, [])
   useKeys((e) => {
-    if (e.code === 'Space' || e.code === 'Enter') next()
+    // 영상에 이어지는 나레이션이다. 영상과 같이 Space로는 넘어가지 않고, Enter와 클릭으로만 넘긴다.
+    if (e.code === 'Enter') next()
     if (e.key === 'ArrowLeft' || e.key === 'Backspace') dispatch({ type: 'BACK' })
     if (e.code === 'KeyS') dispatch({ type: 'JUMP_ENDING', key: 'adapter' })
   })
@@ -1175,7 +1176,8 @@ function Credits({ dispatch }) {
     dispatch({ type: 'NEXT' })
   }
   useKeys((e) => {
-    if (e.code === 'Space' || e.code === 'Enter') next()
+    // 엔딩 크레딧도 영상과 같이 Space로는 넘어가지 않는다.
+    if (e.code === 'Enter') next()
     if (e.key === 'Escape' || e.key === 'ArrowLeft' || e.key === 'Backspace') dispatch({ type: 'BACK' })
   })
   const cast = [[NAME, 'Player'], ...['나인', '클로이', '줄리안', '재이'].map((k) => [k, WHO_EN[k]])]
