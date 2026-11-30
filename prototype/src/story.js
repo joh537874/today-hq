@@ -63,6 +63,14 @@ const L = (who, text, en, extra = {}) => ({ type: 'line', who, text, en, ...extr
 const ifPick = (id, sign) => (s) => s.picks.find((p) => p.id === id)?.sign === sign
 const ifRoute = (r) => (s) => s.route === r
 const ifFinal = (k) => (s) => s.final === k
+// 그 선택을 물었을 때만 재생한다(발표용 판에서 묻지 않는 선택의 대답에 이어지는 대사에 쓴다).
+const ifAsked = (id) => (s) => s.picks.some((p) => p.id === id)
+
+// 발표용 판(#/presentation)에서는 선택 ③·⑤·⑧을 묻지 않는다. 시연 시간을 줄이기 위해서다.
+// 선택지만 빠지고 그 자리의 대사(prompt)는 보통 대사로 그대로 나온다. 루트는 남은 AI축 선택 ②·⑥·⑦ 셋으로 정해져 동률이 없다.
+// 나의 선택 화면에는 여덟 장이 모두 뜨고, 묻지 않은 선택은 고른 쪽 표시 없이 나온다(App.jsx Choices).
+const PRESENT = typeof location !== 'undefined' && location.hash.replace(/\/$/, '') === '#/presentation'
+const PRESENT_SKIP = PRESENT ? ['c3', 'c5', 'c8'] : []
 
 const raw = [
   // ───────── 1장 · 프롤로그 (선택 없음)
@@ -256,7 +264,7 @@ const raw = [
       { text: '“괜찮아. 이건 내가 직접 생각해야 진심이 전해질 것 같아.”', sign: -1 },
     ],
   },
-  L('나인', '“알겠습니다.”', '“Okay.”'),
+  { when: ifAsked('c5'), ...L('나인', '“알겠습니다.”', '“Okay.”') },
 
   // ───────── 3장 · 지하철 · 저녁
   { chapter: 3, img: 's3-subway', bgm: 'evening', amb: 'subway-ride', ...N('잠시 후, 나인과 클로이의 집으로 향하는 지하철에 탔다.', 'Later that evening, you and Nyin are on the subway to Chloe’s place.') },
@@ -561,6 +569,10 @@ function buildBeats(src) {
     const center = false // 가운데 정렬은 오프닝 영상 자막과 검은 화면 자막만 쓴다
     // ri는 raw에서의 순번이다. 한 문장이 여러 화면으로 나뉘어도 같은 원문을 가리킨다.
     const beat = { ...b, ...carry, center, start: chapterStart, ri }
+    if (beat.type === 'choice' && PRESENT_SKIP.includes(beat.id)) {
+      const { id, num, axis, options, at, hold, prompt, ...rest } = beat
+      return paginate({ ...rest, ...prompt })
+    }
     if (beat.type === 'narr' || beat.type === 'line') return paginate(beat)
     if (beat.prompt) {
       const w = KO_LINE.left

@@ -1326,8 +1326,9 @@ function Choices({ state, sliding, onNext }) {
   useKeys((e) => {
     if (e.code === 'Space' || e.code === 'Enter') go()
   })
-  // picks의 처음 8개(c1~c8)만 표시한다. 최종 선택(final)은 제외.
-  const picks = state.picks.filter((p) => p.id !== 'final').slice(0, 8)
+  // 선택 8개(c1~c8)를 모두 표시한다. 최종 선택(final)은 제외.
+  // 발표용 판에서 묻지 않은 선택(③·⑤·⑧)은 고른 쪽 표시 없이 카드만 나온다.
+  const picks = Object.keys(CHOICE_MAP).map((id) => state.picks.find((p) => p.id === id) ?? { id })
   return (
     <div className="choices">
       <p className="choices-step">{'STEP 1  ·  8번의 선택'}</p>
