@@ -170,21 +170,25 @@ function Insight({ sub }) {
 }
 
 /* 4-2 · 성찰에 이르는 여섯 단계 (3942:1834). 점 열두 개 가운데 밝은 점이 그 단계에 이른 정도를 나타낸다. */
-const STAGES = [['Encounter', '마주침'], ['Inspect', '살펴봄'], ['Recognize', '알아봄'], ['Decipher', '해독함'], ['Interpret', '해석함'], ['Reflect', '성찰함']]
+// [영문, 국문, 밝은 점 수]
+const STAGES = [['Encounter', '마주침', 12], ['Inspect', '살펴봄', 9], ['Recognize', '알아봄', 7], ['Decipher', '해독함', 5], ['Interpret', '해석함', 3], ['Reflect', '성찰함', 2]]
 
 function Stages() {
   return (
     <>
       <Glow file="glow-a.svg" box={[200, 666, 1520, 913]} bleed={[28.48, 17.11]} />
       <div className="deck-stages">
-        {STAGES.map(([en, ko], i) => (
+        {STAGES.map(([en, ko, lit], i) => (
           <div className="deck-stage" key={en} style={{ '--d': 0.25 + i * 0.12 }}>
             <small>{String(i + 1).padStart(2, '0')}</small>
             <div className="deck-stage-name">
               <strong>{en}</strong>
               <span>{ko}</span>
             </div>
-            <img src={img(`stage${i + 1}.svg`)} alt="" />
+            {/* 점 열두 개가 하나씩 도로록 튀어나오고, 이어서 밝은 점이 차례로 켜진다 */}
+            <div className="deck-dots">
+              {Array.from({ length: 12 }, (_, j) => <i key={j} className={j < lit ? 'lit' : ''} style={{ '--j': j }} />)}
+            </div>
           </div>
         ))}
       </div>
@@ -252,7 +256,7 @@ function Quote3() {
 }
 
 /* 7 · Limitation & Next Step (3918:70 → 3862:3170)
-   한 화면에서 이어진다. 가운데 문장이 작아지며 위로 올라가 윗문단이 되고, 세로선이 점 달린 선으로 이어지며 후속 연구가 아래에서 올라온다. */
+   한 화면에서 이어진다. 가운데 문장이 그대로 작아지며 위로 올라가 윗문단 자리에 앉고(같은 요소라 글이 바뀌지 않는다), 세로선이 점 달린 선으로 이어지며 후속 연구가 아래에서 올라온다. */
 function Research({ sub }) {
   return (
     <div className={`deck-rs ${sub ? 'next' : ''}`}>
@@ -263,11 +267,6 @@ function Research({ sub }) {
         <b>기존의 인간성에 대한 기준에 의문을 제기</b>했습니다.
       </p>
       <i className="deck-rule deck-rs-rule" />
-      {/* 위로 올라간 뒤의 윗문단. 앞 문장과 문구·강조를 같게 두어 같은 문장이 작아진 것으로 읽힌다. */}
-      <p className="deck-prev">
-        이번 연구에서는 <b>‘인간성이란 무엇인가?’</b>라는 질문을 던지고,<br />
-        <b>기존의 인간성에 대한 기준에 의문을 제기</b>했습니다.
-      </p>
       <img className="deck-line" src={img('line.svg')} alt="" />
       <span className="deck-tag big deck-next-tag">Next Research</span>
       <p className="deck-big deck-next">

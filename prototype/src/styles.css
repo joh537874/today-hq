@@ -1935,23 +1935,19 @@ button.wb-node.on { scale: 1.2; z-index: 1; }
 .deck-big.soft { color: #5d7476; }
 .deck-big.soft b { color: #1f2d33; }
 .deck-rule { width: 2px; height: 96px; background: #c9d3d4; }
-/* This Research → Next Research: 문장이 작아지며 위로 올라가 윗문단 자리에 앉고, 그 자리에서 윗문단으로 바뀐다. */
+/* This Research → Next Research: 문장이 그대로 작아지며 위로 올라가 윗문단 자리에 앉는다. */
 .deck-rs > * { transition: opacity 0.6s ease, transform 0.9s cubic-bezier(0.3, 0.7, 0.2, 1), clip-path 0.7s cubic-bezier(0.3, 0.7, 0.2, 1); }
 .deck-rs-tag { position: absolute; left: 50%; top: 378px; translate: -50% 0; }
 .deck-rs-big { position: absolute; left: 50%; top: 492px; translate: -50% 0; }
 .deck-rs-rule { position: absolute; left: 959px; top: 719px; }
 .deck-rs.next .deck-rs-tag { opacity: 0; transform: translateY(-300px); transition-duration: 0.35s, 0.9s, 0.7s; }
-.deck-rs.next .deck-rs-big { opacity: 0; transform: translateY(-381px) scale(0.643); transition-delay: 0.3s, 0s, 0s; }
+.deck-rs.next .deck-rs-big { transform: translateY(-381.6px) scale(0.643); }
 .deck-rs.next .deck-rs-rule { opacity: 0; transform: translateY(-420px); transition-delay: 0.35s, 0s, 0s; }
-.deck-rs:not(.next) .deck-prev { opacity: 0; transform: translateY(381px) scale(1.556); }
-.deck-rs.next .deck-prev { transition-delay: 0.3s, 0s, 0s; }
 .deck-rs:not(.next) .deck-line { opacity: 0; clip-path: inset(0 0 0 100%); }
 .deck-rs.next .deck-line { clip-path: inset(0); transition-delay: 0.45s; }
 .deck-rs:not(.next) :is(.deck-next-tag, .deck-next) { opacity: 0; transform: translateY(160px); }
 .deck-rs.next .deck-next-tag { transition-delay: 0.45s; }
 .deck-rs.next .deck-next { transition-delay: 0.55s; }
-.deck-prev { position: absolute; left: 50%; top: 141px; width: 897px; translate: calc(-50% - 0.5px) 0; font-family: var(--gothic); font-weight: 400; font-size: 36px; line-height: 1.65; letter-spacing: -2.16px; text-align: center; color: #5d7476; white-space: nowrap; }
-.deck-prev b { color: #1f2d33; }
 .deck-line { position: absolute; left: 960px; top: 361.33px; width: 136.667px; height: 21.333px; max-width: none; translate: -50% -50%; rotate: -90deg; }
 .deck-next-tag { position: absolute; left: 50%; top: 546px; translate: calc(-50% + 0.5px) 0; }
 .deck-next { position: absolute; left: 50%; top: 668px; translate: -50% 0; }
@@ -2032,11 +2028,15 @@ button.wb-node.on { scale: 1.2; z-index: 1; }
 .deck-stage-name { width: 100%; display: flex; flex-direction: column; gap: 20px; color: #dde3e6; line-height: normal; }
 .deck-stage-name strong { font-family: var(--helvetica); font-weight: 500; font-size: 42.81px; white-space: nowrap; }
 .deck-stage-name span { font-family: var(--gothic); font-weight: 400; font-size: 28.165px; }
-.deck-stage img { display: block; max-width: none; }
+.deck-dots { display: grid; grid-template-columns: repeat(3, 33.797px); gap: 19.716px; }
+.deck-dots i { width: 33.797px; height: 33.797px; border-radius: 50%; background: #5d7476; }
+.deck-dots i.lit { background: #dde3e6; }
 .deck-stages-sum { position: absolute; left: 0; right: 24px; top: 859px; text-align: center; white-space: nowrap; font-family: var(--gothic); font-weight: 600; font-size: 40px; line-height: 1.5; letter-spacing: -1.6px; color: #dde6e6; --d: 1.2; }
 .deck-slide.on :is(.deck-stage, .deck-stages-sum) { animation: deck-up 0.8s cubic-bezier(0.25, 0.6, 0.2, 1) backwards; animation-delay: calc(var(--d, 0) * 1s); }
-/* 점 묶음은 단계가 뜬 뒤 위에서 아래로 드러난다 */
-@keyframes deck-wipe { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
-.deck-slide.on .deck-stage img { animation: deck-wipe 0.7s cubic-bezier(0.25, 0.6, 0.2, 1) backwards; animation-delay: calc(var(--d, 0) * 1s + 0.35s); }
+/* 점은 단계가 뜬 뒤 하나씩 도로록 튀어나오고, 이어서 밝은 점이 차례로 켜진다 */
+@keyframes deck-dot { 0% { opacity: 0; transform: scale(0); } 70% { opacity: 1; transform: scale(1.18); } }
+@keyframes deck-lit { 0%, 60% { background: #5d7476; } 80% { transform: scale(1.2); } }
+.deck-slide.on .deck-dots i { animation: deck-dot 0.36s cubic-bezier(0.3, 0.7, 0.3, 1) backwards; animation-delay: calc(var(--d, 0) * 1s + 0.3s + var(--j) * 40ms); }
+.deck-slide.on .deck-dots i.lit { animation: deck-dot 0.36s cubic-bezier(0.3, 0.7, 0.3, 1) backwards, deck-lit 0.5s ease backwards; animation-delay: calc(var(--d, 0) * 1s + 0.3s + var(--j) * 40ms), calc(var(--d, 0) * 1s + 0.75s + var(--j) * 55ms); }
 .deck-stage { transition: translate 0.35s cubic-bezier(0.25, 0.6, 0.2, 1); }
 .deck-stage:hover { translate: 0 -10px; }
