@@ -125,11 +125,12 @@ const noise = (c) => {
 }
 // 타자기 글쇠 한 번. 날카로운 잡음 클릭(글쇠가 종이를 치는 소리)에 낮은 '톡'(몸통 울림)을 겹친다.
 // 칠 때마다 음색·세기를 조금씩 흔들어 같은 소리가 반복되는 느낌을 줄인다.
-function key() {
+// gain: 소리 크기 배율. 오프닝 영상의 HQ 숫자 굴림은 배경음악 위에서 나므로 더 크게 낸다.
+function key(gain = 1) {
   const c = ac()
   if (!c || muted) return
   const t = c.currentTime
-  const k = 0.8 + Math.random() * 0.4
+  const k = (0.8 + Math.random() * 0.4) * gain
   const n = c.createBufferSource()
   n.buffer = noise(c)
   const f = c.createBiquadFilter()

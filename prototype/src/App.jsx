@@ -489,6 +489,8 @@ function Hud({ hq, delta, note, sound }) {
 // 결말 영상(beat.ending)은 자막을 띄우지 않고, 끝의 END_FADE초 동안 화면과 소리를 함께 검은 화면으로 줄인다.
 // 결말 영상의 cues는 관리자 뷰어의 문장 순번(FIELDS)을 유지하려고 story.js에 남겨 두었다.
 const END_FADE = 1.6
+// 오프닝 영상의 HQ 숫자 굴림 소리 배율. 타자 소리(1배)보다 1.4배(약 +3dB) 크게 낸다.
+const TICK_ROLL_GAIN = 1.4
 function OpeningVideo({ beat, dispatch, muted, coverExiting }) {
   const ref = useRef(null)
   const enteredFromCover = useRef(coverExiting)
@@ -519,7 +521,7 @@ function OpeningVideo({ beat, dispatch, muted, coverExiting }) {
         const left = beat.ticks[1] - t
         const gap = left > 0.7 ? 55 : 55 + (1 - left / 0.7) * 110
         const now = performance.now()
-        if (now - lastTick.current >= gap) { lastTick.current = now; ui.tick() }
+        if (now - lastTick.current >= gap) { lastTick.current = now; ui.tick(TICK_ROLL_GAIN) }
       }
       // 결말 영상의 끝: 남은 시간에 맞춰 화면은 검게, 소리는 0으로 줄인다. 다 어두워진 뒤(영상 종료) 다음 화면으로 넘어간다.
       if (beat.ending && isFinite(v.duration)) {
