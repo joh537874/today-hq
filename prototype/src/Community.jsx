@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react'
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ENDINGS, ENDING_ORDER, NAME } from './story.js'
 import { listPosts, addPost, likePost, unlikePost, myIds, likedIds, lastResult, ANSWER_MAX, NICK_MAX } from './community-store.js'
 
@@ -18,14 +18,25 @@ function ago(iso) {
 }
 
 // 의견 카드 (Figma 3550:2636). 피드·결말 탭에서 같이 쓴다.
+// 답변은 세 줄까지만 보이고, 넘치면 [더보기]로 펼친다. 펼친 카드는 [접기]로 다시 줄인다.
 function Card({ post, mine = false, liked = false, onLike }) {
+  const text = useRef(null)
+  const [long, setLong] = useState(false)
+  const [open, setOpen] = useState(false)
+  // 세 줄로 줄인 상태에서 글이 넘치는지 잰다. 글꼴이 늦게 실리면 줄 수가 달라지므로 그때 한 번 더 잰다.
+  useLayoutEffect(() => {
+    const measure = () => { const el = text.current; if (el && !open) setLong(el.scrollHeight > el.clientHeight + 1) }
+    measure()
+    document.fonts?.ready.then(measure)
+  }, [post.answer])
   return (
-    <article className={`cm-card ${mine ? 'mine' : ''}`}>
+    <article className={`cm-card ${mine ? 'mine' : ''} ${open ? 'open' : ''}`}>
       <div className="cm-card-row">
         <b className="cm-badge">{ENDINGS[post.ending].name}</b>
         <span className="cm-card-time">{ago(post.created_at)}</span>
       </div>
-      <p className="cm-card-answer">{post.answer}</p>
+      <p className="cm-card-answer" ref={text}>{post.answer}</p>
+      {long && <button className="cm-card-more" onClick={() => setOpen((v) => !v)} aria-expanded={open}>{open ? '접기' : '더보기'}</button>}
       <div className="cm-card-row">
         <span className="cm-card-nick">{post.nick}</span>
         <button className={`cm-card-like ${liked ? 'on' : ''}`} onClick={onLike} disabled={!onLike} aria-pressed={liked}>

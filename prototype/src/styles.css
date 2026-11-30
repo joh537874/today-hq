@@ -1152,6 +1152,11 @@ li.admin-chapter:hover { background: #0e1014; }
   font-size: 24px; letter-spacing: -0.48px; height: 108px; overflow: hidden;
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3;
 }
+/* 펼친 카드는 줄 제한을 풀어 글 전체를 보인다. 같은 줄의 다른 카드는 높이만 함께 늘어난다. */
+.cm-card.open .cm-card-answer { height: auto; display: block; overflow: visible; }
+.cm-card-more { align-self: flex-start; margin-top: -8px; font-size: 20px; line-height: 24px; letter-spacing: -0.4px; color: var(--ink-3); text-decoration: underline; text-underline-offset: 4px; transition: color 0.2s ease; }
+.cm-card-more:hover { color: var(--ink); }
+.cm-card > .cm-card-row:last-child { margin-top: auto; }
 .cm-card-like { display: flex; align-items: center; gap: 6px; }
 .cm-card-like img { display: block; transition: filter 0.2s ease; }
 .cm-card-like:not(:disabled):hover img, .cm-card-like.on img { filter: brightness(0.15); }
