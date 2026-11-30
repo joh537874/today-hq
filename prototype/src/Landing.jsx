@@ -61,7 +61,7 @@ const REFS = [
   'Jones, C. R., & Bergen, B. K. (2025). Large Language Models Pass the Turing Test.',
 ]
 
-export default function Landing({ onStart, onSkip, onCommunity, muted, onMute }) {
+export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, onMute }) {
   const scroller = useRef(null)
   const survey = useRef(null)
   useEffect(() => {
@@ -125,7 +125,7 @@ export default function Landing({ onStart, onSkip, onCommunity, muted, onMute })
             </div>
             <div className="why-menu">
               <button onClick={() => go('why-overview')}>Overview</button>
-              <button onClick={() => go('why-worldbuilding')}>Worldbuilding</button>
+              <button onClick={onWorld}>Worldbuilding</button>
               <button onClick={community}>Community</button>
             </div>
           </nav>
