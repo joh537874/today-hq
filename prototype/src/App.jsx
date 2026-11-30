@@ -167,7 +167,8 @@ function AppInner() {
   const startGame = useCallback(() => dispatch({ type: 'START' }), [dispatch])
   const closeGate = useCallback(() => setGate(false), [])
   // 웹사이트 화면(랜딩·세계관·커뮤니티 열람)은 창의 가로를 꽉 채우고, 게임 화면은 16:9 무대를 창 안에 맞춘다.
-  const fill = !ADMIN && !state.started && !gate
+  // 발표 장표는 16:9 한 장이므로 떠 있는 동안에는 창을 채우지 않고 1920×1080 무대로 맞춘다(세로로 긴 창에서 장표 아래로 뒤 화면이 비치지 않게).
+  const fill = !ADMIN && !state.started && !gate && !deck
   const { scale, x, y, h } = useStageScale(ADMIN ? PANEL_W : 0, fill)
   useEffect(() => { if (state.started && state.idx !== 0) setGate(false) }, [state.started, state.idx])
   const [asked, setAsked] = useState(false)
