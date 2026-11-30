@@ -200,45 +200,86 @@ export function charge(ms) {
 }
 
 // ───────── 박수 (발표 장표의 마지막 감사 인사). 음원 없이 합성한다.
-// 손뼉 한 번은 아주 짧은 잡음을 띠 필터에 통과시킨 것이고, 여러 사람이 저마다의 빠르기로 치는 것을 겹친다.
+// 손뼉 한 번은 아주 짧은 잡음을 공명 필터에 통과시킨 것이다. 예순 명이 저마다의 음색·빠르기·자리로 치는 것을
+// 한 버퍼에 미리 섞고, 홀의 잔향을 입혀 크게 낸다. 처음에 와르르 차오르고, 끝에서는 한 사람씩 멈추며 잦아든다.
 // 돌려주는 함수를 부르면 바로 잦아든다.
-export function applause(sec = 7) {
-  const c = ac()
-  if (!c || muted) return () => {}
-  const t0 = c.currentTime + 0.05
-  const len = Math.floor(c.sampleRate * 0.05)
-  const buf = c.createBuffer(1, len, c.sampleRate)
-  const d = buf.getChannelData(0)
-  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.18))
-  const master = c.createGain()
-  // 빠르게 차올랐다가 끝에서 천천히 잦아든다
-  master.gain.setValueAtTime(0.0001, t0)
-  master.gain.exponentialRampToValueAtTime(0.5, t0 + 0.5)
-  master.gain.setValueAtTime(0.5, t0 + sec * 0.6)
-  master.gain.exponentialRampToValueAtTime(0.0001, t0 + sec)
-  master.connect(c.destination)
-  for (let p = 0; p < 22; p++) {
-    const rate = 0.2 + Math.random() * 0.1          // 사람마다 손뼉 간격(초)
-    const freq = 900 + Math.random() * 1800
-    const vol = 0.25 + Math.random() * 0.5
-    const pan = c.createStereoPanner ? c.createStereoPanner() : null
-    if (pan) { pan.pan.value = Math.random() * 1.6 - 0.8; pan.connect(master) }
-    for (let t = Math.random() * 0.6; t < sec; t += rate * (0.85 + Math.random() * 0.3)) {
-      const s = c.createBufferSource()
-      const f = c.createBiquadFilter()
-      const g = c.createGain()
-      s.buffer = buf
-      f.type = 'bandpass'; f.frequency.value = freq * (0.9 + Math.random() * 0.2); f.Q.value = 0.9
-      g.gain.value = vol * (0.7 + Math.random() * 0.3)
-      s.connect(f).connect(g).connect(pan || master)
-      s.start(t0 + t)
+let clapBuf = null
+function renderApplause(c, sec) {
+  const sr = c.sampleRate
+  const n = Math.floor(sr * sec)
+  const buf = c.createBuffer(2, n, sr)
+  const L = buf.getChannelData(0)
+  const R = buf.getChannelData(1)
+  const clapLen = Math.floor(sr * 0.045)
+  for (let p = 0; p < 60; p++) {
+    const gap = 0.19 + Math.random() * 0.12                  // 사람마다 손뼉 간격(초)
+    const f = 1000 + Math.random() * 1700                    // 손 모양에 따른 음색
+    const tau = sr * (0.004 + Math.random() * 0.006)
+    const vol = 0.35 + Math.random() * 0.65
+    const pan = Math.random()
+    const gl = Math.cos(pan * Math.PI / 2), gr = Math.sin(pan * Math.PI / 2)
+    const start = Math.random() * Math.random() * 1.1        // 대부분 곧바로, 몇은 늦게 따라 친다
+    const stop = sec * (0.62 + Math.random() * 0.33)         // 한 사람씩 멈춘다
+    // 2차 공명 필터 계수
+    const w = 2 * Math.PI * f / sr, q = 1.4
+    const alpha = Math.sin(w) / (2 * q)
+    const b0 = alpha / (1 + alpha), a1 = -2 * Math.cos(w) / (1 + alpha), a2 = (1 - alpha) / (1 + alpha)
+    for (let t = start; t < stop; t += gap * (0.88 + Math.random() * 0.24)) {
+      const at = Math.floor(t * sr)
+      const g = vol * (0.75 + Math.random() * 0.25)
+      let x1 = 0, x2 = 0, y1 = 0, y2 = 0
+      for (let i = 0; i < clapLen && at + i < n; i++) {
+        const x = (Math.random() * 2 - 1) * Math.exp(-i / tau)
+        const y = b0 * x - b0 * x2 - a1 * y1 - a2 * y2
+        x2 = x1; x1 = x; y2 = y1; y1 = y
+        L[at + i] += y * g * gl
+        R[at + i] += y * g * gr
+      }
     }
   }
+  let peak = 0
+  for (let i = 0; i < n; i++) peak = Math.max(peak, Math.abs(L[i]), Math.abs(R[i]))
+  const k = 0.9 / (peak || 1)
+  for (let i = 0; i < n; i++) { L[i] *= k; R[i] *= k }
+  return buf
+}
+// 홀의 잔향: 지수적으로 줄어드는 잡음을 임펄스 응답으로 쓴다
+function hall(c, sec = 1.8) {
+  const n = Math.floor(c.sampleRate * sec)
+  const ir = c.createBuffer(2, n, c.sampleRate)
+  for (let ch = 0; ch < 2; ch++) {
+    const d = ir.getChannelData(ch)
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3)
+  }
+  const v = c.createConvolver()
+  v.buffer = ir
+  return v
+}
+export function applause(sec = 10) {
+  const c = ac()
+  if (!c || muted) return () => {}
+  if (!clapBuf || clapBuf.sampleRate !== c.sampleRate) clapBuf = renderApplause(c, sec)
+  const t0 = c.currentTime + 0.03
+  const src = c.createBufferSource()
+  src.buffer = clapBuf
+  const master = c.createGain()
+  master.gain.setValueAtTime(0.0001, t0)
+  master.gain.exponentialRampToValueAtTime(1, t0 + 0.25)
+  master.gain.setValueAtTime(1, t0 + sec - 2.5)
+  master.gain.exponentialRampToValueAtTime(0.0001, t0 + sec)
+  const dry = c.createGain(); dry.gain.value = 2.2
+  const wet = c.createGain(); wet.gain.value = 0.8
+  const comp = c.createDynamicsCompressor()                  // 크게 올려도 찢어지지 않게 눌러 준다
+  comp.threshold.value = -16; comp.ratio.value = 5; comp.attack.value = 0.003; comp.release.value = 0.15
+  src.connect(dry).connect(comp)
+  src.connect(hall(c)).connect(wet).connect(comp)
+  comp.connect(master).connect(c.destination)
+  src.start(t0)
   return () => {
     const t = c.currentTime
     master.gain.cancelScheduledValues(t)
     master.gain.setValueAtTime(Math.max(master.gain.value, 0.0001), t)
-    master.gain.exponentialRampToValueAtTime(0.0001, t + 0.25)
-    setTimeout(() => master.disconnect(), 400)
+    master.gain.exponentialRampToValueAtTime(0.0001, t + 0.3)
+    setTimeout(() => { try { src.stop() } catch {} master.disconnect() }, 450)
   }
 }
