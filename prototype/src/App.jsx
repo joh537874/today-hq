@@ -7,7 +7,7 @@ import { isAdmin, PANEL_W, AdminPanel, buildState, defaultCfg, loadAdmin, saveAd
 import { setInstant as setTypeInstant } from './ui.jsx'
 import Community from './Community.jsx'
 import Worldbuilding from './Worldbuilding.jsx'
-import { BASE_HQ, markPlayed } from './community-store.js'
+import { BASE_HQ, markPlayed, saveResult } from './community-store.js'
 
 const ADMIN = isAdmin()
 // 세계관 페이지의 주소.
@@ -169,6 +169,8 @@ function AppInner() {
   useEffect(() => { if (!ADMIN && state.started && beat?.type === 'result') markPlayed() }, [state.started, state.idx])
   const myEnding = state.mine ?? state.final
   const me = state.started && myEnding ? { ending: myEnding, hq: myEnding === 'outlier' ? null : BASE_HQ + state.hq } : null
+  // 결과 화면까지 온 플레이의 결말을 기억해 둔다. 게임을 끝낸 뒤에도 커뮤니티에서 그 결말로 의견을 남길 수 있다.
+  useEffect(() => { if (!ADMIN && me && beat?.type === 'result') saveResult(me) }, [state.started, state.idx])
   if (state.started && !beat) return <div className="viewport"><p style={{ color: 'red', padding: 40 }}>beat {state.idx} not found (총 {BEATS.length}개)</p></div>
 
   // 소리 끄기. 선택은 이 브라우저에 기억한다(저장이 막혀 있어도 동작한다).

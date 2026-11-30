@@ -24,6 +24,11 @@ const write = (key, value) => { try { localStorage.setItem(key, JSON.stringify(v
 export const hasPlayed = () => read(PLAYED_KEY, false) === true
 export const markPlayed = () => write(PLAYED_KEY, true)
 
+// 이 브라우저에서 마지막으로 도착한 결말({ ending, hq }). 게임을 끝낸 뒤 커뮤니티에서 의견을 남길 때 그 결말로 채워 둔다.
+const RESULT_KEY = 'hq-last-result'
+export const saveResult = (me) => write(RESULT_KEY, me)
+export const lastResult = () => { const r = read(RESULT_KEY, null); return r && typeof r.ending === 'string' ? r : null }
+
 export const myIds = () => read(MINE_KEY, [])
 export const likedIds = () => read(LIKED_KEY, [])
 

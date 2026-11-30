@@ -1,10 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { ENDINGS, ENDING_ORDER, NAME } from './story.js'
-import { listPosts, addPost, likePost, unlikePost, myIds, likedIds, ANSWER_MAX, NICK_MAX } from './community-store.js'
+import { listPosts, addPost, likePost, unlikePost, myIds, likedIds, lastResult, ANSWER_MAX, NICK_MAX } from './community-store.js'
 
 /* ───────── 커뮤니티 (Figma 3423:889 와이어프레임 S2~S7)
-   경로 B(플레이 전): 첫 페이지 → 홈. 글은 흐리게 가려져 있고 쓰기는 막힌다.
-   경로 A(플레이 후): 분기 트리가 뜨고 1초 뒤 작성 창 → [남기기]·[닫기] 모두 분기 트리로 돌아간다 (Figma 3597:1723). */
+   경로 B(첫 페이지 → 홈): 플레이 전에는 글이 흐리게 가려져 있다. 오른쪽 위의 [의견 남기기]로 홈에서 바로 글을 쓸 수 있다.
+   경로 A(플레이 후): 분기 트리가 나오기 전에 작성 창 → [남기기]·[닫기] 모두 분기 트리로 넘어간다 (Figma 3597:1723). */
 
 const BASE = import.meta.env.BASE_URL
 const UI = `${BASE}ui/community/`
@@ -57,7 +57,7 @@ function Distribution({ counts, total }) {
 }
 
 // 커뮤니티 홈 (Figma 3550:2773 · 3550:3147 · 3550:3492)
-function Home({ posts, status, played, liked, onLike, onClose, onStart }) {
+function Home({ posts, status, played, liked, onLike, onClose, onWrite }) {
   const [tab, setTab] = useState('all')
   const [sort, setSort] = useState('new')
   // 스포일러 방지. 켜져 있으면 글 전체가 흐려진다. 플레이한 사람에게는 처음부터 꺼 둔다.
@@ -75,10 +75,10 @@ function Home({ posts, status, played, liked, onLike, onClose, onStart }) {
 
   return (
     <div className="cm-home">
-      <div className={`cm-body ${played ? '' : 'has-cta'}`}>
+      <div className="cm-body">
         <header className="cm-head">
           <button className="cm-back" onClick={onClose} aria-label="돌아가기">←</button>
-          <h1>Community</h1>
+          <button className="cm-play" onClick={onWrite}>의견 남기기</button>
         </header>
         <div className="cm-main">
           <div className="cm-top">
@@ -116,30 +116,26 @@ function Home({ posts, status, played, liked, onLike, onClose, onStart }) {
           </div>
         </div>
       </div>
-      {!played && (
-        <footer className="cm-cta">
-          <p>게임을 플레이하여 의견을 남겨 보세요.</p>
-          <button className="cm-play" onClick={onStart}>지금 플레이하기</button>
-        </footer>
-      )}
     </div>
   )
 }
 
 // 작성 창 (Figma 3597:1546). 질문은 엔딩 화면의 문장을 그대로 쓰고, 결말과 HQ는 플레이 기록에서 붙는다.
+// 플레이 기록이 없으면(me가 없으면) 도착한 결말을 직접 고르게 한다.
 function Compose({ me, onCancel, onDone }) {
-  const end = ENDINGS[me.ending]
+  const [ending, setEnding] = useState(me?.ending ?? null)
+  const end = ending ? ENDINGS[ending] : null
   const [answer, setAnswer] = useState('')
   // 닉네임은 플레이할 때 정한 이름으로 채워 두고, 고쳐 쓸 수 있게 한다.
-  const [nick, setNick] = useState(NAME)
+  const [nick, setNick] = useState(me ? NAME : '')
   const [state, setState] = useState('idle')
   const ref = useRef(null)
   useEffect(() => { ref.current?.focus() }, [])
-  const ok = answer.trim().length > 0 && state !== 'sending'
+  const ok = Boolean(ending) && answer.trim().length > 0 && state !== 'sending'
   const submit = async () => {
     if (!ok) return
     setState('sending')
-    try { onDone(await addPost({ ending: me.ending, hq: me.hq, answer, nick })) } catch { setState('error') }
+    try { onDone(await addPost({ ending, hq: me?.hq ?? null, answer, nick })) } catch { setState('error') }
   }
   // 한글 조합 중의 Enter는 글자를 확정하는 입력이므로 넘기지 않는다. 답변은 줄을 바꾸지 않고 Enter로 남긴다.
   const onEnter = (e) => {
@@ -151,9 +147,17 @@ function Compose({ me, onCancel, onDone }) {
     <div className="cm-dim">
       <section className="cm-panel cm-compose">
         <div className="cm-compose-head">
-          <b className="cm-badge">{end.name}</b>
+          {me
+            ? <b className="cm-badge">{end.name}</b>
+            : (
+              <div className="cm-pick">
+                {ENDING_ORDER.map((k) => (
+                  <button key={k} className={`cm-badge ${ending === k ? 'on' : ''}`} onClick={() => setEnding(k)} aria-pressed={ending === k}>{ENDINGS[k].name}</button>
+                ))}
+              </div>
+            )}
           <div className="cm-compose-title">
-            <h2>{end.question}</h2>
+            <h2>{end ? end.question : '어떤 결말에 도착했나요?'}</h2>
             <p>간단한 의견을 남겨 주세요. 남긴 답변은 커뮤니티에 공개됩니다.</p>
           </div>
         </div>
@@ -189,6 +193,9 @@ export default function Community({ entry = 'home', played, me = null, onClose, 
   const [posts, setPosts] = useState([])
   const [status, setStatus] = useState('loading')
   const [liked, setLiked] = useState(() => new Set(likedIds()))
+  // 홈에서 [의견 남기기]를 눌러 띄운 작성 창. 이번 플레이의 결말이 없으면 이 브라우저에 남은 마지막 결말을 쓴다.
+  const [writing, setWriting] = useState(false)
+  const writer = useMemo(() => me ?? lastResult(), [me, writing])
 
   useEffect(() => {
     let alive = true
@@ -196,11 +203,13 @@ export default function Community({ entry = 'home', played, me = null, onClose, 
     return () => { alive = false }
   }, [])
 
-  // 커뮤니티가 떠 있는 동안에는 뒤 화면의 단축키(Space·←·M 등)가 먹지 않게 막는다. Esc로 닫는다.
+  // 커뮤니티가 떠 있는 동안에는 뒤 화면의 단축키(Space·←·M 등)가 먹지 않게 막는다. Esc로 닫는다(작성 창이 떠 있으면 그 창만 닫는다).
   useEffect(() => {
     const onKey = (e) => {
       e.stopImmediatePropagation()
-      if (e.key === 'Escape') onClose()
+      if (e.key !== 'Escape') return
+      if (writing) setWriting(false)
+      else onClose()
     }
     window.addEventListener('keydown', onKey, true)
     return () => window.removeEventListener('keydown', onKey, true)
@@ -216,15 +225,17 @@ export default function Community({ entry = 'home', played, me = null, onClose, 
     setLike(id, on)
     ;(on ? likePost(id) : unlikePost(id)).catch(() => setLike(id, !on))
   }
-  // 글이 올라가면 창을 닫고 뒤의 분기 트리로 돌아간다.
+  // 글이 올라가면 창을 닫는다. 게임에서 띄운 창은 뒤의 화면으로, 홈에서 띄운 창은 홈으로 돌아간다(내 글이 맨 위에 보인다).
   const done = (post) => {
     setPosts((list) => [post, ...list])
-    onPosted?.()
+    if (writing) setWriting(false)
+    else onPosted?.()
   }
 
   return (
     <div className="cm">
-      {view === 'home' && <Home posts={posts} status={status} played={played} liked={liked} onLike={like} onClose={onClose} onStart={onStart} />}
+      {view === 'home' && <Home posts={posts} status={status} played={played} liked={liked} onLike={like} onClose={onClose} onWrite={() => setWriting(true)} />}
+      {view === 'home' && writing && <Compose me={writer} onCancel={() => setWriting(false)} onDone={done} />}
       {view === 'compose' && <Compose me={me} onCancel={onClose} onDone={done} />}
     </div>
   )
