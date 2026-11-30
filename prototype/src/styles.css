@@ -1344,7 +1344,8 @@ li.admin-chapter:hover { background: #0e1014; }
 .why.wb { background: #fff; }
 .wb button { text-align: left; }
 .wb-crop { position: absolute; max-width: none; }
-.wb-fit { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: bottom; }
+/* Figma에서 틀에 꽉 채워 늘린 사진이다. 비율을 유지하면 원래 그림보다 홀쭉해 보이므로 그대로 채운다. */
+.wb-fit { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; }
 
 /* 상단 메뉴 */
 .wb-nav { position: sticky; top: 0; z-index: 3; width: 1920px; height: 80px; padding: 0 80px; display: flex; align-items: center; justify-content: space-between; background: #fff; }
@@ -1375,6 +1376,14 @@ li.admin-chapter:hover { background: #0e1014; }
 
 /* 휴미터 전면 이미지 */
 .wb-humeter { height: 776px; }
+/* 표시등 자리(966, 307)를 기준으로 천천히 확대한다. */
+.wb-humeter-zoom { position: absolute; inset: 0; transform-origin: 966px 307px; transition: scale 9s cubic-bezier(0.16, 0.6, 0.3, 1); }
+.wb-humeter.in .wb-humeter-zoom { scale: 1.25; }
+.wb-led-off, .wb-led-on { position: absolute; left: 966px; top: 307px; translate: -50% -50%; border-radius: 999px; }
+.wb-led-off { width: 52px; height: 30px; background: radial-gradient(closest-side, #dfdde8 55%, rgba(232, 230, 240, 0)); opacity: 0; animation: wb-led-off 1.8s ease-in-out infinite; }
+.wb-led-on { width: 34px; height: 14px; background: #b9fffb; box-shadow: 0 0 10px 3px rgba(120, 250, 255, 0.95), 0 0 34px 12px rgba(60, 220, 255, 0.55); animation: wb-led-on 1.8s ease-in-out infinite; }
+@keyframes wb-led-on { 0%, 42% { opacity: 1; } 55%, 88% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes wb-led-off { 0%, 42% { opacity: 0; } 55%, 88% { opacity: 1; } 100% { opacity: 0; } }
 
 /* HQ와 휴미터 */
 .wb-terms { padding: 120px; display: flex; gap: 36px; align-items: stretch; background: #fff; }
@@ -1422,7 +1431,6 @@ button.wb-node.on { scale: 1.2; z-index: 1; }
 .wb-node.dim .wb-avatar { background: #eef3f3; }
 .wb-node.dim .wb-photo, .wb-node.dim strong, .wb-node.dim span, .wb-label.dim span { opacity: 0.5; }
 .wb-photo { position: absolute; overflow: hidden; }
-.wb-photo .wb-fit { object-fit: fill; }
 .wb-label { position: absolute; padding: 10px 20px 8px; background: #fff; font-weight: 600; font-size: 24px; line-height: 1.4; letter-spacing: -1.2px; color: #87b8bc; white-space: nowrap; }
 
 /* 인물 상세 */
@@ -1455,3 +1463,15 @@ button.wb-node.on { scale: 1.2; z-index: 1; }
 .wb-index > div, .wb-refs > div { display: flex; flex-direction: column; gap: 10px; }
 .wb-index p { font-size: 16px; line-height: 1.5; letter-spacing: -0.32px; white-space: pre; }
 .wb-refs p { font-family: var(--hedvig); font-size: 15px; line-height: 1.55; }
+
+/* 연표의 등장. 점(--i번째)이 찍히고 선이 왼쪽에서 오른쪽으로 그어지며, 연도 칸이 0.55초 간격으로 차례로 떠오른다. */
+.wb-timeline .wb-line { clip-path: inset(-4px 100% -4px 0); transition: clip-path 1.9s cubic-bezier(0.4, 0, 0.3, 1) 0.1s; }
+.wb-timeline.in .wb-line { clip-path: inset(-4px 0 -4px 0); }
+.wb-timeline .wb-dot { scale: 0; transition: scale 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) calc(var(--i) * 0.55s); }
+.wb-timeline.in .wb-dot { scale: 1; }
+.wb-eras > div { opacity: 0; translate: 0 36px; transition: opacity 0.8s ease calc(0.15s + var(--i) * 0.55s), translate 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) calc(0.15s + var(--i) * 0.55s); }
+.wb-timeline.in .wb-eras > div { opacity: 1; translate: 0 0; }
+@media (prefers-reduced-motion: reduce) {
+  .wb-timeline .wb-line, .wb-timeline .wb-dot, .wb-eras > div, .wb-humeter-zoom { transition: none; }
+  .wb-led-off, .wb-led-on { animation: none; }
+}

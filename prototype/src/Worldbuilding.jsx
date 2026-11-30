@@ -17,10 +17,10 @@ const TERMS = [
   ['HQ', 'Human Quotient', '인간다움을 수치화한 지표.', '2045년 HQ 관리국이 개발했다. 높은 HQ를 가질수록 더 인간다운 존재로 인정받고, 더 많은 기회가 열린다. 착용을 강제하는 법은 없지만 은행과 학교, 직장과 상점의 입구마다 HQ 기준선이 생겼다.'],
   ['Humeter', null, '귀에 거는 HQ 측정 장치.', '측정한 HQ를 착용자의 머리 위에 실시간으로 띄운다. 모두가 서로의 숫자를 확인하며 살아가는 도시에서, 휴미터를 빼는 것은 곧 기준 바깥에 서는 일이 된다.'],
 ]
-// 인물 카드. crop이 없는 사진은 틀 아래쪽에 맞춰 통째로 넣는다.
+// 인물 카드. crop이 없는 사진은 틀에 꽉 채운다.
 const CAST = [
   { id: 'nyin', en: 'Nyin', ko: '나인', src: 'cast-nyin.webp', ratio: '402 / 536', crop: [-12.68, 3.06, 130.18, 130.84] },
-  { id: 'julian', en: 'Julian', ko: '줄리안', src: 'cast-julian.webp', ratio: '402 / 537', crop: [-96.89, -2.62, 295.26, 295.39] },
+  { id: 'julian', en: 'Julian', ko: '줄리안', src: 'cast-julian.webp', ratio: '402 / 537', crop: [-76.4, 3.7, 254, 254.1] }, // Figma 값(295%)보다 줄여, 얼굴 크기를 다른 인물과 맞췄다.
   { id: 'chloe', en: 'Chloe', ko: '클로이', src: 'cast-chloe.webp', ratio: '402 / 536' },
   { id: 'jay', en: 'Jay', ko: '재이', src: 'cast-jay.webp', ratio: '515 / 687' },
 ]
@@ -79,7 +79,7 @@ const REFS = [
   'Anthropic. (2026). Emotion Concepts and Their Function in a Large Language Model.',
 ]
 
-// 틀 안에 사진을 넣는다. crop이 있으면 그 값대로 잘라 보이고, 없으면 틀 아래쪽에 맞춰 통째로 넣는다.
+// 틀 안에 사진을 넣는다. crop이 있으면 그 값대로 잘라 보이고, 없으면 틀에 꽉 채운다.
 function Photo({ src, crop: c }) {
   return c
     ? <img className="wb-crop" src={img(src)} alt="" style={crop(c)} />
@@ -93,6 +93,15 @@ export default function Worldbuilding({ onOverview, onCommunity }) {
   const dim = (id) => (focus && focus !== id ? ' dim' : '')
   // 관계도·인물 카드에서 인물을 누르면 그 인물의 상세로 내려간다.
   const go = (id) => { const el = document.getElementById(`wb-${id}`); if (el && scroller.current) scroller.current.scrollTo({ top: el.offsetTop - 80, behavior: 'smooth' }) }
+  // 화면에 들어온 구획에 in을 붙여, 그 구획의 등장 연출을 한 번 시작한다.
+  useEffect(() => {
+    const els = scroller.current?.querySelectorAll('[data-reveal]') ?? []
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } })
+    }, { threshold: 0.35 })
+    els.forEach((el) => io.observe(el))
+    return () => io.disconnect()
+  }, [])
   // Space와 방향키로 읽어 내려가고, Esc로 첫 페이지에 돌아간다.
   useEffect(() => {
     const onKey = (e) => {
@@ -130,12 +139,13 @@ export default function Worldbuilding({ onOverview, onCommunity }) {
           </div>
           <p>AI가 인간의 지능과 창의성, 판단 능력까지 따라잡으면서, 인간은 자기 자리를 잃을지도 모른다는 불안에 휩싸였다.<br />고유한 가치가 흔들리자 인류는 인간과 AI를 가르고, 그 불안을 잠재우기 위해 ‘인간다움’을 숫자로 재기 시작했다.</p>
         </div>
-        <div className="wb-timeline">
+        {/* 연표. 화면에 들어오면 점이 찍히고 선이 그어지며, 2030s → 2045 → 2069 순으로 차례로 나타난다. */}
+        <div className="wb-timeline" data-reveal>
           <img className="wb-line" src={img('line.svg')} alt="" />
-          {[-3, 572, 1144].map((left) => <img className="wb-dot" key={left} src={img('dot.svg')} alt="" style={{ left }} />)}
+          {[-3, 572, 1144].map((left, i) => <img className="wb-dot" key={left} src={img('dot.svg')} alt="" style={{ left, '--i': i }} />)}
           <div className="wb-eras">
-            {ERAS.map(([src, year, title, body]) => (
-              <div key={year}>
+            {ERAS.map(([src, year, title, body], i) => (
+              <div key={year} style={{ '--i': i }}>
                 <strong>{year}</strong>
                 <h3>{title}</h3>
                 <p>{body[0]}<br />{body[1]}</p>
@@ -146,9 +156,14 @@ export default function Worldbuilding({ onOverview, onCommunity }) {
         </div>
       </section>
 
-      {/* 휴미터 전면 이미지 */}
-      <section className="wb-humeter">
-        <img className="wb-crop" src={img('humeter.webp')} alt="" style={crop([-5.15, -6.02, 105.1, 138.14])} />
+      {/* 휴미터 전면 이미지. 화면에 들어오면 휴미터 쪽으로 천천히 다가가고, 표시등이 깜빡인다. */}
+      <section className="wb-humeter" data-reveal>
+        <div className="wb-humeter-zoom">
+          <img className="wb-crop" src={img('humeter.webp')} alt="" style={crop([-5.15, -6.02, 105.1, 138.14])} />
+          {/* 표시등. 꺼질 때는 기기 색으로 덮고, 켜질 때는 빛을 얹는다. */}
+          <i className="wb-led-off" />
+          <i className="wb-led-on" />
+        </div>
       </section>
 
       {/* HQ와 휴미터 */}
