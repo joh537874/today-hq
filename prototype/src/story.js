@@ -63,14 +63,16 @@ const L = (who, text, en, extra = {}) => ({ type: 'line', who, text, en, ...extr
 const ifPick = (id, sign) => (s) => s.picks.find((p) => p.id === id)?.sign === sign
 const ifRoute = (r) => (s) => s.route === r
 const ifFinal = (k) => (s) => s.final === k
-// 그 선택을 물었을 때만 재생한다(발표용 판에서 묻지 않는 선택의 대답에 이어지는 대사에 쓴다).
-const ifAsked = (id) => (s) => s.picks.some((p) => p.id === id)
 
 // 발표용 판(#/presentation)에서는 선택 ③·⑤·⑧을 묻지 않는다. 시연 시간을 줄이기 위해서다.
-// 선택지만 빠지고 그 자리의 대사(prompt)는 보통 대사로 그대로 나온다. 루트는 남은 AI축 선택 ②·⑥·⑦ 셋으로 정해져 동률이 없다.
+// ③·⑧은 선택지만 빠지고 그 자리의 대사(prompt)는 보통 대사로 그대로 나온다(PRESENT_SKIP).
+// ⑤는 클로이 이야기를 나누는 장면이 통째로 빠진다(fullOnly). 재이 시위의 선택 ④ 뒤에 바로 3장 지하철로 넘어간다.
+// 루트는 남은 AI축 선택 ②·⑥·⑦ 셋으로 정해져 동률이 없다.
 // 나의 선택 화면에는 여덟 장이 모두 뜨고, 묻지 않은 선택은 고른 쪽 표시 없이 나온다(App.jsx Choices).
 const PRESENT = typeof location !== 'undefined' && location.hash.replace(/\/$/, '') === '#/presentation'
-const PRESENT_SKIP = PRESENT ? ['c3', 'c5', 'c8'] : []
+const PRESENT_SKIP = PRESENT ? ['c3', 'c8'] : []
+// 발표용 판에서는 재생하지 않는다
+const fullOnly = () => !PRESENT
 
 const raw = [
   // ───────── 1장 · 프롤로그 (선택 없음)
@@ -253,18 +255,19 @@ const raw = [
       { text: '‘HQ 점수가 정말 한 사람의 인간다움을 설명할 수 있을까?’', sign: -1 },
     ],
   },
-  N('나란히 걷던 나인이 저녁 파티 이야기를 꺼낸다.', 'Walking side by side, Nyin brings up the party tonight.', { img: 's2-walk' }),
-  L('나인', '“그러고 보니 클로이 파티에 가는 것도 정말 오랜만이네요.”', '“Come to think of it, it’s been a while since you last went to one of Chloe’s parties.”'),
-  L(ME, '“그러게. 오랜만이라 그런가 좀 걱정되네. 요즘 클로이가 뭘 좋아하는지도 잘 모르겠고.”', '“Yeah. I guess I’m a little nervous. I don’t even know what Chloe’s been into lately.”'),
+  // 클로이 이야기를 나누는 장면(선택 ⑤까지 다섯 비트). 발표용 판에서는 통째로 건너뛴다(fullOnly).
+  N('나란히 걷던 나인이 저녁 파티 이야기를 꺼낸다.', 'Walking side by side, Nyin brings up the party tonight.', { img: 's2-walk', when: fullOnly }),
+  L('나인', '“그러고 보니 클로이 파티에 가는 것도 정말 오랜만이네요.”', '“Come to think of it, it’s been a while since you last went to one of Chloe’s parties.”', { when: fullOnly }),
+  L(ME, '“그러게. 오랜만이라 그런가 좀 걱정되네. 요즘 클로이가 뭘 좋아하는지도 잘 모르겠고.”', '“Yeah. I guess I’m a little nervous. I don’t even know what Chloe’s been into lately.”', { when: fullOnly }),
   {
-    type: 'choice', id: 'c5', num: '⑤', axis: 'ai', img: 's2-walk-nine', at: [380, 380, 'left'],
+    when: fullOnly, type: 'choice', id: 'c5', num: '⑤', axis: 'ai', img: 's2-walk-nine', at: [380, 380, 'left'],
     prompt: L('나인', '“그럼 제가 클로이의 관심사를 한번 찾아볼까요? 그리고 대화 주제와 축하 멘트를 추천해 드릴게요.”', '“Would you like me to simulate a congratulatory conversation based on Chloe’s interests? If you just say the lines I’ve prepared, she’ll absolutely love it.”'),
     options: [
       { text: '“좋아. 클로이가 요즘 뭘 좋아하는지부터 알아봐 줘.”', sign: 1 },
       { text: '“괜찮아. 이건 내가 직접 생각해야 진심이 전해질 것 같아.”', sign: -1 },
     ],
   },
-  { when: ifAsked('c5'), ...L('나인', '“알겠습니다.”', '“Okay.”') },
+  { when: fullOnly, ...L('나인', '“알겠습니다.”', '“Okay.”') },
 
   // ───────── 3장 · 지하철 · 저녁
   { chapter: 3, img: 's3-subway', bgm: 'evening', amb: 'subway-ride', ...N('잠시 후, 나인과 클로이의 집으로 향하는 지하철에 탔다.', 'Later that evening, you and Nyin are on the subway to Chloe’s place.') },
