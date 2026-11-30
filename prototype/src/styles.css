@@ -1786,3 +1786,46 @@ button.wb-node.on { scale: 1.2; z-index: 1; }
   .why-research-articles.visible > article + article { transition-delay: 300ms; }
   .why-research-articles:not(.visible) > article:first-child { transition-delay: 300ms; }
 }
+
+.why section.why-prologue-scene {
+  height: calc(var(--scene-h, 1080px) * 2) !important;
+  overflow: visible;
+  background: #1f2d33;
+}
+.why-prologue-stage {
+  position: sticky;
+  top: 0;
+  height: var(--scene-h, 1080px);
+  overflow: hidden;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+}
+.why-prologue-image, .why-prologue-wash {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.why-prologue-image {
+  object-fit: cover;
+  --wash: clamp(0, (var(--prologue-progress, 0) - .16) * 1.7, 1);
+  filter: blur(calc(var(--wash) * 14px)) brightness(calc(1 + var(--wash) * .16));
+  scale: calc(1 + var(--wash) * .045);
+}
+.why-prologue-wash {
+  background: linear-gradient(100deg, #f6fafb 0%, #edf5f8 56%, #e6f1f5bd 100%);
+  opacity: clamp(0, (var(--prologue-progress, 0) - .18) * .6, .33);
+}
+.why-prologue-stage .why-prologue {
+  position: relative;
+  background: transparent;
+}
+.why-prologue-stage h2, .why-prologue-stage p, .why-prologue-stage strong {
+  --reveal: clamp(0, (var(--prologue-progress, 0) - var(--start)) * 2.6, 1);
+  opacity: var(--reveal);
+  translate: 0 calc((1 - var(--reveal)) * 32px);
+}
+.why-prologue-stage h2 { --start: .32; }
+.why-prologue-stage p { --start: .45; }
+.why-prologue-stage strong { --start: .60; }

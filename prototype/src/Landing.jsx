@@ -15,7 +15,7 @@ const TITLE_RATE = 0.6
 // 나머지 구획은 글 묶음을 화면 가운데에 놓는다. SCENE_BREAKS에서 다음 화면으로 넘긴다.
 // 트레일러에 쓰는 구간(초). 프롤로그 영상에서 클로이가 길을 걷는 한 컷이다. 앞은 횡단보도 컷, 뒤는 남자가 들어오는 컷이다.
 const TRAILER_CLIP = [13.2, 18.3]
-const SCENE_FILL = '.why-hero, .why-band, .why-kronos, .why-mirror, .why-trailer, .why-ending-accordion, .why-cta'
+const SCENE_FILL = '.why-hero, .why-prologue-scene, .why-kronos, .why-mirror, .why-trailer, .why-ending-accordion, .why-cta'
 const SCENE_BREAKS = '.why-case-twins, .why-humanity, .why-research-articles'
 
 function ResearchIntro({ eyebrow = '', title, children }) {
@@ -58,6 +58,7 @@ const ENDINGS = [
 
 export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, onMute }) {
   const scroller = useRef(null)
+  const prologue = useRef(null)
   const researchArticles = useRef(null)
   const philosophy = useRef(null)
   const kronos = useRef(null)
@@ -69,6 +70,11 @@ export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, 
     const articles = researchArticles.current
     const update = () => {
       const bounds = viewport.getBoundingClientRect()
+      const scene = prologue.current
+      const stage = scene.firstElementChild
+      const travel = scene.offsetHeight - stage.offsetHeight
+      const progress = Math.max(0, Math.min(1, (viewport.scrollTop - scene.offsetTop) / Math.max(1, travel)))
+      scene.style.setProperty('--prologue-progress', progress)
       const articleBounds = articles.getBoundingClientRect()
       const revealLine = bounds.bottom - Math.min(articleBounds.height, bounds.height) * 0.18
       articles.classList.toggle('visible', articleBounds.top <= revealLine)
@@ -227,16 +233,38 @@ export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, 
   const aim = useRef(null)
   useEffect(() => {
     const el = scroller.current
+    let revealFrame = 0
     const step = (dir) => {
       const view = el.clientHeight
       const max = el.scrollHeight - view
       const cur = aim.current ?? el.scrollTop
       const to = Math.min(max, Math.max(0, (Math.round(cur / view) + dir) * view))
       aim.current = to
-      el.scrollTo({ top: to, behavior: 'smooth' })
+      cancelAnimationFrame(revealFrame)
+      const sceneStart = prologue.current.offsetTop
+      if (dir > 0 && Math.abs(cur - sceneStart) < 2 && Math.abs(to - sceneStart - view) < 2) {
+        const from = el.scrollTop
+        const started = performance.now()
+        const reveal = (now) => {
+          const t = Math.min(1, (now - started) / 1550)
+          const eased = t * t * (3 - 2 * t)
+          el.scrollTop = from + (to - from) * eased
+          if (t < 1) revealFrame = requestAnimationFrame(reveal)
+          else release()
+        }
+        revealFrame = requestAnimationFrame(reveal)
+      } else {
+        revealFrame = 0
+        el.scrollTo({ top: to, behavior: 'smooth' })
+      }
     }
     // 이동 중에 다시 누르면 도착할 자리를 기준으로 다음 화면을 잡는다. 이동이 끝나거나 직접 스크롤하면 기준을 버린다.
-    const release = () => { aim.current = null }
+    const release = () => {
+      cancelAnimationFrame(revealFrame)
+      revealFrame = 0
+      aim.current = null
+    }
+    const onScrollEnd = () => { if (!revealFrame) release() }
     const onKey = (e) => {
       if (e.repeat && e.code !== 'ArrowDown' && e.code !== 'ArrowUp') return
       if (e.code === 'Enter') { e.preventDefault(); onStart() }
@@ -249,12 +277,13 @@ export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, 
       if (e.code === 'ArrowUp') by(-160)
     }
     window.addEventListener('keydown', onKey)
-    el.addEventListener('scrollend', release)
+    el.addEventListener('scrollend', onScrollEnd)
     el.addEventListener('wheel', release, { passive: true })
     el.addEventListener('touchstart', release, { passive: true })
     return () => {
+      release()
       window.removeEventListener('keydown', onKey)
-      el.removeEventListener('scrollend', release)
+      el.removeEventListener('scrollend', onScrollEnd)
       el.removeEventListener('wheel', release)
       el.removeEventListener('touchstart', release)
     }
@@ -289,16 +318,21 @@ export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, 
       </section>
 
       {/* Ch.01 */}
-      <section className="why-prologue" id="why-overview" data-rv="h2, .why-prologue-body > *">
-        <div className="why-prologue-head">
-          <h2>‘AI가 재현한 나’를 나라고 할 수 있을까?</h2>
-        </div>
-        <div className="why-prologue-body">
-          <p>취향을 읽어내고 말투와 행동을 모방하며, 축적된 기억까지 학습하는 AI. 기술이 발전하면서 AI는 단순한 보조 도구를 넘어 한 사람의 정체성과<br />삶을 닮아가는 존재가 되고 있다. 나의 기억과 취향을 공유하고, 때로는 나보다 나를 더 잘 이해하는 듯한 존재가 눈앞에 나타나고 있다.</p>
-          <strong>나와 똑같은 존재는 과연 또 다른 ‘나’가 될 수 있을까?</strong>
+      <section className="why-prologue-scene" id="why-overview" ref={prologue}>
+        <div className="why-prologue-stage">
+          <img className="why-prologue-image" src={img('portfolio-band.png')} alt="" />
+          <div className="why-prologue-wash" aria-hidden="true" />
+          <div className="why-prologue">
+            <div className="why-prologue-head">
+              <h2>‘AI가 재현한 나’를 나라고 할 수 있을까?</h2>
+            </div>
+            <div className="why-prologue-body">
+              <p>취향을 읽어내고 말투와 행동을 모방하며, 축적된 기억까지 학습하는 AI. 기술이 발전하면서 AI는 단순한 보조 도구를 넘어 한 사람의 정체성과<br />삶을 닮아가는 존재가 되고 있다. 나의 기억과 취향을 공유하고, 때로는 나보다 나를 더 잘 이해하는 듯한 존재가 눈앞에 나타나고 있다.</p>
+              <strong>나와 똑같은 존재는 과연 또 다른 ‘나’가 될 수 있을까?</strong>
+            </div>
+          </div>
         </div>
       </section>
-      <section className="why-band" data-rv="img"><img src={img('portfolio-band.png')} alt="" /></section>
 
       {/* Ch.02 */}
       <section className="why-cases">
