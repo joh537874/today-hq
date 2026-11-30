@@ -931,15 +931,16 @@ li.admin-chapter:hover { background: #0e1014; }
 .cm-bar { display: flex; height: 24px; margin-top: 28px; border-radius: 999px; overflow: hidden; background: var(--fill); }
 .cm-bar i { flex: 0 0 0; transition: opacity 0.3s ease, flex-grow 0.4s ease; }
 .cm-bar .dim { opacity: 0.28; }
-.cm-seg-1 { background: var(--ink); }
-.cm-seg-2 { background: var(--ink-2); }
-.cm-seg-3 { background: var(--ink-3); }
-.cm-seg-4 { background: var(--ink-4); }
+.cm-ending-adapter { --ending-color: #1f2d33; }
+.cm-ending-insurgent { --ending-color: #5d7476; }
+.cm-ending-zealot { --ending-color: #a9b9bb; }
+.cm-ending-outlier { --ending-color: #c9d3d4; }
+.cm-bar > i, .cm-legend-dot { background: var(--ending-color); }
 
 .cm-legend { display: flex; gap: 44px; margin-top: 22px; }
 .cm-legend div { display: flex; align-items: center; gap: 10px; font-size: 23px; line-height: 27px; letter-spacing: -0.46px; transition: opacity 0.3s ease; }
 .cm-legend .dim { opacity: 0.4; }
-.cm-legend img { display: block; flex: none; }
+.cm-legend-dot { flex: none; width: 16px; height: 16px; border-radius: 50%; }
 .cm-legend b { font-weight: 600; }
 .cm-legend span { color: var(--ink-3); }
 

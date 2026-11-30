@@ -52,12 +52,12 @@ function Distribution({ counts, total }) {
   return (
     <div className="cm-dist">
       <div className="cm-bar">
-        {ENDING_ORDER.map((k, i) => <i key={k} className={`cm-seg-${i + 1}`} style={{ flexGrow: counts[k] }} />)}
+        {ENDING_ORDER.map((k) => <i key={k} className={`cm-ending-${k}`} style={{ flexGrow: counts[k] }} />)}
       </div>
       <div className="cm-legend">
-        {ENDING_ORDER.map((k, i) => (
-          <div key={k}>
-            <img src={`${UI}dot-${i + 1}.svg`} alt="" />
+        {ENDING_ORDER.map((k) => (
+          <div key={k} className={`cm-ending-${k}`}>
+            <i className="cm-legend-dot" aria-hidden="true" />
             <b>{ENDINGS[k].name}</b>
             <span>{total ? Math.round((counts[k] / total) * 100) : 0}%</span>
           </div>
