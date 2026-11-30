@@ -3,7 +3,7 @@ import { applause } from './sound.js'
 
 /* ───────── 발표용 뒷부분 장표 (Figma 3922:1700)
    #/presentation 으로 연 판에서만 커뮤니티 맨 아래의 버튼으로 열린다.
-   장표는 열두 장이고, 몇 장은 한 화면 안에서 단계(sub)가 나뉜다. →·Space·클릭은 다음, ←는 이전, Esc는 닫기. */
+   장표는 열세 장이고, 몇 장은 한 화면 안에서 단계(sub)가 나뉜다. →·Space·클릭은 다음, ←는 이전, Esc는 닫기. */
 
 const BASE = import.meta.env.BASE_URL
 const img = (name) => `${BASE}deck/${name}`
@@ -169,6 +169,31 @@ function Insight({ sub }) {
   )
 }
 
+/* 4-2 · 성찰에 이르는 여섯 단계 (3942:1834). 점 열두 개 가운데 밝은 점이 그 단계에 이른 정도를 나타낸다. */
+const STAGES = [['Encounter', '마주침'], ['Inspect', '살펴봄'], ['Recognize', '알아봄'], ['Decipher', '해독함'], ['Interpret', '해석함'], ['Reflect', '성찰함']]
+
+function Stages() {
+  return (
+    <>
+      <Glow file="glow-a.svg" box={[200, 666, 1520, 913]} bleed={[28.48, 17.11]} />
+      <div className="deck-stages">
+        {STAGES.map(([en, ko], i) => (
+          <div className="deck-stage" key={en} style={{ '--d': 0.25 + i * 0.12 }}>
+            <small>{String(i + 1).padStart(2, '0')}</small>
+            <div className="deck-stage-name">
+              <strong>{en}</strong>
+              <span>{ko}</span>
+            </div>
+            <img src={img(`stage${i + 1}.svg`)} alt="" />
+          </div>
+        ))}
+      </div>
+      <Head label="Retrospective" title="성찰에 이르는 여섯 단계" />
+      <p className="deck-stages-sum">우리의 예상보다 더 높은 단계로 나아간 플레이어들이 많이 있었습니다.</p>
+    </>
+  )
+}
+
 /* 5 · Discussion (3889:3848 → 3912:1604). 둘째 질문이 첫째를 밀어 올리며 들어오고 얼굴 그림도 같이 줄어든다. */
 function Discussion({ sub }) {
   return (
@@ -321,6 +346,7 @@ const SLIDES = [
   { C: Chats },
   { C: Reactions },
   { C: Insight, steps: 4, dark: true },
+  { C: Stages, dark: true },
   { C: Discussion, steps: 2, dark: true },
   { C: Quote1, dark: true },
   { C: Quote2, dark: true },

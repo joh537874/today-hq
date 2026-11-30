@@ -2024,3 +2024,19 @@ button.wb-node.on { scale: 1.2; z-index: 1; }
 /* 11 · 감사 인사 */
 .deck-thanks-title { position: absolute; left: 0; right: 0; top: 148px; text-align: center; font-family: var(--gothic); font-weight: 600; font-size: 80px; line-height: 1.4; letter-spacing: -3.2px; color: #f4f6f6; }
 .deck-thanks { position: absolute; left: 50%; top: 333px; height: 663px; width: auto; max-width: none; translate: -50% 0; }
+
+/* 4-2 · 성찰에 이르는 여섯 단계 */
+.deck-stages { position: absolute; left: 50%; top: 290px; translate: -50% 0; display: flex; align-items: center; justify-content: center; gap: 73px; }
+.deck-stage { flex: none; width: 210px; display: flex; flex-direction: column; align-items: center; gap: 50px; text-align: center; }
+.deck-stage small { font-family: var(--helvetica); font-weight: 400; font-size: 25.911px; line-height: normal; color: #5d7476; }
+.deck-stage-name { width: 100%; display: flex; flex-direction: column; gap: 20px; color: #dde3e6; line-height: normal; }
+.deck-stage-name strong { font-family: var(--helvetica); font-weight: 500; font-size: 42.81px; white-space: nowrap; }
+.deck-stage-name span { font-family: var(--gothic); font-weight: 400; font-size: 28.165px; }
+.deck-stage img { display: block; max-width: none; }
+.deck-stages-sum { position: absolute; left: 0; right: 24px; top: 859px; text-align: center; white-space: nowrap; font-family: var(--gothic); font-weight: 600; font-size: 40px; line-height: 1.5; letter-spacing: -1.6px; color: #dde6e6; --d: 1.2; }
+.deck-slide.on :is(.deck-stage, .deck-stages-sum) { animation: deck-up 0.8s cubic-bezier(0.25, 0.6, 0.2, 1) backwards; animation-delay: calc(var(--d, 0) * 1s); }
+/* 점 묶음은 단계가 뜬 뒤 위에서 아래로 드러난다 */
+@keyframes deck-wipe { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+.deck-slide.on .deck-stage img { animation: deck-wipe 0.7s cubic-bezier(0.25, 0.6, 0.2, 1) backwards; animation-delay: calc(var(--d, 0) * 1s + 0.35s); }
+.deck-stage { transition: translate 0.35s cubic-bezier(0.25, 0.6, 0.2, 1); }
+.deck-stage:hover { translate: 0 -10px; }
