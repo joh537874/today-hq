@@ -298,8 +298,8 @@ function Retro() {
   return (
     <>
       <img className="deck-retro-bg" src={img('retro.jpg')} alt="" />
-      {/* 작업하던 날들의 사진 넉 장이 먼저 빠르게 지나가고, 이어서 위의 사진이 나와 연해진다 */}
-      {[1, 2, 3, 4].map((n) => <img key={n} className="deck-retro-flash" src={img(`retro${n}.jpg`)} alt="" style={{ '--n': n - 1 }} />)}
+      {/* 작업하던 날들의 사진 여섯 장이 먼저 빠르게 지나가고, 이어서 위의 사진이 나와 연해진다 */}
+      {[1, 2, 3, 4, 5, 6].map((n) => <img key={n} className="deck-retro-flash" src={img(`retro${n}.jpg`)} alt="" style={{ '--n': n - 1 }} />)}
       <Head label="Retrospective" title="14주를 돌아보며...." />
       <div className="deck-retro">
         {RETRO.map((row, i) => (
