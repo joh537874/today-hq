@@ -399,6 +399,8 @@ function Scanner({ cx, cy, rx, ry, p, done, onDown }) {
       <ellipse className="scan-orbit" cx={cx} cy={cy} rx={rx} ry={ry} pathLength="100" />
       {p > 0 && <ellipse className="scan-fill" cx={cx} cy={cy} rx={rx} ry={ry} pathLength="100" strokeDasharray={`${p * 100} 100`}
         style={{ stroke: color, filter: `drop-shadow(0 0 ${8 + p * 10}px ${color}) drop-shadow(0 0 4px ${color})` }} />}
+      {/* 누르라는 안내 글자. 스캐너 아래에 두고, 화면 아래쪽에 가까우면 위에 둔다. 누르는 동안에는 차오르는 선과 같은 색이 된다. */}
+      <text className="scan-label" x={cx} y={cy + ry + 64 > 860 ? cy - ry - 40 : cy + ry + 64} style={p > 0 ? { fill: color } : undefined}>Press</text>
       <ellipse className="scan-hit" cx={cx} cy={cy} rx={rx + 50} ry={ry + 50}
         onPointerDown={(e) => { e.stopPropagation(); onDown() }} onClick={(e) => e.stopPropagation()} />
     </svg>
