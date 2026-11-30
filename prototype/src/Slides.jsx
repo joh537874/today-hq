@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react'
+import { applause } from './sound.js'
 
 /* ───────── 발표용 뒷부분 장표 (Figma 3922:1700)
    #/presentation 으로 연 판에서만 커뮤니티 맨 아래의 버튼으로 열린다.
-   장표는 열 장이고, 몇 장은 한 화면 안에서 단계(sub)가 나뉜다. →·Space·클릭은 다음, ←는 이전, Esc는 닫기. */
+   장표는 열두 장이고, 몇 장은 한 화면 안에서 단계(sub)가 나뉜다. →·Space·클릭은 다음, ←는 이전, Esc는 닫기. */
 
 const BASE = import.meta.env.BASE_URL
 const img = (name) => `${BASE}deck/${name}`
@@ -225,28 +226,18 @@ function Quote3() {
   )
 }
 
-/* 7 · Limitation (3918:70) */
-function ThisResearch() {
+/* 7 · Limitation & Next Step (3918:70 → 3862:3170)
+   한 화면에서 이어진다. 가운데 문장이 작아지며 위로 올라가 윗문단이 되고, 세로선이 점 달린 선으로 이어지며 후속 연구가 아래에서 올라온다. */
+function Research({ sub }) {
   return (
-    <>
+    <div className={`deck-rs ${sub ? 'next' : ''}`}>
       <p className="deck-label deck-label-solo">{'Limitation & Next Step'}</p>
-      <div className="deck-statement">
-        <span className="deck-tag big">This Research</span>
-        <p className="deck-big soft">
-          이번 연구에서는 <b>‘인간성이란 무엇인가?’</b>라는 질문을 던지고,<br />
-          <b>기존의 인간성에 대한 기준에 의문을 제기</b>하는 데 집중했습니다.
-        </p>
-        <i className="deck-rule" />
-      </div>
-    </>
-  )
-}
-
-/* 8 · Next Research (3862:3170) */
-function NextResearch() {
-  return (
-    <>
-      <p className="deck-label deck-label-solo">{'Limitation & Next Step'}</p>
+      <span className="deck-tag big deck-rs-tag">This Research</span>
+      <p className="deck-big soft deck-rs-big">
+        이번 연구에서는 <b>‘인간성이란 무엇인가?’</b>라는 질문을 던지고,<br />
+        <b>기존의 인간성에 대한 기준에 의문을 제기</b>했습니다.
+      </p>
+      <i className="deck-rule deck-rs-rule" />
       <p className="deck-prev">이번 연구에서는 ‘인간성이란 무엇인가?’라는 질문을 던지고, 기존의 인간성에 대한 기준에 의문을 제기하는 데 집중했다.</p>
       <img className="deck-line" src={img('line.svg')} alt="" />
       <span className="deck-tag big deck-next-tag">Next Research</span>
@@ -255,7 +246,7 @@ function NextResearch() {
         <b>인간성이란 무엇인지 </b>자유롭게 상상하고, 각자의 생각을 나누며<br />
         논의를 확장해 나갈 수 있을 것으로 기대한다.
       </p>
-    </>
+    </div>
   )
 }
 
@@ -308,6 +299,19 @@ function Last() {
   )
 }
 
+/* 11 · 감사 인사 (3944:1701). 제리 다섯 마리가 인사하는 GIF(원본 네 마리에 한 마리를 더 붙였다)와 박수 소리. */
+function Thanks({ on }) {
+  // 장표가 켜지면 박수 소리가 난다. 넘기거나 닫으면 바로 잦아든다.
+  useEffect(() => (on ? applause() : undefined), [on])
+  return (
+    <>
+      <Glow file="glow-b4.svg" box={[160, 718, 1600, 800]} bleed={[50, 25]} />
+      <h1 className="deck-thanks-title">감사합니다!!!</h1>
+      <img className="deck-thanks" src={img('thanks.gif')} alt="" />
+    </>
+  )
+}
+
 const SLIDES = [
   { C: Dist, steps: 2 },
   { C: Chats },
@@ -317,10 +321,10 @@ const SLIDES = [
   { C: Quote1, dark: true },
   { C: Quote2, dark: true },
   { C: Quote3, dark: true },
-  { C: ThisResearch },
-  { C: NextResearch },
+  { C: Research, steps: 2 },
   { C: Retro },
   { C: Last, dark: true },
+  { C: Thanks, dark: true },
 ]
 // 전체 단계 번호 → [장표, 장표 안 단계]
 const STEPS = SLIDES.flatMap((s, i) => Array.from({ length: s.steps || 1 }, (_, sub) => [i, sub]))
@@ -356,7 +360,7 @@ export default function Deck({ onClose }) {
       {SLIDES.map(({ C, steps = 1, dark }, i) => (
         // 지나온 장표는 마지막 단계로, 아직 안 온 장표는 첫 단계로 둔다(되돌아갈 때 끝 모습에서 이어진다).
         <section key={i} className={`deck-slide ${dark ? 'dark' : ''} ${i === at ? 'on' : ''}`}>
-          <C sub={i === at ? sub : i < at ? steps - 1 : 0} />
+          <C sub={i === at ? sub : i < at ? steps - 1 : 0} on={i === at} />
         </section>
       ))}
     </div>

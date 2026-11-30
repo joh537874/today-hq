@@ -198,3 +198,47 @@ export function charge(ms) {
     if (done) tone({ f0: 1760, vol: 0.04, dur: 0.4, at: 0.02 })
   }
 }
+
+// ───────── 박수 (발표 장표의 마지막 감사 인사). 음원 없이 합성한다.
+// 손뼉 한 번은 아주 짧은 잡음을 띠 필터에 통과시킨 것이고, 여러 사람이 저마다의 빠르기로 치는 것을 겹친다.
+// 돌려주는 함수를 부르면 바로 잦아든다.
+export function applause(sec = 7) {
+  const c = ac()
+  if (!c || muted) return () => {}
+  const t0 = c.currentTime + 0.05
+  const len = Math.floor(c.sampleRate * 0.05)
+  const buf = c.createBuffer(1, len, c.sampleRate)
+  const d = buf.getChannelData(0)
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.18))
+  const master = c.createGain()
+  // 빠르게 차올랐다가 끝에서 천천히 잦아든다
+  master.gain.setValueAtTime(0.0001, t0)
+  master.gain.exponentialRampToValueAtTime(0.5, t0 + 0.5)
+  master.gain.setValueAtTime(0.5, t0 + sec * 0.6)
+  master.gain.exponentialRampToValueAtTime(0.0001, t0 + sec)
+  master.connect(c.destination)
+  for (let p = 0; p < 22; p++) {
+    const rate = 0.2 + Math.random() * 0.1          // 사람마다 손뼉 간격(초)
+    const freq = 900 + Math.random() * 1800
+    const vol = 0.25 + Math.random() * 0.5
+    const pan = c.createStereoPanner ? c.createStereoPanner() : null
+    if (pan) { pan.pan.value = Math.random() * 1.6 - 0.8; pan.connect(master) }
+    for (let t = Math.random() * 0.6; t < sec; t += rate * (0.85 + Math.random() * 0.3)) {
+      const s = c.createBufferSource()
+      const f = c.createBiquadFilter()
+      const g = c.createGain()
+      s.buffer = buf
+      f.type = 'bandpass'; f.frequency.value = freq * (0.9 + Math.random() * 0.2); f.Q.value = 0.9
+      g.gain.value = vol * (0.7 + Math.random() * 0.3)
+      s.connect(f).connect(g).connect(pan || master)
+      s.start(t0 + t)
+    }
+  }
+  return () => {
+    const t = c.currentTime
+    master.gain.cancelScheduledValues(t)
+    master.gain.setValueAtTime(Math.max(master.gain.value, 0.0001), t)
+    master.gain.exponentialRampToValueAtTime(0.0001, t + 0.25)
+    setTimeout(() => master.disconnect(), 400)
+  }
+}

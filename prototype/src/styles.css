@@ -1931,11 +1931,25 @@ button.wb-node.on { scale: 1.2; z-index: 1; }
 .deck-face.flip { scale: -1 1; }
 
 /* 7 · 8 · Limitation & Next Step */
-.deck-statement { position: absolute; left: 50%; top: 378px; translate: -50% 0; display: flex; flex-direction: column; align-items: center; gap: 48px; }
 .deck-big { font-family: var(--gothic); font-weight: 400; font-size: 56px; line-height: 1.6; letter-spacing: -0.8px; text-align: center; white-space: nowrap; color: #1f2d33; }
 .deck-big.soft { color: #5d7476; }
 .deck-big.soft b { color: #1f2d33; }
 .deck-rule { width: 2px; height: 96px; background: #c9d3d4; }
+/* This Research → Next Research: 문장이 작아지며 위로 올라가 윗문단 자리에 앉고, 그 자리에서 윗문단으로 바뀐다. */
+.deck-rs > * { transition: opacity 0.6s ease, transform 0.9s cubic-bezier(0.3, 0.7, 0.2, 1), clip-path 0.7s cubic-bezier(0.3, 0.7, 0.2, 1); }
+.deck-rs-tag { position: absolute; left: 50%; top: 378px; translate: -50% 0; }
+.deck-rs-big { position: absolute; left: 50%; top: 492px; translate: -50% 0; }
+.deck-rs-rule { position: absolute; left: 959px; top: 719px; }
+.deck-rs.next .deck-rs-tag { opacity: 0; transform: translateY(-300px); transition-duration: 0.35s, 0.9s, 0.7s; }
+.deck-rs.next .deck-rs-big { opacity: 0; transform: translateY(-381px) scale(0.643); transition-delay: 0.3s, 0s, 0s; }
+.deck-rs.next .deck-rs-rule { opacity: 0; transform: translateY(-420px); transition-delay: 0.35s, 0s, 0s; }
+.deck-rs:not(.next) .deck-prev { opacity: 0; transform: translateY(381px) scale(1.556); }
+.deck-rs.next .deck-prev { transition-delay: 0.3s, 0s, 0s; }
+.deck-rs:not(.next) .deck-line { opacity: 0; clip-path: inset(0 0 0 100%); }
+.deck-rs.next .deck-line { clip-path: inset(0); transition-delay: 0.45s; }
+.deck-rs:not(.next) :is(.deck-next-tag, .deck-next) { opacity: 0; transform: translateY(160px); }
+.deck-rs.next .deck-next-tag { transition-delay: 0.45s; }
+.deck-rs.next .deck-next { transition-delay: 0.55s; }
 .deck-prev { position: absolute; left: 50%; top: 141px; width: 897px; translate: calc(-50% - 0.5px) 0; font-family: var(--gothic); font-weight: 400; font-size: 36px; line-height: 1.65; letter-spacing: -2.16px; text-align: center; color: #1f2d33; word-break: break-word; }
 .deck-line { position: absolute; left: 960px; top: 361.33px; width: 136.667px; height: 21.333px; max-width: none; translate: -50% -50%; rotate: -90deg; }
 .deck-next-tag { position: absolute; left: 50%; top: 546px; translate: calc(-50% + 0.5px) 0; }
@@ -1958,10 +1972,10 @@ button.wb-node.on { scale: 1.2; z-index: 1; }
 @keyframes deck-fade { from { opacity: 0; } }
 @keyframes deck-pop { 0% { opacity: 0; transform: scale(0.9); } 60% { opacity: 1; transform: scale(1.025); } 100% { transform: scale(1); } }
 @keyframes deck-grow { from { transform: scaleY(0); } }
-.deck-slide.on :is(.deck-head > *, .deck-label-solo, .deck-legend-item, .deck-chat, .deck-box, .deck-insights article, .deck-quote, .deck-statement > *, .deck-prev, .deck-next-tag, .deck-next, .deck-retro article, .deck-last > *) {
+.deck-slide.on :is(.deck-head > *, .deck-label-solo, .deck-legend-item, .deck-chat, .deck-box, .deck-insights article, .deck-quote, .deck-rs-tag, .deck-rs-big, .deck-retro article, .deck-last > *, .deck-thanks-title, .deck-thanks) {
   animation: deck-up 0.8s cubic-bezier(0.25, 0.6, 0.2, 1) backwards; animation-delay: calc(var(--d, 0) * 1s);
 }
-.deck-slide.on :is(.deck-glow, .deck-face, .deck-ask-face, .deck-line, .deck-retro-bg) { animation: deck-fade 1.2s ease backwards; animation-delay: calc(var(--d, 0) * 1s); }
+.deck-slide.on :is(.deck-glow, .deck-face, .deck-ask-face, .deck-retro-bg) { animation: deck-fade 1.2s ease backwards; animation-delay: calc(var(--d, 0) * 1s); }
 .deck-head > :nth-child(2) { --d: 0.08; }
 .deck-head > :nth-child(3) { --d: 0.16; }
 .deck-legend-item { --d: 0.3; }
@@ -1981,10 +1995,9 @@ button.wb-node.on { scale: 1.2; z-index: 1; }
 .deck-quote { --d: 0.15; }
 .deck-quote ~ .deck-quote { --d: 0.75; }
 .deck-face, .deck-ask-face { --d: 0.3; }
-.deck-statement > :nth-child(2), .deck-prev { --d: 0.18; }
-.deck-line { --d: 0.5; }
-.deck-next-tag { --d: 0.8; }
-.deck-next { --d: 0.95; }
+.deck-rs-big { --d: 0.18; }
+.deck-thanks-title { --d: 0.2; }
+.deck-thanks { --d: 0.45; }
 .deck-retro article { --d: 0.2; }
 .deck-retro-row:nth-child(1) article + article { --d: 0.3; }
 .deck-retro-row:nth-child(2) article { --d: 0.4; }
@@ -1993,7 +2006,7 @@ button.wb-node.on { scale: 1.2; z-index: 1; }
 .deck-last > :nth-child(1) { --d: 0.3; }
 .deck-last > :nth-child(2) { --d: 0.7; }
 /* 세로선은 위에서 아래로 자란다 */
-.deck-slide.on .deck-statement > .deck-rule { transform-origin: 50% 0; animation: deck-grow 0.7s cubic-bezier(0.25, 0.6, 0.2, 1) 0.6s backwards; }
+.deck-slide.on .deck-rs-rule { transform-origin: 50% 0; animation: deck-grow 0.7s cubic-bezier(0.25, 0.6, 0.2, 1) 0.6s backwards; }
 /* Discussion: 첫 질문이 먼저 뿅 하고 뜬다 */
 .deck-slide.on .deck-ask:first-child { animation: deck-pop 0.6s cubic-bezier(0.25, 0.6, 0.2, 1) 0.45s backwards; }
 .deck-ask.second p { scale: 0.92; transition: scale 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) 0.2s; }
@@ -2006,3 +2019,7 @@ button.wb-node.on { scale: 1.2; z-index: 1; }
 .deck-insights.done article:hover { translate: 0 -10px; background: #314249; }
 .deck-bars i { transform-origin: 50% 100%; }
 .deck-bars i:hover { filter: brightness(1.12); }
+
+/* 11 · 감사 인사 */
+.deck-thanks-title { position: absolute; left: 0; right: 0; top: 148px; text-align: center; font-family: var(--gothic); font-weight: 600; font-size: 80px; line-height: 1.4; letter-spacing: -3.2px; color: #f4f6f6; }
+.deck-thanks { position: absolute; left: 50%; top: 333px; height: 663px; width: auto; max-width: none; translate: -50% 0; }
