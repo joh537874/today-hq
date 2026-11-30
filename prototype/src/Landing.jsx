@@ -15,7 +15,7 @@ const TITLE_RATE = 0.6
 // 나머지 구획은 글 묶음을 화면 가운데에 놓는다. SCENE_BREAKS에서 다음 화면으로 넘긴다.
 // 트레일러에 쓰는 구간(초). 프롤로그 영상에서 클로이가 길을 걷는 한 컷이다. 앞은 횡단보도 컷, 뒤는 남자가 들어오는 컷이다.
 const TRAILER_CLIP = [13.2, 18.3]
-const SCENE_FILL = '.why-hero, .why-prologue-scene, .why-kronos, .why-mirror, .why-trailer, .why-ending-accordion, .why-cta'
+const SCENE_FILL = '.why-hero, .why-prologue-scene, .why-kronos, .why-mirror, .why-world-pin, .why-ending-accordion, .why-cta'
 const SCENE_BREAKS = '.why-case-twins, .why-humanity, .why-research-articles'
 
 function ResearchIntro({ eyebrow = '', title, children }) {
@@ -65,6 +65,7 @@ export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, 
   const kronosCopy = useRef(null)
   const trailer = useRef(null)
   const notes = useRef(null)
+  const worldPin = useRef(null)
   useEffect(() => {
     const viewport = scroller.current
     const articles = researchArticles.current
@@ -87,6 +88,9 @@ export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, 
         const progress = Math.min(1, Math.max(0, (bounds.bottom - 100 - textBounds.top) / travel))
         element.style.setProperty('--scroll-reveal', progress)
       })
+      // 세계관 글과 트레일러 묶음: 둘째 화면으로 넘어간 정도(0~1). 글이 위쪽 절반으로 올라가는 데 쓴다.
+      const pin = worldPin.current
+      pin.style.setProperty('--pin-p', Math.max(0, Math.min(1, (viewport.scrollTop - pin.offsetTop) / Math.max(1, viewport.clientHeight))).toFixed(4))
       const abilityGroups = notes.current.querySelector('.why-ability-groups')
       const threatChart = notes.current.querySelector('.why-threat-chart')
       const isInView = (element) => element.getBoundingClientRect().top <= bounds.bottom - 160
@@ -200,7 +204,7 @@ export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, 
   const start = onStart
   const community = onCommunity
   // 상단 메뉴로 해당 챕터까지 부드럽게 내려간다.
-  const go = (id) => { const el = document.getElementById(id); if (el && scroller.current) scroller.current.scrollTo({ top: el.offsetTop, behavior: 'smooth' }) }
+  const go = (id) => { const el = document.getElementById(id)?.closest('.why-world-pin') ?? document.getElementById(id); if (el && scroller.current) scroller.current.scrollTo({ top: el.offsetTop, behavior: 'smooth' }) }
   // 장면 맞춤. 창 크기가 바뀌면 다시 잰다. 한 화면에 다 들어가지 않는 구획은 자식 단위로 나눠 화면을 더 쓴다.
   useEffect(() => {
     const el = scroller.current
@@ -231,7 +235,11 @@ export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, 
           const last = kids[end - 1]
           const height = last.offsetTop + last.offsetHeight - first.offsetTop
           const screens = Math.max(1, Math.ceil((height - 1) / room))
-          const shift = base + nav + (screens * view - nav - height) / 2 - first.offsetTop
+          // 메뉴는 평소에 숨어 있으므로 화면 전체의 한가운데를 기준으로 삼고, 눈에 가운데로 보이도록 조금(최대 28px) 올린다.
+          // 내용이 길어 메뉴에 닿을 만큼 여유가 없을 때만 메뉴 아래 공간의 가운데에 놓는다.
+          const mid = (screens * view - height) / 2
+          const gap = mid >= nav + 28 ? mid - Math.min(28, mid * 0.1) : nav + (screens * view - nav - height) / 2
+          const shift = base + gap - first.offsetTop
           if (k === 0) sec.style.paddingTop = `${Math.max(0, shift)}px`
           else first.style.marginTop = `${shift}px`
           base += screens * view
@@ -544,6 +552,8 @@ export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, 
         </div>
       </section>
 
+      {/* 글이 한 화면을 채운 뒤, 다음 걸음에서 글은 위쪽 절반으로 올라가 붙박이고 영상이 아래에서 올라와 아래쪽 절반을 채운다. */}
+      <div className="why-world-pin" ref={worldPin}>
       <section className="why-portfolio-world" id="why-worldbuilding" data-rv="h2, :scope > p">
         <div className="why-prologue-head">
             <h2>인간다움이 점수로 매겨지는 도시</h2>
@@ -552,6 +562,7 @@ export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, 
       </section>
       <div ref={trailer} className="why-trailer">
         <video src={`${BASE}opening/prologue.mp4`} muted playsInline preload="auto" aria-hidden="true" />
+      </div>
       </div>
 
       <section className="why-portfolio-world why-portfolio-endings" id="why-characters" data-rv="h2, :scope > p">

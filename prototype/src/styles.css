@@ -2120,3 +2120,20 @@ button.wb-node.on { scale: 1.2; z-index: 1; }
 .why-cta.why-scene-fill { height: var(--scene-h, 1080px) !important; }
 /* 크로노스의 답 문장은 Figma처럼 두 줄로 고정한다(글이 커져도 다시 나뉘지 않게) */
 .why-kronos-copy p { white-space: nowrap; }
+
+/* ───────── 세계관 글 + 트레일러(두 화면). 글은 화면에 붙박여 있고, 영상이 아래에서 올라와 아래쪽 절반을 채운다.
+   --pin-p(0~1)는 둘째 화면으로 넘어간 정도로, 글을 위쪽 절반의 가운데로 올리는 데 쓴다. */
+.why-world-pin { position: relative; width: 1920px; background: #fff; }
+.why-world-pin.why-scene-fill { height: calc(var(--scene-h, 1080px) * 2) !important; }
+.why .why-world-pin > .why-portfolio-world {
+  position: sticky; top: 0; height: var(--scene-h, 1080px); padding-block: 0;
+  display: flex; flex-direction: column; justify-content: center;
+}
+.why-world-pin > .why-portfolio-world > * { transform: translateY(calc(var(--pin-p, 0) * var(--scene-h, 1080px) * -0.25 - 14px)); }
+.why-world-pin > .why-trailer { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--scene-h, 1080px) / 2); }
+
+/* 철학자 구획: 여백을 조금 덜어 숨통을 틔운다 */
+.why-philosophy-grid { margin-top: 60px; row-gap: 0; }
+.why-philosophy-grid h3 { padding-bottom: 16px; }
+.why-philosophy-grid figure { margin-top: 34px; gap: 32px; }
+.why-philosophy-grid img { width: 140px; height: 140px; }
