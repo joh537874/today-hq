@@ -35,13 +35,13 @@ const DIST = [
   { name: 'The Outlier', pct: '54', n: 7, h: 481, color: '#c9d3d4', top: true },
 ]
 
-function Dist({ sub }) {
+function Dist() {
   return (
     <>
       <Head label="Playtest" title="주변인을 대상으로 인터뷰와 테스트를 진행했습니다" sub="13명 참여 (2026. 12. 01 기준)" />
       <div className="deck-dist">
         <div className="deck-bars">
-          {DIST.map((d) => <i key={d.name} style={{ height: sub ? d.h : 1, background: d.color }} />)}
+          {DIST.map((d) => <i key={d.name} style={{ height: d.h, background: d.color }} />)}
         </div>
         <div className="deck-legend">
           {DIST.map((d) => (
@@ -342,7 +342,7 @@ function Thanks({ on }) {
 }
 
 const SLIDES = [
-  { C: Dist, steps: 2 },
+  { C: Dist },
   { C: Chats },
   { C: Reactions },
   { C: Insight, steps: 4, dark: true },

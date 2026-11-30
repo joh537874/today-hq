@@ -2050,3 +2050,7 @@ button.wb-node.on { scale: 1.2; z-index: 1; }
 .deck-slide.on .deck-retro-bg { animation: deck-photo 2.2s ease backwards; animation-delay: 0s; }
 .deck-slide.on:has(.deck-retro-bg) .deck-head > *,
 .deck-slide.on .deck-retro article { animation-delay: calc(var(--d, 0) * 1s + 1.45s); }
+
+/* 결말 분포: 장표가 뜨면 누르지 않아도 막대가 바로 올라온다 */
+@keyframes deck-bar { from { height: 1px; } }
+.deck-slide.on .deck-bars i { animation: deck-bar 1s cubic-bezier(0.25, 0.6, 0.2, 1) 0.55s backwards; }
