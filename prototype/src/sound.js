@@ -267,8 +267,8 @@ export function applause(sec = 10) {
   master.gain.exponentialRampToValueAtTime(1, t0 + 0.25)
   master.gain.setValueAtTime(1, t0 + sec - 2.5)
   master.gain.exponentialRampToValueAtTime(0.0001, t0 + sec)
-  const dry = c.createGain(); dry.gain.value = 2.2
-  const wet = c.createGain(); wet.gain.value = 0.8
+  const dry = c.createGain(); dry.gain.value = 1.3
+  const wet = c.createGain(); wet.gain.value = 0.5
   const comp = c.createDynamicsCompressor()                  // 크게 올려도 찢어지지 않게 눌러 준다
   comp.threshold.value = -16; comp.ratio.value = 5; comp.attack.value = 0.003; comp.release.value = 0.15
   src.connect(dry).connect(comp)
