@@ -348,7 +348,7 @@ const raw = [
   { when: ifFinal('insurgent'), ...L(ME, '“사람들이 정한 인간다움에 맞추려고 내 행동까지 바꾸고 싶진 않아. 그런 걸 강요하는 사람들과 어울리면서까지 파티에 가고 싶지도 않고.”', '“I don’t want to change who I am to fit what people call human. And I don’t want to go to a party with people who force that on me.”') },
   { when: ifFinal('insurgent'), ...L('나인', '“그렇군요. 그럼 돌아갈까요?”', '“I see. Shall we go back, then?”') },
   { when: ifFinal('insurgent'), ...L(ME, '“편지는 그냥 우편으로 보내자. 자, 돌아가자.”', '“Let’s just send the letter by mail. Come on, let’s go.”') },
-  { when: ifFinal('insurgent'), ...N('당신은 나인과 함께 발걸음을 돌려 집으로 향한다. 클로이에게 무시당한 건 여전히 마음에 걸리지만, 한편으로는 마음 한편이 한결 가볍다.', 'You turn around and head home with Nyin. Being brushed off by Chloe still stings, but part of you feels lighter.') },
+  { when: ifFinal('insurgent'), ...N('당신은 나인과 함께 발걸음을 돌려 집으로 향한다. 클로이에게 무시당한 건 여전히 마음에 걸리지만, 한편으로는 마음이 한결 가볍다.', 'You turn around and head home with Nyin. Being brushed off by Chloe still stings, but part of you feels lighter.') },
 
   // Route B · AI를 배척한 사람들
   { when: ifRoute('B'), img: 's4-jin-b', bgm: 'door', amb: 'party', ...N('당신과 나인은 클로이의 집 앞에 멍하니 서 있다. 손에는 클로이에게 전할 편지와 선물이 들려 있다.', 'You and Nyin stand blankly at Chloe’s door, the letter and gift for Chloe in your hands.') },
