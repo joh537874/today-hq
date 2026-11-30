@@ -145,7 +145,7 @@ export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, 
     groups.forEach((group) => seen.observe(group))
     return () => seen.disconnect()
   }, [])
-  // 손맛. 기존 연출 위에 얹는다: 커서를 따르는 시차, 버튼이 커서 쪽으로 끌리는 자석, 읽은 만큼 차는 선.
+  // 손맛. 기존 연출 위에 얹는다: 커서를 따르는 시차, 버튼이 커서 쪽으로 끌리는 자석.
   // 값은 CSS 변수로만 넘기고 모양은 styles.css(.why 인터랙션)가 정한다. 움직임을 줄이도록 설정한 기기에서는 켜지 않는다.
   useEffect(() => {
     const root = scroller.current
@@ -179,8 +179,6 @@ export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, 
     }
     const onLeave = () => { aim.x = 0; aim.y = 0; if (!raf) raf = requestAnimationFrame(frame); release(magnet); magnet = null }
     const onScroll = () => {
-      const max = root.scrollHeight - root.clientHeight
-      root.style.setProperty('--scroll', (max > 0 ? root.scrollTop / max : 0).toFixed(4))
       root.style.setProperty('--hero-p', Math.min(1, root.scrollTop / Math.max(1, hero.offsetHeight)).toFixed(4))
     }
     onScroll()
@@ -214,7 +212,7 @@ export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, 
       // 위에 붙어 다니는 메뉴가 가리는 높이. 글 묶음은 메뉴 아래의 남은 높이(room) 안에서 가운데에 놓는다.
       const nav = el.querySelector('.why-nav-track')?.offsetHeight ?? 0
       const room = view - nav
-      el.querySelectorAll(':scope > :not(.why-nav-track, .why-progress, .ft)').forEach((sec) => {
+      el.querySelectorAll(':scope > :not(.why-nav-track, .ft)').forEach((sec) => {
         if (sec.matches(SCENE_FILL)) return sec.classList.add('why-scene-fill')
         const kids = [...sec.children].filter((kid) => getComputedStyle(kid).position !== 'absolute')
         Object.assign(sec.style, { paddingTop: '0px', paddingBottom: '0px', minHeight: '0px', height: 'auto' })
@@ -341,8 +339,6 @@ export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, 
   })
   return (
     <div className="why" ref={scroller}>
-      {/* 읽은 만큼 차오르는 얇은 선 */}
-      <div className="why-progress" aria-hidden="true"><i /></div>
       <div className="why-nav-track">
         <nav className="why-nav" ref={navEl}>
           <div className="why-menu">

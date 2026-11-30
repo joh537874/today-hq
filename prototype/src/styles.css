@@ -2060,14 +2060,10 @@ button.wb-node.on { scale: 1.2; z-index: 1; }
 .deck-insights h2, .deck-insights p { white-space: nowrap; }
 
 /* ───────── 랜딩 인터랙션(손맛). 기존 등장 연출 위에 얹는다. 값은 Landing.jsx가 CSS 변수로 넘긴다:
-   --mx·--my 커서 위치(-1~1, 부드럽게 따라옴) · --hero-p 히어로를 지나간 정도(0~1) · --scroll 읽은 정도(0~1)
+   --mx·--my 커서 위치(-1~1, 부드럽게 따라옴) · --hero-p 히어로를 지나간 정도(0~1)
    --tx·--ty 자석 버튼의 끌림 */
 .cursor.hot { scale: 1.75; }
 .cursor { transition: scale 0.28s cubic-bezier(0.3, 1.4, 0.5, 1); }
-
-/* 읽은 만큼 차오르는 선 */
-.why-progress { position: sticky; top: 0; z-index: 21; height: 3px; margin-bottom: -3px; pointer-events: none; mix-blend-mode: difference; }
-.why-progress i { display: block; height: 100%; background: #fff; transform-origin: 0 50%; transform: scaleX(var(--scroll, 0)); opacity: 0.85; }
 
 @media (prefers-reduced-motion: no-preference) {
   /* 히어로: 영상의 깊이감은 HeroDepth가 맡는다. 여기서는 제목만 커서를 살짝 따르고, 내려가면 떠오르며 흐려지게 한다. */
