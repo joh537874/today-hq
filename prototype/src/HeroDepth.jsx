@@ -130,7 +130,8 @@ export default function HeroDepth({ className, rate = 1, poster }) {
     video.playbackRate = rate
     video.play().catch(() => {})
 
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    // 기기의 움직임 줄이기 설정과 무관하게 연출을 재생한다(Windows에서 애니메이션 효과를 끈 PC에서도 같게 보이도록).
+    const reduced = false
     const hover = window.matchMedia('(hover: hover)').matches
     const target = { x: 0, y: 0 }
     const cur = { x: 0, y: 0 }
