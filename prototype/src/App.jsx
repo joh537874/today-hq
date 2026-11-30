@@ -512,6 +512,8 @@ function OpeningVideo({ beat, dispatch, muted, coverExiting }) {
   const next = () => dispatch({ type: 'NEXT' })
   useEffect(() => {
     const v = ref.current
+    // 영상마다 소리 크기를 따로 줄 수 있다(beat.vol, 기본 1).
+    v.volume = beat.vol ?? 1
     // 소리 재생이 막히면 음소거로라도 재생한다.
     v.play().catch(() => { v.muted = true; v.play().catch(() => {}) })
     if (!cues && !beat.ending) return

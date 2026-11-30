@@ -280,7 +280,8 @@ const raw = [
   // 영상에서는 주인공 이름을 부르지 않는다. 음성의 이름 자리는 0.5초 'Hey', 13.5초 'an'(나인의 'Julian' 끝음절), 28.4초 'shit'으로 바꿨다.
   // 자막은 영상에 굽지 않고 코드로 얹는다. at·to는 영상 기준 초.
   {
-    type: 'video', src: 'scene/julian-subway.mp4', bgm: null, amb: null,
+    // vol: 영상 소리 크기(기본 1). 다른 영상보다 크게 들려 조금 낮춘다.
+    type: 'video', src: 'scene/julian-subway.mp4', vol: 0.75, bgm: null, amb: null,
     cues: [
       { at: 0.5, to: 3.9, text: '어이! 오랜만이야.', en: 'Hey! Long time no see.' },
       { at: 4.0, to: 6.4, text: '근데 옆에 있는….', en: 'But who’s that next to you...?' },
