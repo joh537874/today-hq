@@ -16,7 +16,7 @@ const ERAS = [
 ]
 const TERMS = [
   ['HQ', 'Human Quotient', '인간다움을 수치화한 지표.', '2045년 HQ 관리국이 개발했다. 높은 HQ를 가질수록 더 인간다운 존재로 인정받고, 더 많은 기회가 열린다. 착용을 강제하는 법은 없지만 은행과 학교, 직장과 상점의 입구마다 HQ 기준선이 생겼다.'],
-  ['Humeter', null, '귀에 거는 HQ 측정 장치.', '측정한 HQ를 착용자의 머리 위에 실시간으로 띄운다. 모두가 서로의 숫자를 확인하며 살아가는 도시에서, 휴미터를 빼는 것은 곧 기준 바깥에 서는 일이 된다.'],
+  ['Humeter', null, '귀에 거는 HQ 측정 장치.', '측정한 HQ를 착용자의 머리 위에 실시간으로 띄운다.\n모두가 서로의 숫자를 확인하며 살아가는 도시에서,\n휴미터를 빼는 것은 곧 기준 바깥에 서는 일이 된다.'],
 ]
 // 인물 카드. crop이 없는 사진은 틀에 꽉 채운다.
 const CAST = [
@@ -42,7 +42,7 @@ const VIEW_BOX = [111, 56, 344.3, 1320]
 const PEOPLE = [
   {
     id: 'nyin', en: 'Nyin', ko: '나인',
-    body: ['주인공의 개인용 AI 비서. 인간과 거의 구별할 수 없을 만큼 정교하며, 수차례의 업데이트 끝에 크로스오버 시점에는 매우 높은 HQ를 지닌다. 차분하고 친절한 성격으로, 오랜 세월 주인공의 일상을 함께해 왔다.'],
+    body: ['주인공의 개인용 AI 비서. 인간과 거의 구별할 수 없을 만큼 정교하며,', '수차례의 업데이트 끝에 크로스오버 시점에는 매우 높은 HQ를 지닌다.', '차분하고 친절한 성격으로, 오랜 세월 주인공의 일상을 함께해 왔다.'],
     specs: [['ROLE', '주인공의 개인용 AI 비서'], ['PERSONALITY', '차분함 · 친절함'], ['HQ', '88']],
     avatar: 'cast-nyin.webp', hero: 'nyin-hero.webp',
     view: 'nyin-view.webp', views: [{ crop: [-38.27, -4.03, 487.72, 107.42] }, { crop: [-199.91, -4.03, 487.72, 107.42] }, { crop: [-355.14, -4.03, 487.72, 107.42] }],
@@ -63,7 +63,7 @@ const PEOPLE = [
   },
   {
     id: 'jay', en: 'Jae', ko: '재이',
-    body: ['휴미터를 빼고 살아가며 숫자로 사람을 나누는 규칙을 따르지 않는다. 측정이 오히려', '사람을 덜 인간답게 만든다고 믿고, 모두가 서로의 숫자를 확인하는 거리 한가운데서', '홀로 HQ 폐지를 외친다.'],
+    body: ['휴미터를 빼고 살아가며 숫자로 사람을 나누는 규칙을 따르지 않는다.', '측정이 오히려 사람을 덜 인간답게 만든다고 믿고,', '모두가 서로의 숫자를 확인하는 거리 한가운데서 홀로 HQ 폐지를 외친다.'],
     specs: [['ROLE', 'HQ 폐지를 외치는 사람'], ['PERSONALITY', '독립적 · 규칙을 거부함'], ['HQ', '-']],
     avatar: 'jay-avatar.webp', hero: 'jay-hero.webp',
     view: 'jay-view.webp', views: [
@@ -98,21 +98,47 @@ export default function Worldbuilding({ onOverview, onCommunity }) {
     els.forEach((el) => io.observe(el))
     return () => io.disconnect()
   }, [])
-  // Space와 방향키로 읽어 내려가고, Esc로 첫 페이지에 돌아간다.
+  // Space와 PageDown은 다음 구획으로, Shift+Space와 PageUp은 이전 구획으로 간다. 방향키는 조금씩 움직이고, Esc로 첫 페이지에 돌아간다.
+  // 구획의 머리가 상단 메뉴 바로 아래에 오도록 멈춘다. 한 화면보다 긴 구획은 건너뛰지 않고 같은 간격으로 나눠 지난다.
+  const aim = useRef(null)
   useEffect(() => {
+    const el = scroller.current
+    const step = (dir) => {
+      const nav = el.querySelector('.wb-nav')?.offsetHeight ?? 0
+      const page = el.clientHeight - nav
+      const max = el.scrollHeight - el.clientHeight
+      const cur = aim.current ?? el.scrollTop
+      const stops = [...el.querySelectorAll(':scope > section, :scope > footer')].map((sec) => Math.max(0, sec.offsetTop - nav))
+      const ahead = dir > 0 ? stops.find((top) => top > cur + 4) : stops.findLast((top) => top < cur - 4)
+      const edge = dir > 0 ? max : 0
+      const stop = ahead ?? edge
+      const gap = stop - cur
+      const to = Math.min(max, Math.max(0, Math.abs(gap) > page ? cur + gap / Math.ceil(Math.abs(gap) / page) : stop))
+      aim.current = to
+      el.scrollTo({ top: to, behavior: 'smooth' })
+    }
+    // 이동 중에 다시 누르면 도착할 자리를 기준으로 다음 구획을 잡는다. 이동이 끝나거나 직접 스크롤하면 기준을 버린다.
+    const release = () => { aim.current = null }
     const onKey = (e) => {
-      const el = scroller.current
       if (e.code === 'Escape') return onOverview()
-      if (!el) return
-      const by = (top) => { e.preventDefault(); el.scrollBy({ top, behavior: 'smooth' }) }
-      if (e.code === 'Space') by(e.shiftKey ? -900 : 900)
-      if (e.code === 'PageDown') by(900)
-      if (e.code === 'PageUp') by(-900)
+      if (e.repeat && e.code !== 'ArrowDown' && e.code !== 'ArrowUp') return
+      const by = (top) => { e.preventDefault(); release(); el.scrollBy({ top, behavior: 'smooth' }) }
+      if (e.code === 'Space') { e.preventDefault(); step(e.shiftKey ? -1 : 1) }
+      if (e.code === 'PageDown') { e.preventDefault(); step(1) }
+      if (e.code === 'PageUp') { e.preventDefault(); step(-1) }
       if (e.code === 'ArrowDown') by(160)
       if (e.code === 'ArrowUp') by(-160)
     }
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    el.addEventListener('scrollend', release)
+    el.addEventListener('wheel', release, { passive: true })
+    el.addEventListener('touchstart', release, { passive: true })
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      el.removeEventListener('scrollend', release)
+      el.removeEventListener('wheel', release)
+      el.removeEventListener('touchstart', release)
+    }
   })
   return (
     <div className="why wb" ref={scroller}>

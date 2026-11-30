@@ -10,10 +10,13 @@ const PLAY_NOW_COVER = `${BASE}ui/play-now-cover.jpg`
 const PLAY_NOW_TITLE_MS = 2500
 // 표지 영상 재생 속도. 1이 원래 속도이며, 0.6이면 한 번 왕복에 약 20초가 걸린다.
 const TITLE_RATE = 0.6
-// 스페이스바가 멈추는 자리. 무대 바로 아래의 구획들(위에 붙어 다니는 메뉴는 제외)과, 화면보다 긴 구획 안쪽의 덩어리들이다.
-const STOPS = ':scope > :not(.why-nav-track), .why-case-twins, .why-survey-results, .why-humanity, .why-research-articles'
-// 구획 안쪽 덩어리는 위에 이만큼 여백을 두고 멈춘다.
-const STOP_LEAD = 120
+// 장면 맞춤. 구획 하나를 화면 높이의 배수로 맞춰, 스페이스바 한 번에 정확히 한 화면씩 넘어가게 한다.
+// SCENE_FILL은 사진·영상이 화면을 채우는 구획으로, 높이만 한 화면에 맞춘다(styles.css .why-scene-fill).
+// 나머지 구획은 글 묶음을 화면 가운데에 놓는다. SCENE_BREAKS에서 다음 화면으로 넘긴다.
+// 트레일러에 쓰는 구간(초). 프롤로그 영상에서 클로이가 길을 걷는 한 컷이다. 앞은 횡단보도 컷, 뒤는 남자가 들어오는 컷이다.
+const TRAILER_CLIP = [13.2, 18.3]
+const SCENE_FILL = '.why-hero, .why-band, .why-kronos, .why-mirror, .why-trailer, .why-ending-accordion, .why-cta'
+const SCENE_BREAKS = '.why-case-twins, .why-humanity, .why-research-articles'
 
 function ResearchIntro({ eyebrow = '', title, children }) {
   return (
@@ -34,21 +37,22 @@ const FILM_CASES = [
 ]
 
 const PHILOSOPHERS = [
-  ['parfit', '데릭 파핏', '기억과 성격의 연속성이\n이어진다면, 그 또한 나다.'],
-  ['chalmers', '데이비드 채머스', '뇌의 구조를 온전히 옮긴다면,\n의식 또한 이어진다.'],
-  ['searle', '존 설', '이해 없이 기호를 다루는 것은\n흉내에 불과하다.'],
-  ['olson', '에릭 올슨', '인간은 기억의 묶음이 아니라\n생물학적 유기체다.'],
+  ['parfit', '데릭 파핏', '기억과 성격 등 심리적 연속성이\n이어진다면, 그 존재는\n나와 연결되어 있다.'],
+  ['chalmers', '데이비드 채머스', '뇌의 기능적 구조가 이어진다면,\n의식도 이어질 수 있다.'],
+  ['searle', '존 설', '기호를 다루는 능력만으로는\n진정한 이해를 증명할 수 없다.'],
+  ['olson', '에릭 올슨', '인간은 기억이나 의식이 아니라,\n생물학적 유기체로 존재한다.'],
 ]
 
 const RESEARCH_ARTICLES = [
-  ['harari', 'Yuval Noah Harari, “An Honest Conversation on AI and Humanity”, WEF Annual Meeting Davos, 2026', '단어를 순서대로 놓는 일이라면, AI는 이미 인간을 앞선다.', '2026년 다보스 포럼에서 역사학자 유발 하라리는 인간을 ‘생각하는 존재’로 정의해\n왔기에, 말로 사고하는 능력에서 AI가 앞서는 순간 인간의 정체성이 흔들릴 것이라고\n경고했다.'],
-  ['anthropic', 'Anthropic, Emotion Concepts and Their Function in a Large Language Model, 2026', '‘행복’부터 ‘절망’까지, AI 안에서 발견된 171가지 감정의 패턴', 'Anthropic 연구진은 Claude 내부에서 감정 개념에 대응하는 신경 패턴 171가지를\n발견했다. 비슷한 감정일수록 패턴도 닮았으며, 이는 실제 Claude의 선택과 행동에도\n영향을 주었다.'],
+  ['harari', 'Yuval Noah Harari, “An Honest Conversation on AI and Humanity”, WEF Annual Meeting Davos, 2026', '단어를 순서대로 놓는 일이라면, AI는 이미 인간을 앞선다.', '2026년 다보스 포럼에서 역사학자 유발 하라리는 인간을 ‘생각하는 존재’로 정의해 온 관점에 주목했다. 그는 언어를 다루는 능력에서 AI가 인간을 앞서게 된다면, 인간의 정체성도 흔들릴 수 있다고 경고했다.'],
+  ['anthropic', 'Anthropic, Emotion Concepts and Their Function in a Large Language Model, 2026', 'Claude 내부에서 발견된 171가지 감정 관련 패턴', 'Anthropic 연구진은 Claude 내부에서 행복과 절망 등 감정 개념에 대응하는 신경 패턴 171가지를 확인했다. 이 패턴들은 모델의 응답과 선택에도 영향을 미쳤다. 다만 감정 패턴이 발견됐다는 사실이 AI가 감정을 실제로 경험한다는 뜻은 아니다.'],
 ]
 
+// 네 결말(Figma 3717:2557의 순서). 사진 파일 이름은 결말 이름과 같다.
 const ENDINGS = [
+  ['ending-adapter-wide.jpg', 'E-03', 'AI 수용 · HQ 수용', 'The Adapter', 'AI와 공존하며, 기준에 맞춰 스스로를 바꿔 가는 사람.'],
   ['ending-insurgent-wide.jpg', 'E-02', 'AI 수용 · HQ 거부', 'The Insurgent', '인간을 규정하는 기준 자체를 무너뜨리려는 사람.'],
   ['ending-zealot-wide.jpg', 'E-01', 'AI 배척 · HQ 맹신', 'The Zealot', 'HQ를 신앙처럼 따르며, AI를 지워야 할 존재로 여기는 사람.'],
-  ['ending-adapter-wide.jpg', 'E-03', 'AI 수용 · HQ 수용', 'The Adapter', 'AI와 공존하며, 기준에 맞춰 스스로를 바꿔 가는 사람.'],
   ['ending-outlier-wide.jpg', 'E-04', 'AI 배척 · HQ 거부', 'The Outlier', '기준 바깥으로 밀려나, 점수 없이 살아가는 사람.'],
 ]
 
@@ -63,35 +67,6 @@ export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, 
   useEffect(() => {
     const viewport = scroller.current
     const articles = researchArticles.current
-    const trailerVideo = trailer.current.querySelector('video')
-    let trailerTargetTime = null
-    let smoothedTrailerTime = null
-    let trailerFrame = 0
-    let previousFrameTime = 0
-    let lastVideoSeek = 0
-    const animateTrailer = (now) => {
-      trailerFrame = 0
-      if (trailerTargetTime === null || trailerVideo.readyState < 1) return
-      if (smoothedTrailerTime === null) smoothedTrailerTime = trailerVideo.currentTime
-      const elapsed = previousFrameTime ? Math.min(now - previousFrameTime, 50) : 16
-      previousFrameTime = now
-      const follow = 1 - Math.exp(-elapsed / 90)
-      smoothedTrailerTime += (trailerTargetTime - smoothedTrailerTime) * follow
-      if (now - lastVideoSeek >= 32 && Math.abs(trailerVideo.currentTime - smoothedTrailerTime) >= 0.045) {
-        trailerVideo.currentTime = smoothedTrailerTime
-        lastVideoSeek = now
-      }
-      if (Math.abs(trailerTargetTime - smoothedTrailerTime) > 0.012) {
-        trailerFrame = requestAnimationFrame(animateTrailer)
-      } else {
-        smoothedTrailerTime = trailerTargetTime
-        if (Math.abs(trailerVideo.currentTime - trailerTargetTime) > 0.04) trailerVideo.currentTime = trailerTargetTime
-        previousFrameTime = 0
-      }
-    }
-    const scheduleTrailerFrame = () => {
-      if (!trailerFrame) trailerFrame = requestAnimationFrame(animateTrailer)
-    }
     const update = () => {
       const bounds = viewport.getBoundingClientRect()
       const articleBounds = articles.getBoundingClientRect()
@@ -111,27 +86,34 @@ export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, 
       const isInView = (element) => element.getBoundingClientRect().top <= bounds.bottom - 160
       abilityGroups.classList.toggle('visible', isInView(abilityGroups))
       threatChart.classList.toggle('visible', isInView(threatChart))
-      if (trailerVideo.readyState >= 1) {
-        const trailerBounds = trailer.current.getBoundingClientRect()
-        const videoProgress = Math.min(1, Math.max(0, (bounds.bottom - trailerBounds.top) / (bounds.height + trailerBounds.height)))
-        const clipStart = 12.8
-        const clipEnd = 16.2
-        trailerTargetTime = clipStart + (clipEnd - clipStart) * videoProgress
-        scheduleTrailerFrame()
-      }
     }
     update()
-    trailerVideo.addEventListener('loadedmetadata', update)
-    trailerVideo.addEventListener('loadeddata', update)
     viewport.addEventListener('scroll', update, { passive: true })
     window.addEventListener('resize', update)
     return () => {
       viewport.removeEventListener('scroll', update)
       window.removeEventListener('resize', update)
-      trailerVideo.removeEventListener('loadedmetadata', update)
-      trailerVideo.removeEventListener('loadeddata', update)
-      if (trailerFrame) cancelAnimationFrame(trailerFrame)
     }
+  }, [])
+  // 트레일러. 길을 걷는 장면(TRAILER_CLIP)을 제 속도로 되풀이한다. 화면에 보일 때만 재생하고, 들어올 때마다 처음부터 시작한다.
+  // 스크롤 위치로 영상을 넘기던 방식은, 한 화면씩 멈추는 이동에서는 넘어가는 순간에만 움직여 끊겨 보였다.
+  // 되돌아가는 자리는 잠깐 어둡게 가려(styles.css .why-trailer video.cut) 장면이 튀어 보이지 않게 한다.
+  useEffect(() => {
+    const video = trailer.current.querySelector('video')
+    const [from, to] = TRAILER_CLIP
+    let timer = 0
+    const rewind = () => {
+      video.classList.add('cut')
+      timer = setTimeout(() => { video.currentTime = from; video.classList.remove('cut') }, 320)
+    }
+    const onTime = () => { if (video.currentTime >= to && !video.classList.contains('cut')) rewind() }
+    const seen = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) { video.currentTime = from; video.play().catch(() => {}) }
+      else video.pause()
+    }, { root: scroller.current, threshold: 0.25 })
+    video.addEventListener('timeupdate', onTime)
+    seen.observe(trailer.current)
+    return () => { clearTimeout(timer); video.removeEventListener('timeupdate', onTime); seen.disconnect() }
   }, [])
   // 순차 등장. data-rv가 붙은 묶음이 화면에 들어오면 한 번만 in을 붙이고, 안의 항목이 --rv-i 순서대로 나타난다(styles.css .rv-item).
   // data-rv의 값은 항목을 고르는 선택자다. 비어 있으면 바로 아래 자식들이고, self이면 묶음 자신이 항목이다.
@@ -149,6 +131,8 @@ export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, 
       entries.forEach((entry) => {
         if (!entry.isIntersecting) return
         entry.target.classList.add('in')
+        // 등장이 끝난 뒤에 시작해야 하는 연출(영화 사례의 강조 순환)을 위해, 조금 뒤에 settled를 붙인다.
+        setTimeout(() => entry.target.classList.add('settled'), 1500)
         seen.unobserve(entry.target)
       })
     }, { root, rootMargin: '0px 0px -12% 0px' })
@@ -164,35 +148,94 @@ export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, 
   const community = onCommunity
   // 상단 메뉴로 해당 챕터까지 부드럽게 내려간다.
   const go = (id) => { const el = document.getElementById(id); if (el && scroller.current) scroller.current.scrollTo({ top: el.offsetTop, behavior: 'smooth' }) }
-  // Enter로 시작한다. Space와 PageDown은 다음 정지점으로, Shift+Space와 PageUp은 이전 정지점으로 간다. 방향키는 조금씩 움직인다.
-  // 정지점은 내용 덩어리(STOPS)의 시작 위치다. 이미 화면에 다 보이는 덩어리는 건너뛴다.
-  // 다음 정지점이 화면 높이보다 멀면 그 거리를 같은 크기의 걸음으로 나눠, 창이 낮아도 지나치는 내용이 없다.
+  // 장면 맞춤. 창 크기가 바뀌면 다시 잰다. 한 화면에 다 들어가지 않는 구획은 자식 단위로 나눠 화면을 더 쓴다.
+  useEffect(() => {
+    const el = scroller.current
+    const layout = () => {
+      const view = el.clientHeight
+      el.style.setProperty('--scene-h', `${view}px`)
+      // 마지막 구획(CTA)은 푸터 높이만큼 줄여, 마지막 화면에 푸터까지 함께 들어오게 한다(styles.css .why-cta.why-scene-fill).
+      el.style.setProperty('--ft-h', `${el.querySelector(':scope > .ft')?.offsetHeight ?? 0}px`)
+      // 위에 붙어 다니는 메뉴가 가리는 높이. 글 묶음은 메뉴 아래의 남은 높이(room) 안에서 가운데에 놓는다.
+      const nav = el.querySelector('.why-nav-track')?.offsetHeight ?? 0
+      const room = view - nav
+      el.querySelectorAll(':scope > :not(.why-nav-track, .ft)').forEach((sec) => {
+        if (sec.matches(SCENE_FILL)) return sec.classList.add('why-scene-fill')
+        const kids = [...sec.children].filter((kid) => getComputedStyle(kid).position !== 'absolute')
+        Object.assign(sec.style, { paddingTop: '0px', paddingBottom: '0px', minHeight: '0px', height: 'auto' })
+        kids.forEach((kid) => { kid.style.marginTop = '' })
+        // 자식을 위에서부터 한 화면에 들어가는 만큼 묶는다. SCENE_BREAKS는 늘 새 화면에서 시작한다.
+        const starts = []
+        let top = 0
+        kids.forEach((kid, i) => {
+          const fits = kid.offsetTop + kid.offsetHeight - top <= room
+          if (i === 0 || kid.matches(SCENE_BREAKS) || !fits) { starts.push(kid); top = kid.offsetTop }
+        })
+        starts.slice(1).forEach((kid) => { kid.style.marginTop = '0px' })
+        let base = 0
+        starts.forEach((first, k) => {
+          const end = k + 1 < starts.length ? kids.indexOf(starts[k + 1]) : kids.length
+          const last = kids[end - 1]
+          const height = last.offsetTop + last.offsetHeight - first.offsetTop
+          const screens = Math.max(1, Math.ceil((height - 1) / room))
+          const shift = base + nav + (screens * view - nav - height) / 2 - first.offsetTop
+          if (k === 0) sec.style.paddingTop = `${Math.max(0, shift)}px`
+          else first.style.marginTop = `${shift}px`
+          base += screens * view
+        })
+        sec.style.height = `${base}px`
+      })
+    }
+    layout()
+    const watch = new ResizeObserver(layout)
+    watch.observe(el)
+    window.addEventListener('load', layout)
+    return () => { watch.disconnect(); window.removeEventListener('load', layout) }
+  }, [])
+  // 상단 메뉴는 평소에 숨어 있다. 스크롤하거나 마우스가 화면 위쪽(메뉴 높이)에 오면 나타나고, 1.6초 동안 움직임이 없으면 다시 숨는다.
+  // 마우스가 메뉴 위에 있는 동안에는 숨지 않는다.
+  const navEl = useRef(null)
+  useEffect(() => {
+    const el = scroller.current
+    const nav = navEl.current
+    let timer = 0
+    let over = false
+    const hide = () => { if (!over) nav.classList.remove('is-shown') }
+    const show = () => {
+      nav.classList.add('is-shown')
+      clearTimeout(timer)
+      timer = setTimeout(hide, 1600)
+    }
+    const onMove = (e) => {
+      const was = over
+      over = e.clientY <= nav.parentElement.getBoundingClientRect().bottom
+      if (over || was) show()
+    }
+    const onLeave = () => { over = false; show() }
+    el.addEventListener('scroll', show, { passive: true })
+    el.addEventListener('mousemove', onMove, { passive: true })
+    el.addEventListener('mouseleave', onLeave)
+    return () => {
+      clearTimeout(timer)
+      el.removeEventListener('scroll', show)
+      el.removeEventListener('mousemove', onMove)
+      el.removeEventListener('mouseleave', onLeave)
+    }
+  }, [])
+  // Enter로 시작한다. Space와 PageDown은 다음 화면으로, Shift+Space와 PageUp은 이전 화면으로 간다. 방향키는 조금씩 움직인다.
+  // 구획이 화면 높이의 배수로 맞춰져 있어, 한 화면씩 움직이면 늘 장면의 머리에 멈춘다.
   const aim = useRef(null)
   useEffect(() => {
     const el = scroller.current
-    const topOf = (node) => { let top = 0; for (let n = node; n && n !== el; n = n.offsetParent) top += n.offsetTop; return top }
     const step = (dir) => {
       const view = el.clientHeight
       const max = el.scrollHeight - view
       const cur = aim.current ?? el.scrollTop
-      const blocks = [...el.querySelectorAll(STOPS)].map((node) => {
-        const top = topOf(node)
-        return { top: Math.max(0, top - (node.parentElement === el ? 0 : STOP_LEAD)), bottom: top + node.offsetHeight }
-      }).sort((a, b) => a.top - b.top)
-      let to
-      if (dir > 0) {
-        const next = blocks.find((b) => b.top > cur + 8 && b.bottom > cur + view + 8)
-        const gap = Math.min(next ? next.top : max, max) - cur
-        to = gap > 0 ? cur + gap / Math.ceil(gap / view) : cur
-      } else {
-        const prev = blocks.filter((b) => b.top < cur - 8).pop()
-        const gap = cur - (prev ? prev.top : 0)
-        to = gap > 0 ? cur - gap / Math.ceil(gap / view) : cur
-      }
+      const to = Math.min(max, Math.max(0, (Math.round(cur / view) + dir) * view))
       aim.current = to
       el.scrollTo({ top: to, behavior: 'smooth' })
     }
-    // 이동 중에 다시 누르면 도착할 자리를 기준으로 다음 정지점을 잡는다. 이동이 끝나거나 직접 스크롤하면 기준을 버린다.
+    // 이동 중에 다시 누르면 도착할 자리를 기준으로 다음 화면을 잡는다. 이동이 끝나거나 직접 스크롤하면 기준을 버린다.
     const release = () => { aim.current = null }
     const onKey = (e) => {
       if (e.repeat && e.code !== 'ArrowDown' && e.code !== 'ArrowUp') return
@@ -219,7 +262,7 @@ export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, 
   return (
     <div className="why" ref={scroller}>
       <div className="why-nav-track">
-        <nav className="why-nav">
+        <nav className="why-nav" ref={navEl}>
           <div className="why-menu">
             <button className="why-sound" onClick={onMute}>{muted ? 'Sound Off' : 'Sound On'}</button>
           </div>
@@ -239,7 +282,7 @@ export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, 
         <div className="why-title">
           <div>
             <h1>Human Quotient</h1>
-            <p>AI가 나를 닮아 갈수록, 인간다움은 무엇으로 남을까?</p>
+            <p>AI가 나를 닮아갈수록, 인간다움은 무엇으로 남을까?</p>
           </div>
           <button className="why-playnow" onClick={start}><img src={img('play-arrow.svg')} alt="" /><span>Play Now</span></button>
         </div>
@@ -248,10 +291,10 @@ export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, 
       {/* Ch.01 */}
       <section className="why-prologue" id="why-overview" data-rv="h2, .why-prologue-body > *">
         <div className="why-prologue-head">
-          <h2>AI가 나보다 나를 더 잘 알게 된다면?</h2>
+          <h2>‘AI가 재현한 나’를 나라고 할 수 있을까?</h2>
         </div>
         <div className="why-prologue-body">
-          <p>취향을 정확히 읽어내고, 말투와 행동을 자연스럽게 모방하며, 지나온 기억마저 고스란히 이어받는 AI. 기술이 발전할수록 AI는 단순히 인간을 보조하는<br />존재를 넘어, 한 사람의 정체성과 삶을 정교하게 재현하는 존재로 나아가고 있다. 나보다 나를 더 잘 이해하는 듯한 존재, 나의 기억과 취향을 공유하고 나와 구별하기 어려울 만큼 닮아 있는 존재가 눈앞에 나타나고 있다.</p>
+          <p>취향을 읽어내고 말투와 행동을 모방하며, 축적된 기억까지 학습하는 AI. 기술이 발전하면서 AI는 단순한 보조 도구를 넘어 한 사람의 정체성과<br />삶을 닮아가는 존재가 되고 있다. 나의 기억과 취향을 공유하고, 때로는 나보다 나를 더 잘 이해하는 듯한 존재가 눈앞에 나타나고 있다.</p>
           <strong>나와 똑같은 존재는 과연 또 다른 ‘나’가 될 수 있을까?</strong>
         </div>
       </section>
@@ -260,8 +303,8 @@ export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, 
       {/* Ch.02 */}
       <section className="why-cases">
         <div className="why-cases-intro" data-rv="">
-          <h2>나를 닮은 존재에 대한 오래된 상상</h2>
-          <p>영화와 문학은 오래전부터 나와 똑같은 존재가 만들어진다면 어떤 일이 벌어질지 상상해 왔다. 몸과 기억은 물론, 행동과 성격까지 닮은 또 다른 나. 복제된 존재를 둘러싼 상상은 인간의 정체성과 고유성에 대한 질문으로 이어져 왔다.</p>
+          <h2>나를 닮은 존재에 대한 계속된 상상</h2>
+          <p>영화와 문학은 오래전부터 자신과 똑같은 존재가 만들어진다면 어떤 일이 벌어질지 상상해 왔다.<br />몸과 기억, 행동과 성격까지 닮은 또 다른 나. 이러한 상상은 결국 ‘무엇이 나를 나답게 만드는가’라는 정체성의 질문으로 이어져 왔다.</p>
         </div>
         <div className="why-cases-row" data-rv="">
           {FILM_CASES.map(([src, title]) => (
@@ -274,7 +317,7 @@ export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, 
         <div className="why-case-twins" data-rv="">
           <div>
             <h2>또 다른 나와 마주하는 시대</h2>
-            <p>링크드인 공동 창업자 리드 호프먼의 AI 트윈 사례는 이러한 상상이 새로운 국면에 접어들었음을<br />보여준다. 그는 20여 년간 축적한 자신의 글과 강연, 팟캐스트를 바탕으로 자신을 닮은 AI 트윈을<br />만들고, 이를 통해 또 다른 자신과 직접 대화를 나누었다. 개인의 말과 생각, 지식과 관점을 학습한<br />AI가 독립적인 대화의 상대가 되는 시대가 열린 것이다.</p>
+            <p>이제 그 상상은 현실의 사례로 이어지고 있다. 링크드인 공동 창업자 리드 호프먼은 20여 년간 축적한<br />글과 강연, 팟캐스트를 바탕으로 자신을 닮은 AI 트윈을 만들었다. 자신의 생각과 관점을 학습한 AI와<br />직접 대화를 나누며, 또 다른 자신을 대화의 상대로 마주한 것이다.</p>
           </div>
           {[['reid-ai.png', 'Reid AI'], ['reid-hoffman.png', 'Reid Hoffman']].map(([src, name]) => (
             <figure key={name}>
@@ -286,8 +329,8 @@ export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, 
       </section>
 
       <section className="why-research why-research-philosophy">
-        <ResearchIntro title={<>도래한 AI 시대,<br /> 나를 정의하는 새로운 기준이 필요하다</>}>
-          AI가 인간의 기억과 사고방식까지 닮아가는 시대, 인간과 인간을 닮은 존재 사이의 경계는 점점 모호해지고 있다. 기억이 같고 성격이 닮았다는 이유만으로 같은 사람이라고 할 수 있을까. 혹은 몸과 의식이 다르다는 이유만으로 완전히 다른 존재라고<br />구분할 수 있을까. 철학자들은 기억과 의식, 신체 등 서로 다른 관점에서 인간의 정체성을 탐구해 왔다.
+        <ResearchIntro title="AI 시대, ‘나’를 정의하는 기준은 무엇인가?">
+          AI가 인간의 기억과 사고방식까지 닮아가는 시대, 인간과 인간을 닮은 존재를 가르는 기준은 무엇일까?<br />기억과 성격이 이어진다면 같은 사람일까? 반대로 몸과 의식이 다르다면 완전히 다른 존재일까?<br />철학자들은 기억, 의식, 신체 등 서로 다른 관점에서 인간의 정체성을 논의해 왔다.
         </ResearchIntro>
         <div ref={philosophy} className="why-philosophy-grid">
           {['YES', 'NO'].map((side, index) => (
@@ -305,8 +348,8 @@ export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, 
       </section>
 
       <section className="why-research why-research-survey">
-        <ResearchIntro eyebrow="Interview" title={<>여러 의견에도 불구하고, 대다수의 사람들은<br /> AI를 나와 같은 존재로 보지 않는다</>}>
-          대다수의 응답자는 AI가 아무리 인간과 닮고 비슷하게 행동하더라도, 인간을 대체할 수 없는 도구적 존재에<br />머무른다고 생각했다. 그 이유로는 감정, 존엄성, 고유성 등 인간과 AI를 구분 짓는 다양한 기준이 언급되었다.
+        <ResearchIntro eyebrow="Interview" title="그렇다면 사람들은 AI를 어떻게 바라볼까?">
+          67명의 응답자 가운데 다수는 AI가 아무리 인간과 닮고 비슷하게 행동하더라도, 인간과 같은 존재라기보다<br />도구적 존재로 인식했다. 그 이유로는 감정, 존엄성, 고유성 등 인간과 AI를 구분 짓는 여러 기준이 언급되었다.
         </ResearchIntro>
         <div className="why-survey-results" data-rv="">
           <div className="why-survey-total">
@@ -329,8 +372,9 @@ export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, 
           </div>
         </div>
         <div className="why-humanity" data-rv="">
-          <p>이러한 응답을 바탕으로 사람들이 생각하는 ‘인간성’의 모습을 여섯 가지로 정리했다.</p>
-          <h3>그런데.. 정말 이게 인간성일까?</h3>
+          <span className="why-humanity-eyebrow">Hypothesis</span>
+          <p className="why-humanity-question">AI로 재현된 존재를 우리는 어디까지 ‘그 사람’이라고 인정하는가?</p>
+          <h3>인간과 AI는 다르다.</h3>
           <div className="why-humanity-equation">
             <div className="why-humanity-words" aria-label="감정, 변덕, 고유성, 직접 경험, 존엄성, 유일성">
               <span className="why-humanity-bracket" aria-hidden="true">[</span>
@@ -345,12 +389,14 @@ export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, 
             </div>
             <b>=</b><strong>인간성</strong>
           </div>
+          <p>사람들이 생각하는 ‘인간다움’을 여섯 가지로 정리했다.</p>
+          <h3>그런데, 정말 이것이 인간성일까?</h3>
         </div>
       </section>
 
       <section className="why-research why-research-evidence">
-        <ResearchIntro title={<>인간의 전유물이라 여겨졌던 것들이<br /> AI에 의해 재현된다면?</>}>
-          사람들이 인간만의 영역이라고 여겼던 생각하는 능력과 감정까지. 인간다움의 일부는 이제 AI에 의해 재현되고 있다.<br />관련 연구에서도 AI가 인간과 유사한 능력을 보인다는 결과가 잇따르고 있다. 그러나 능력이 닮았다고 해서 같은 존재로<br />받아들여지는 것은 아니다. 그렇다면 사람들은 여전히 AI와 인간 사이에 어떤 차이가 있다고 생각하는 것일까?
+        <ResearchIntro title="인간의 전유물이라 여겼던 것들이 AI에 의해 재현되고 있다.">
+          생각하는 능력과 감정은 오랫동안 인간만의 영역으로 여겨졌다.<br />하지만 최근 연구에서는 AI가 언어를 다루고, 감정 개념에 대응하는 내부 패턴을 형성한다는 사실이 드러났다.<br />이것이 AI가 인간처럼 생각하거나 감정을 느낀다는 뜻은 아니다. 다만 인간만의 것이라 여겼던 영역의 경계가 흔들리고 있다.
         </ResearchIntro>
         <div ref={researchArticles} className="why-research-articles">
           {RESEARCH_ARTICLES.map(([photo, source, headline, description]) => (
@@ -366,17 +412,22 @@ export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, 
 
       <section ref={kronos} className="why-kronos why-research-kronos">
         <img src={img('kronos.jpg')} alt="" loading="lazy" />
-        <div ref={kronosCopy} className="why-kronos-copy">
-          <h2>인간성은 인간의 지위를 지키기 위해<br /> 인간이 정한 경계선이 되었다</h2>
-          <p>자신의 지위를 지키기 위해 자식마저 삼켰던 크로노스. 어쩌면 인간 역시 AI와의 차이를 증명하고, 인간만의 자리를 지키기 위해 ‘인간성’이라는 경계를 만들어낸 것은 아닐까?</p>
+        <div className="why-kronos-fade" />
+        <header className="why-kronos-ask" data-rv="">
+          <span>Interview</span>
+          <h2>AI와 구별되는 인간적인, 인간만의 가치가 있을까?</h2>
+        </header>
+        <div ref={kronosCopy} className="why-kronos-copy" data-rv="">
+          <h2>인간성은 인간이 자신의 지위를 지키기 위해 그어온 경계일지도 모른다.</h2>
+          <p>자신의 지위를 지키기 위해 자식마저 삼켰던 크로노스. 어쩌면 인간 역시 AI와의 차이를 증명하고,<br />인간만의 자리를 지키기 위해 ‘인간성’이라는 경계를 만들어낸 것은 아닐까?</p>
         </div>
       </section>
 
       <section ref={notes} className="why-research-notes">
         <div className="why-note-panels" data-rv="">
           <article>
-            <h3>AI가 늘수록 줄어드는 ‘인간다움’</h3>
-            <p>AI가 잘하게 된 능력은, ‘인간다움’의 목록에서 조용히 빠졌다.</p>
+            <h3>AI가 발전할수록 줄어드는 ‘인간다움’</h3>
+            <p>AI가 해낼 수 있게 된 능력은 어느새 인간다움의 기준에서 하나씩 제외되었다.</p>
             <div className="why-ability-groups">
               {[['AI도 하게 된 것', '지능', '언어', '창의'], ['인간의 것으로 남은 것', '성격', '도덕', '관계']].map(([label, ...words]) => (
                 <div key={label}><p>{label}</p><ul>{words.map(word => <li key={word}>{word}</li>)}</ul></div>
@@ -385,8 +436,8 @@ export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, 
             <cite>Santoro &amp; Monin, Journal of Experimental Social Psychology, 2023</cite>
           </article>
           <article>
-            <h3>사람과 닮을수록 커지는 위협</h3>
-            <p>사람을 닮을수록, ‘인간의 고유함’을 빼앗길 것 같은 불안도 커졌다.</p>
+            <h3>AI가 인간을 닮을수록 커지는 위협감</h3>
+            <p>로봇의 외형이 인간과 가까워질수록, 인간만의 고유성이 위협받는다고 느꼈다.</p>
             <div className="why-threat-chart" aria-label="기계형 로봇에서 안드로이드로 갈수록 위협 증가">
               {['기계형 로봇', '휴머노이드', '안드로이드'].map((label, index) => (
                 <div key={label} style={{ '--bar-index': index }}><i /><span>{label}</span></div>
@@ -395,30 +446,25 @@ export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, 
             <cite>Ferrari, Paladino &amp; Jetten, International Journal of Social Robotics, 2016</cite>
           </article>
         </div>
-        <p data-rv="self">AI가 다가설 때마다, 인간성의 경계는 한 걸음씩 물러나고 있다</p>
+        <p data-rv="self">AI가 인간에 가까워질수록, 인간성의 경계도 그에 맞춰 다시 그어지고 있다.</p>
       </section>
 
       <section className="why-mirror why-research-mirror">
         <img src={img('research-mirror.png')} alt="" loading="lazy" />
         <div className="why-mirror-shade" />
         <div className="why-mirror-copy" data-rv="">
-          <p>AI 시대의 오인이란?</p>
-          <h2>AI가 재현한 ‘나’를 마주하며<br /> 그와 구별되는 인간성을 다시 정의하는 과정이다.</h2>
+          <p>AI 시대의 인간다움이란?</p>
+          <h2>AI가 재현한 ‘나’를 마주하며, 무엇이 인간을<br />인간답게 만드는지 다시 묻는 과정이다.</h2>
           <span className="why-mirror-dots" aria-hidden="true"><i /><i /><i /></span>
-          <p>인간성은 AI가 할 수 없는 무엇이 아니라,<br /> 살아가기 위해 필요한 선택과 지향, 그리고 이해다.</p>
+          <p>인간성은 AI가 할 수 있는지 없는지로 결정되지 않는다. 무엇을 선택하고,<br />무엇을 중요하게 여기며, 서로를 어떻게 이해하고 살아가는지에 관한 문제다.</p>
         </div>
       </section>
 
-      <section className="why-portfolio-world" id="why-worldbuilding" data-rv="h2, :scope > p, dl > div">
+      <section className="why-portfolio-world" id="why-worldbuilding" data-rv="h2, :scope > p">
         <div className="why-prologue-head">
             <h2>인간다움이 점수로 매겨지는 도시</h2>
         </div>
-        <p>2045년, ‘인간다움’마저 숫자로 증명해야 하는 도시. 모든 시민이 지표 HQ와 측정 기기 ‘휴미터’의 기준 아래 살아갑니다.<br />인터랙티브 스토리 필름 〈Human Quotient〉는 이 세계의 일상을 직접 경험하고 선택하게 만듭니다.</p>
-        <dl>
-          <div><dt>Format</dt><dd>Interactive Story Film</dd></div>
-          <div><dt>Period</dt><dd>2026. 09 – 2026. 11</dd></div>
-          <div><dt>Director</dt><dd>정아린, 권지민, 이민석, 윤유빈, 조효진</dd></div>
-        </dl>
+        <p>2035년, ‘인간다움’마저 숫자로 증명해야 하는 도시. 시민들은 인간다움의 지표 HQ와 이를 측정하는 기기 ‘휴미터’의 기준 아래<br />살아간다. 인터랙티브 스토리 필름 〈Human Quotient〉는 이 세계의 일상 속으로 들어가 직접 선택하고 경험하도록 한다.</p>
       </section>
       <div ref={trailer} className="why-trailer">
         <video src={`${BASE}opening/prologue.mp4`} muted playsInline preload="auto" aria-hidden="true" />
@@ -428,7 +474,7 @@ export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, 
         <div className="why-prologue-head">
             <h2>당신은 어떤 사람이 되고 싶나요?</h2>
         </div>
-        <p>AI를 받아들일 것인가, HQ를 믿을 것인가. 이야기가 흐르는 동안 관객은 끊임없이 엇갈리는 두 기준 앞에 서게 됩니다.<br />매 순간 내린 작은 판단들이 쌓여 전혀 다른 방향의 서사를 만들고, 그 끝에서 네 가지 결말과 마주하게 됩니다.</p>
+        <p>AI를 인간과 동등한 존재로 받아들일 것인가, HQ가 정한 인간다움의 기준을 따를 것인가.<br />관객은 이야기 속에서 서로 충돌하는 두 기준 사이에서 선택을 거듭한다.<br />그 선택들이 쌓여 서사의 방향을 바꾸고, 마지막에는 네 가지 결말 중 하나와 마주하게 된다.</p>
       </section>
       <div className="why-ending-accordion" aria-label="네 가지 결말" data-rv="">
         {ENDINGS.map(([src, no, axis, name, body], index) => (

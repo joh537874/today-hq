@@ -542,7 +542,8 @@ function OpeningVideo({ beat, dispatch, muted, coverExiting }) {
   })
   return (
     <div className={`opening${beat.src === "opening/prologue.mp4" ? " prologue" : ""}${enteredFromCover.current ? " from-cover" : ""}`} onClick={next}>
-      <video ref={ref} src={`${BASE}${beat.src}${enteredFromCover.current ? "#t=0.32" : ""}`} poster={enteredFromCover.current ? `${BASE}opening/prologue-preview.jpg` : undefined} playsInline preload="auto" muted={muted} onEnded={next} />
+      {/* 오프닝 영상은 검은 화면 1.6초로 시작해 흐림에서 풀리며 들어온다(2026-12-01 2차 교체). 표지가 흐려지며 사라지는 1.8초와 맞물리므로 처음부터 그대로 튼다. */}
+      <video ref={ref} src={`${BASE}${beat.src}`} playsInline preload="auto" muted={muted} onEnded={next} />
       {/* 자막 뒤 딤(오프닝 영상만). 밝은 배경 구간에서는 깔지 않는다. */}
       {cues && beat.src === 'opening/prologue.mp4' && <div className={`video-dim${c && !dark ? ' on' : ''}`} />}
       {c && (
