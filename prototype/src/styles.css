@@ -2059,22 +2059,11 @@ button.wb-node.on { scale: 1.2; z-index: 1; }
 /* 인사이트 카드: 줄바꿈을 글에 적힌 자리로 고정한다(카드가 작아질 때 줄이 다시 나뉘지 않게) */
 .deck-insights h2, .deck-insights p { white-space: nowrap; }
 
-/* ───────── 랜딩 인터랙션(손맛). 기존 등장 연출 위에 얹는다. 값은 Landing.jsx가 CSS 변수로 넘긴다:
-   --mx·--my 커서 위치(-1~1, 부드럽게 따라옴) · --hero-p 히어로를 지나간 정도(0~1)
-   --tx·--ty 자석 버튼의 끌림 */
+/* ───────── 랜딩 인터랙션(손맛). 기존 등장 연출 위에 얹는다: 설문 점의 반응, 거울 구획 세 점의 숨, 커서 확대. */
 .cursor.hot { scale: 1.75; }
 .cursor { transition: scale 0.28s cubic-bezier(0.3, 1.4, 0.5, 1); }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* 히어로: 영상의 깊이감은 HeroDepth가 맡는다. 여기서는 제목만 커서를 살짝 따르고, 내려가면 떠오르며 흐려지게 한다. */
-  .why-title { transform: translate3d(calc(var(--mx, 0) * 12px), calc(var(--hero-p, 0) * -140px + var(--my, 0) * 8px), 0); opacity: calc(1 - var(--hero-p, 0) * 1.5); will-change: transform; }
-  .why-hero-grad { opacity: calc(1 + var(--hero-p, 0)); }
-
-  /* 자석 버튼 */
-  .why-trailer-play { translate: calc(-50% + var(--tx, 0px)) calc(-50% + var(--ty, 0px)); transition: translate 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.25), scale 0.3s ease, background-color 0.3s ease; }
-  .why-trailer-play:hover { scale: 1.08; background-color: rgba(255, 255, 255, 0.28); }
-  .why-playnow, .why-btn { translate: var(--tx, 0px) var(--ty, 0px); transition: translate 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.25), scale 0.3s ease, background-color 0.3s ease, color 0.3s ease; }
-
   /* 67명의 점: 닿으면 튀어 오르고 양옆 점이 따라 일렁인다 */
   .why-survey-dots i { transition: scale 0.45s cubic-bezier(0.3, 1.8, 0.5, 1), box-shadow 0.4s ease; }
   .why-survey-dots i:hover { scale: 1.55; box-shadow: 0 0 0 8px rgba(241, 243, 244, 0.08), 0 0 28px rgba(190, 230, 235, 0.5); }

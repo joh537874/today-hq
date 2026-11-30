@@ -149,53 +149,6 @@ export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, 
     groups.forEach((group) => seen.observe(group))
     return () => seen.disconnect()
   }, [])
-  // 손맛. 기존 연출 위에 얹는다: 커서를 따르는 시차, 버튼이 커서 쪽으로 끌리는 자석.
-  // 값은 CSS 변수로만 넘기고 모양은 styles.css(.why 인터랙션)가 정한다. 움직임을 줄이도록 설정한 기기에서는 켜지 않는다.
-  useEffect(() => {
-    const root = scroller.current
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const hero = root.querySelector('.why-hero')
-    let raf = 0
-    const cur = { x: 0, y: 0 }, aim = { x: 0, y: 0 }
-    let magnet = null
-    const unit = () => root.getBoundingClientRect().width / root.offsetWidth   // 무대 배율(화면 px → 1920 기준 px)
-    const frame = () => {
-      cur.x += (aim.x - cur.x) * 0.08
-      cur.y += (aim.y - cur.y) * 0.08
-      root.style.setProperty('--mx', cur.x.toFixed(4))
-      root.style.setProperty('--my', cur.y.toFixed(4))
-      raf = Math.abs(aim.x - cur.x) + Math.abs(aim.y - cur.y) > 0.0005 ? requestAnimationFrame(frame) : 0
-    }
-    const release = (el) => { if (el) { el.style.removeProperty('--tx'); el.style.removeProperty('--ty') } }
-    const onMove = (e) => {
-      const b = root.getBoundingClientRect(), k = unit()
-      aim.x = ((e.clientX - b.left) / b.width) * 2 - 1
-      aim.y = ((e.clientY - b.top) / b.height) * 2 - 1
-      if (!raf) raf = requestAnimationFrame(frame)
-      // 자석: 버튼 안에서 커서 쪽으로 조금 끌려온다
-      const m = e.target.closest?.('.why-playnow, .why-btn, .why-trailer-play')
-      if (m !== magnet) { release(magnet); magnet = m }
-      if (m) {
-        const r = m.getBoundingClientRect()
-        m.style.setProperty('--tx', `${((e.clientX - (r.left + r.width / 2)) / k) * 0.28}px`)
-        m.style.setProperty('--ty', `${((e.clientY - (r.top + r.height / 2)) / k) * 0.36}px`)
-      }
-    }
-    const onLeave = () => { aim.x = 0; aim.y = 0; if (!raf) raf = requestAnimationFrame(frame); release(magnet); magnet = null }
-    const onScroll = () => {
-      root.style.setProperty('--hero-p', Math.min(1, root.scrollTop / Math.max(1, hero.offsetHeight)).toFixed(4))
-    }
-    onScroll()
-    root.addEventListener('pointermove', onMove)
-    root.addEventListener('pointerleave', onLeave)
-    root.addEventListener('scroll', onScroll, { passive: true })
-    return () => {
-      cancelAnimationFrame(raf)
-      root.removeEventListener('pointermove', onMove)
-      root.removeEventListener('pointerleave', onLeave)
-      root.removeEventListener('scroll', onScroll)
-    }
-  }, [])
   const [activeEnding, setActiveEnding] = useState(null)
   useEffect(() => {
     const cover = new Image()
