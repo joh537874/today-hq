@@ -145,6 +145,55 @@ export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, 
     groups.forEach((group) => seen.observe(group))
     return () => seen.disconnect()
   }, [])
+  // 손맛. 기존 연출 위에 얹는다: 커서를 따르는 시차, 버튼이 커서 쪽으로 끌리는 자석, 읽은 만큼 차는 선.
+  // 값은 CSS 변수로만 넘기고 모양은 styles.css(.why 인터랙션)가 정한다. 움직임을 줄이도록 설정한 기기에서는 켜지 않는다.
+  useEffect(() => {
+    const root = scroller.current
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const hero = root.querySelector('.why-hero')
+    let raf = 0
+    const cur = { x: 0, y: 0 }, aim = { x: 0, y: 0 }
+    let magnet = null
+    const unit = () => root.getBoundingClientRect().width / root.offsetWidth   // 무대 배율(화면 px → 1920 기준 px)
+    const frame = () => {
+      cur.x += (aim.x - cur.x) * 0.08
+      cur.y += (aim.y - cur.y) * 0.08
+      root.style.setProperty('--mx', cur.x.toFixed(4))
+      root.style.setProperty('--my', cur.y.toFixed(4))
+      raf = Math.abs(aim.x - cur.x) + Math.abs(aim.y - cur.y) > 0.0005 ? requestAnimationFrame(frame) : 0
+    }
+    const release = (el) => { if (el) { el.style.removeProperty('--tx'); el.style.removeProperty('--ty') } }
+    const onMove = (e) => {
+      const b = root.getBoundingClientRect(), k = unit()
+      aim.x = ((e.clientX - b.left) / b.width) * 2 - 1
+      aim.y = ((e.clientY - b.top) / b.height) * 2 - 1
+      if (!raf) raf = requestAnimationFrame(frame)
+      // 자석: 버튼 안에서 커서 쪽으로 조금 끌려온다
+      const m = e.target.closest?.('.why-playnow, .why-btn, .why-trailer-play')
+      if (m !== magnet) { release(magnet); magnet = m }
+      if (m) {
+        const r = m.getBoundingClientRect()
+        m.style.setProperty('--tx', `${((e.clientX - (r.left + r.width / 2)) / k) * 0.28}px`)
+        m.style.setProperty('--ty', `${((e.clientY - (r.top + r.height / 2)) / k) * 0.36}px`)
+      }
+    }
+    const onLeave = () => { aim.x = 0; aim.y = 0; if (!raf) raf = requestAnimationFrame(frame); release(magnet); magnet = null }
+    const onScroll = () => {
+      const max = root.scrollHeight - root.clientHeight
+      root.style.setProperty('--scroll', (max > 0 ? root.scrollTop / max : 0).toFixed(4))
+      root.style.setProperty('--hero-p', Math.min(1, root.scrollTop / Math.max(1, hero.offsetHeight)).toFixed(4))
+    }
+    onScroll()
+    root.addEventListener('pointermove', onMove)
+    root.addEventListener('pointerleave', onLeave)
+    root.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      cancelAnimationFrame(raf)
+      root.removeEventListener('pointermove', onMove)
+      root.removeEventListener('pointerleave', onLeave)
+      root.removeEventListener('scroll', onScroll)
+    }
+  }, [])
   const [activeEnding, setActiveEnding] = useState(null)
   useEffect(() => {
     const cover = new Image()
@@ -165,7 +214,7 @@ export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, 
       // 위에 붙어 다니는 메뉴가 가리는 높이. 글 묶음은 메뉴 아래의 남은 높이(room) 안에서 가운데에 놓는다.
       const nav = el.querySelector('.why-nav-track')?.offsetHeight ?? 0
       const room = view - nav
-      el.querySelectorAll(':scope > :not(.why-nav-track, .ft)').forEach((sec) => {
+      el.querySelectorAll(':scope > :not(.why-nav-track, .why-progress, .ft)').forEach((sec) => {
         if (sec.matches(SCENE_FILL)) return sec.classList.add('why-scene-fill')
         const kids = [...sec.children].filter((kid) => getComputedStyle(kid).position !== 'absolute')
         Object.assign(sec.style, { paddingTop: '0px', paddingBottom: '0px', minHeight: '0px', height: 'auto' })
@@ -292,6 +341,8 @@ export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, 
   })
   return (
     <div className="why" ref={scroller}>
+      {/* 읽은 만큼 차오르는 얇은 선 */}
+      <div className="why-progress" aria-hidden="true"><i /></div>
       <div className="why-nav-track">
         <nav className="why-nav" ref={navEl}>
           <div className="why-menu">
@@ -329,7 +380,8 @@ export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, 
               <h2>‘AI가 재현한 나’를 나라고 할 수 있을까?</h2>
             </div>
             <div className="why-prologue-body">
-              <p>취향을 읽어내고 말투와 행동을 모방하며, 축적된 기억까지 학습하는 AI. 기술이 발전하면서 AI는 단순한 보조 도구를 넘어 한 사람의 정체성과<br />삶을 닮아가는 존재가 되고 있다. 나의 기억과 취향을 공유하고, 때로는 나보다 나를 더 잘 이해하는 듯한 존재가 눈앞에 나타나고 있다.</p>
+              {/* 가운데 정렬(Figma 3497:3660). 줄바꿈도 Figma의 네 줄을 따른다. */}
+              <p>취향을 읽어내고 말투와 행동을 모방하며, 축적된 기억까지 학습하는 AI.<br />기술이 발전하면서 AI는 단순한 보조 도구를 넘어 한 사람의 정체성과<br />삶을 닮아가는 존재가 되고 있다. 나의 기억과 취향을 공유하고,<br />때로는 나보다 나를 더 잘 이해하는 듯한 존재가 눈앞에 나타나고 있다.</p>
               <strong>나와 똑같은 존재는 과연 또 다른 ‘나’가 될 수 있을까?</strong>
             </div>
           </div>
@@ -369,7 +421,7 @@ export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, 
           AI가 인간의 기억과 사고방식까지 닮아가는 시대, 인간과 인간을 닮은 존재를 가르는 기준은 무엇일까?<br />기억과 성격이 이어진다면 같은 사람일까? 반대로 몸과 의식이 다르다면 완전히 다른 존재일까?<br />철학자들은 기억, 의식, 신체 등 서로 다른 관점에서 인간의 정체성을 논의해 왔다.
         </ResearchIntro>
         <div ref={philosophy} className="why-philosophy-grid">
-          {['YES', 'NO'].map((side, index) => (
+          {['AI를 나라고 볼 수 있다', 'AI를 나라고 볼 수 없다'].map((side, index) => (
             <div key={side}>
               <h3>{side}</h3>
               {PHILOSOPHERS.slice(index * 2, index * 2 + 2).map(([portrait, name, quote]) => (
@@ -384,7 +436,7 @@ export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, 
       </section>
 
       <section className="why-research why-research-survey">
-        <ResearchIntro eyebrow="Interview" title="그렇다면 사람들은 AI를 어떻게 바라볼까?">
+        <ResearchIntro eyebrow="Interview" title="사람들은 AI를 어떻게 바라볼까?">
           67명의 응답자 가운데 다수는 AI가 아무리 인간과 닮고 비슷하게 행동하더라도, 인간과 같은 존재라기보다<br />도구적 존재로 인식했다. 그 이유로는 감정, 존엄성, 고유성 등 인간과 AI를 구분 짓는 여러 기준이 언급되었다.
         </ResearchIntro>
         <div className="why-survey-results" data-rv="">
@@ -450,7 +502,7 @@ export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, 
         <img src={img('kronos.jpg')} alt="" loading="lazy" />
         <div className="why-kronos-fade" />
         <header className="why-kronos-ask" data-rv="">
-          <span>Interview</span>
+          <span>Question</span>
           <h2>AI와 구별되는 인간적인, 인간만의 가치가 있을까?</h2>
         </header>
         <div ref={kronosCopy} className="why-kronos-copy" data-rv="">
@@ -489,8 +541,8 @@ export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, 
         <img src={img('research-mirror.png')} alt="" loading="lazy" />
         <div className="why-mirror-shade" />
         <div className="why-mirror-copy" data-rv="">
-          <p>AI 시대의 인간다움이란?</p>
-          <h2>AI가 재현한 ‘나’를 마주하며, 무엇이 인간을<br />인간답게 만드는지 다시 묻는 과정이다.</h2>
+          <p>결국은 다시,</p>
+          <h2>AI시대의 인간다움이란 무엇일까?</h2>
           <span className="why-mirror-dots" aria-hidden="true"><i /><i /><i /></span>
           <p>인간성은 AI가 할 수 있는지 없는지로 결정되지 않는다. 무엇을 선택하고,<br />무엇을 중요하게 여기며, 서로를 어떻게 이해하고 살아가는지에 관한 문제다.</p>
         </div>

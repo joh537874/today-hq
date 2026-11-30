@@ -1570,8 +1570,11 @@ function Cards({ state, dispatch }) {
 function Cursor({ scale, minX = 0 }) {
   const [pos, setPos] = useState(null)
   const [down, setDown] = useState(false)
+  const [hot, setHot] = useState(false)
   useEffect(() => {
-    const move = (e) => setPos({ x: e.clientX, y: e.clientY })
+    // 랜딩에서 누를 수 있는 것 위에 오면 커서가 커진다(hot).
+    const HOT = '.why button, .why a, .why-survey-dots i'
+    const move = (e) => { setPos({ x: e.clientX, y: e.clientY }); setHot(!!e.target.closest?.(HOT)) }
     const leave = () => setPos(null)
     const press = () => setDown(true)
     const release = () => setDown(false)
@@ -1590,7 +1593,7 @@ function Cursor({ scale, minX = 0 }) {
   const size = 58 * scale // SVG 82px 기준 원 58px → 표시 원 약 41px
   return (
     <img
-      className={`cursor ${down ? 'down' : ''}`}
+      className={`cursor ${down ? 'down' : ''} ${hot ? 'hot' : ''}`}
       src={`${BASE}ui/cursor.svg`}
       alt=""
       width="82"
