@@ -10,57 +10,36 @@ const PLAY_NOW_TITLE_MS = 2500
 // 표지 영상 재생 속도. 1이 원래 속도이며, 0.6이면 한 번 왕복에 약 20초가 걸린다.
 const TITLE_RATE = 0.6
 
-// 챕터 머리. left는 글 묶음의 왼쪽 여백, w는 글 묶음의 너비, h는 머리 영역의 높이(Figma의 row).
-function Head({ eyebrow, title, body, meta = [], left = 0, w = 1360, h = 501, dark }) {
+function ResearchIntro({ title, children }) {
   return (
-    <div className="why-head">
-      <div className="why-rule" />
-      <div className="why-row" style={{ height: h, paddingLeft: left }}>
-        <div className="why-text" style={{ width: w }}>
-          <p className="why-eyebrow">{eyebrow}</p>
-          <h2>{title}</h2>
-          <p className="why-body">{body}</p>
-          <div className="why-meta">
-            {meta.map(([k, v]) => (
-              <div key={k}><span>{k}</span><p>{v}</p></div>
-            ))}
-          </div>
-        </div>
+    <header className="why-research-intro">
+      <div className="why-prologue-head">
+        <span>Research</span>
+        <h2>{title}</h2>
       </div>
-    </div>
+      <p>{children}</p>
+    </header>
   )
 }
 
-const YES = 'YES — ‘나’로 볼 수 있다'
-const NO = 'NO — ‘나’로 볼 수 없다'
-const POSITIONS = [
-  ['parfit.jpg', YES, '데릭 파핏', '심리적 연속성', '기억과 성격의 연속성이 이어진다면, 그 또한 나다.', 'Reasons and Persons, 1984'],
-  ['chalmers.jpg', YES, '데이비드 채머스', '마음 업로딩', '뇌의 구조를 온전히 옮긴다면, 의식 또한 이어진다.', 'The Singularity, 2010'],
-  ['searle.jpg', NO, '존 설', '중국어 방 논증', '이해 없이 기호를 다루는 것은 흉내에 불과하다.', 'Minds, Brains, and Programs, 1980'],
-  ['olson.jpg', NO, '에릭 올슨', '동물주의', '인간은 기억의 묶음이 아니라 생물학적 유기체다.', 'The Human Animal, 1997'],
+const FILM_CASES = [
+  ['portfolio-case-1.png', '미키 17 (2025)'],
+  ['portfolio-case-2-featured.png', '짱구는 못말려 로봇아빠의 역습(2014)'],
+  ['portfolio-case-3-featured.png', '블랙 미러: 돌아올게 (2013)'],
 ]
-const TILES = [['67', '총 응답자 (명)'], ['36', '대면 게릴라 인터뷰 (명)'], ['31', '챗봇 인터뷰 (명)']]
-const RANKS = [
-  ['나의 감정이 담기지 않았다', '관계 안에서 오간 감정은 트윈의 것이지, 나의 것이 아니다.'],
-  ['나의 의지와 진심이 담기지 않았다', '내가 선택하지 않은 말과 행동은 나의 진심이 될 수 없다.'],
-  ['관계의 맥락과 상황을 알 수 없다', '나는 그 관계를 바깥에서 전해 들을 뿐, 직접 겪지 않았다.'],
+
+const PHILOSOPHERS = [
+  ['parfit', '데릭 파핏', '기억과 성격의 연속성이\n이어진다면, 그 또한 나다.'],
+  ['chalmers', '데이비드 채머스', '뇌의 구조를 온전히 옮긴다면,\n의식 또한 이어진다.'],
+  ['searle', '존 설', '이해 없이 기호를 다루는 것은\n흉내에 불과하다.'],
+  ['olson', '에릭 올슨', '인간은 기억의 묶음이 아니라\n생물학적 유기체다.'],
 ]
-const WORDS = [['감정', '변덕', '고유성'], ['직접 경험', '존엄성', '유일성']]
-const EVIDENCE = [
-  ['EMPATHY — 공감', '9.8×', '환자 질문 195건에 대한 답변 평가에서 ‘공감적’ 이상으로 평가된 비율은 챗봇 45.1%, 의사 4.6%였다.', 'Ayers et al., JAMA Internal Medicine, 2023'],
-  ['HUMANLIKENESS — 인간다움', '73%', '3자 튜링 테스트에서 GPT-4.5는 73%의 비율로 ‘인간’으로 판정되었다. 실제 인간 참가자보다 높은 수치다.', 'Jones & Bergen, Large Language Models Pass the Turing Test, 2025'],
-  ['CREATIVITY — 창의성', '3 / 3', '세 가지 확산적 사고 과제 모두에서 GPT-4는 인간 참가자 151명보다 더 독창적이고 정교한 응답을 내놓았다.', 'Hubert, Awa & Zabelina, Scientific Reports, 2024'],
-  ['CONSCIOUSNESS — 의식', 'No barrier', '현재의 AI에는 의식이 없다. 그러나 의식의 지표를 충족하는 AI를 만드는 데 명백한 기술적 장벽은 없다.', 'Butlin, Long et al., Consciousness in Artificial Intelligence, 2023'],
+
+const RESEARCH_ARTICLES = [
+  ['harari', 'Yuval Noah Harari, “An Honest Conversation on AI and Humanity”, WEF Annual Meeting Davos, 2026', '단어를 순서대로 놓는 일이라면, AI는 이미 인간을 앞선다.', '2026년 다보스 포럼에서 역사학자 유발 하라리는 인간을 ‘생각하는 존재’로 정의해\n왔기에, 말로 사고하는 능력에서 AI가 앞서는 순간 인간의 정체성이 흔들릴 것이라고 경고했다.'],
+  ['anthropic', 'Anthropic, Emotion Concepts and Their Function in a Large Language Model, 2026', '‘행복’부터 ‘절망’까지, AI 안에서 발견된 171가지 감정의 패턴', 'Anthropic 연구진은 Claude 내부에서 감정 개념에 대응하는 신경 패턴 171가지를\n발견했다. 비슷한 감정일수록 패턴도 닮았으며, 이는 실제 Claude의 선택과 행동에도 영향을 주었다.'],
 ]
-const NOTES = [
-  ['NOTE 7-a — THE AI EFFECT', 'N = 5,111', ['기계가 다가올수록,', '인간의 정의는 좁아진다'], 'AI의 발전에 관한 글을 읽은 참가자들은 성격·도덕·관계처럼 AI와 구별되는 속성을 ‘인간에게 더 본질적인 것’으로 평가했다. 인간다움의 기준이 기계가 갖지 못한 쪽으로 이동한 것이다.', 'Santoro & Monin, Journal of Experimental Social Psychology, 2023'],
-  ['NOTE 7-b — DISTINCTIVENESS THREAT', 'Android', ['닮을수록,', '위협으로 느껴진다'], '인간을 닮은 로봇일수록 ‘인간 고유성’을 위협하는 존재로 인식되었다. 인간의 신체를 완벽히 복제한 안드로이드가 가장 큰 우려를 낳았고, 휴머노이드와 기계형 로봇이 그 뒤를 이었다.', 'Ferrari, Paladino & Jetten, International Journal of Social Robotics, 2016'],
-]
-const ERAS = [
-  ['era-2030.jpg', '2030s', '구분할 수 없는 시대', 'AI가 인간의 지능과 창의성, 판단 능력까지 모방하며 대화 상대가 사람인지조차 확신할 수 없게 된다.'],
-  ['era-2045.jpg', '2045', 'HQ와 휴미터', 'HQ 관리국이 설립되고, 귀에 거는 측정 장치 ‘휴미터’가 HQ를 머리 위에 실시간으로 표시한다. 높은 HQ는 더 많은 기회를 뜻한다.'],
-  ['trailer.jpg', '2069. 3. 14', '크로스오버의 날', '해마다 오르던 AI의 평균 HQ가 마침내 인간을 넘어선다. AI 82, 인간 81. 그렇다면 기준은 누가 정하는가.'],
-]
+
 const ENDINGS = [
   ['zealot.jpg', 'E-01', 'AI 배척 · HQ 맹신', 'The Zealot', 'HQ를 신앙처럼 따르며, AI를 지워야 할 존재로 여기는 사람.'],
   ['insurgent.jpg', 'E-02', 'AI 수용 · HQ 거부', 'The Insurgent', '인간을 규정하는 기준 자체를 무너뜨리려는 사람.'],
@@ -84,6 +63,26 @@ const REFS = [
 
 export default function Landing({ onStart, onSkip, onCommunity, muted, onMute }) {
   const scroller = useRef(null)
+  const survey = useRef(null)
+  useEffect(() => {
+    const viewport = scroller.current
+    const chart = survey.current
+    const update = () => {
+      const bounds = viewport.getBoundingClientRect()
+      const distance = bounds.bottom - chart.getBoundingClientRect().top
+      const progress = Math.min(1, Math.max(0, distance / (bounds.height * 0.65)))
+      chart.style.setProperty('--survey-progress', progress)
+
+    }
+    update()
+    viewport.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update)
+    return () => {
+      viewport.removeEventListener('scroll', update)
+      window.removeEventListener('resize', update)
+    }
+  }, [])
+  const [activeEnding, setActiveEnding] = useState(null)
   useEffect(() => {
     const cover = new Image()
     cover.src = PLAY_NOW_COVER
@@ -121,13 +120,12 @@ export default function Landing({ onStart, onSkip, onCommunity, muted, onMute })
         {/* 상단 메뉴. 히어로를 지나는 동안에는 화면 위에 붙어 있다. */}
         <div className="why-nav-track">
           <nav className="why-nav">
-            {/* 소리 켜기·끄기. 로고 자리(왼쪽)에 메뉴와 같은 글자 모양으로 둔다. */}
             <div className="why-menu">
               <button className="why-sound" onClick={onMute}>{muted ? 'Sound Off' : 'Sound On'}</button>
             </div>
             <div className="why-menu">
               <button onClick={() => go('why-overview')}>Overview</button>
-              <button onClick={() => go('why-characters')}>Characters</button>
+              <button onClick={() => go('why-worldbuilding')}>Worldbuilding</button>
               <button onClick={community}>Community</button>
             </div>
           </nav>
@@ -148,187 +146,198 @@ export default function Landing({ onStart, onSkip, onCommunity, muted, onMute })
           <h2>AI가 나보다 나를 더 잘 알게 된다면?</h2>
         </div>
         <div className="why-prologue-body">
-          <p>
-            취향을 정확히 읽어 내고, 말투와 행동을 자연스럽게 모방하며, 지나온 기억마저 고스란히 이어받는 AI.<br />
-            기술이 발전할수록 AI는 단순히 인간을 보조하는 존재를 넘어, 한 사람의 정체성과 삶을 정교하게 재현하는 존재로<br />
-            나아가고 있다. 나보다 나를 더 잘 이해하는 듯한 존재, 나의 기억과 취향을 공유하고 나와 구별하기 어려울 만큼<br />
-            닮아 있는 존재가  눈앞에 나타난다면 어떨까? 그 존재를 여전히 나와 다른 타인이라고 말할 수 있을까?
-          </p>
+          <p>취향을 정확히 읽어내고, 말투와 행동을 자연스럽게 모방하며, 지나온 기억마저 고스란히 이어받는 AI. 기술이 발전할수록 AI는 단순히 인간을 보조하는<br />존재를 넘어, 한 사람의 정체성과 삶을 정교하게 재현하는 존재로 나아가고 있다. 나보다 나를 더 잘 이해하는 듯한 존재, 나의 기억과 취향을 공유하고 나와 구별하기 어려울 만큼 닮아 있는 존재가 눈앞에 나타나고 있다.</p>
           <strong>나와 똑같은 존재는 과연 또 다른 ‘나’가 될 수 있을까?</strong>
         </div>
       </section>
-      <section className="why-band"><img src={img('band.jpg')} alt="" /></section>
+      <section className="why-band"><img src={img('portfolio-band.png')} alt="" /></section>
 
       {/* Ch.02 */}
       <section className="why-cases">
-        <p>영화와 문학은 오래전부터 나와 똑같은 존재가 만들어진다면 어떤 일이 벌어질지 상상해 왔다. 몸, 기억, 행동, 성격 등.<br />한때는 허구 속 이야기로 여겨졌던 이러한 상상은 이제 현실의 기술을 통해 구체화되고 있다.</p>
+        <div className="why-cases-intro">
+          <h2>나를 닮은 존재에 대한 오래된 상상</h2>
+          <p>영화와 문학은 오래전부터 나와 똑같은 존재가 만들어진다면 어떤 일이 벌어질지 상상해 왔다. 몸과 기억은 물론, 행동과 성격까지 닮은 또 다른 나. 복제된 존재를 둘러싼 상상은 인간의 정체성과 고유성에 대한 질문으로 이어져 왔다.</p>
+        </div>
         <div className="why-cases-row">
-          <div style={{ width: 752 }}><img src={img('case-a.jpg')} alt="" style={{ left: '-7.85%', width: '115.64%' }} /></div>
-          <div style={{ width: 836 }}><img src={img('case-b.jpg')} alt="" /></div>
-          <div style={{ width: 835 }}><img src={img('case-c.jpg')} alt="" /></div>
+          {FILM_CASES.map(([src, title]) => (
+            <div key={src}>
+              <img src={img(src)} alt="" loading="lazy" />
+              <span>{title}</span>
+            </div>
+          ))}
+        </div>
+        <div className="why-case-twins">
+          <div>
+            <h2>또 다른 나와 마주하는 시대</h2>
+            <p>링크드인 공동 창업자 리드 호프먼의 AI 트윈 사례는 이러한 상상이 새로운 국면에 접어들었음을<br />보여준다. 그는 20여 년간 축적한 자신의 글과 강연, 팟캐스트를 바탕으로 자신을 닮은 AI 트윈을<br />만들고, 이를 통해 또 다른 자신과 직접 대화를 나누었다. 개인의 말과 생각, 지식과 관점을 학습한<br />AI가 독립적인 대화의 상대가 되는 시대가 열린 것이다.</p>
+          </div>
+          {[['reid-ai.png', 'Reid AI'], ['reid-hoffman.png', 'Reid Hoffman']].map(([src, name]) => (
+            <figure key={name}>
+              <img src={img(src)} alt="" loading="lazy" />
+              <figcaption>{name}</figcaption>
+            </figure>
+          ))}
         </div>
       </section>
 
-      {/* Ch.03 */}
-      <section className="why-sec light why-philo">
-        <div className="why-philo-head">
-          <span>Research</span>
-          <h2>그럼 ‘나’를 규정짓는 기준?</h2>
-        </div>
-        <div className="why-head">
-          <div className="why-rule" />
-          <div className="why-row" style={{ height: 367 }}>
-            <div className="why-text" style={{ width: 1360 }}>
-              <p className="why-eyebrow">DESK RESEARCH — PHILOSOPHY</p>
-              <p className="why-body">기억과 성격이 이어지면 나라고 할 수 있을까? 뇌를 그대로 옮겨도, 몸이 달라지면 다른 존재일까? 철학자들은 기억, 의식, 몸처럼 서로 다른 기준으로 이 질문에 답해 왔다.</p>
+      <section className="why-research why-research-philosophy">
+        <ResearchIntro title={<>도래한 AI 시대,<br /> 나를 정의하는 새로운 기준이 필요하다</>}>
+          AI가 인간의 기억과 사고방식까지 닮아가는 시대, 인간과 인간을 닮은 존재 사이의 경계는 점점 모호해지고 있다. 기억이 같고 성격이 닮았다는 이유만으로 같은 사람이라고 할 수 있을까. 혹은 몸과 의식이 다르다는 이유만으로 완전히 다른 존재라고<br />구분할 수 있을까. 철학자들은 기억과 의식, 신체 등 서로 다른 관점에서 인간의 정체성을 탐구해 왔다.
+        </ResearchIntro>
+        <div className="why-philosophy-grid">
+          {['YES', 'NO'].map((side, index) => (
+            <div key={side}>
+              <h3>{side}</h3>
+              {PHILOSOPHERS.slice(index * 2, index * 2 + 2).map(([portrait, name, quote]) => (
+                <figure key={name}>
+                  <img src={img(`research-${portrait}.png`)} alt="" loading="lazy" />
+                  <figcaption><strong>{name}</strong><p>{quote}</p></figcaption>
+                </figure>
+              ))}
             </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="why-research why-research-survey">
+        <ResearchIntro title={<>여러 의견에도 불구하고, 대다수의 사람들은<br /> AI를 나와 같은 존재로 보지 않는다</>}>
+          대다수의 응답자는 AI가 아무리 인간과 닮고 비슷하게 행동하더라도, 인간을 대체할 수 없는 도구적 존재에<br />머무른다고 생각했다. 그 이유로는 감정, 존엄성, 고유성 등 인간과 AI를 구분 짓는 다양한 기준이 언급되었다.
+        </ResearchIntro>
+        <div ref={survey} className="why-survey-results">
+          <div className="why-survey-total">
+            <p>총 참여자</p>
+            <strong aria-label="67명">
+              <span className="why-survey-number" aria-hidden="true">
+                {[6, 7].map((digit) => (
+                  <span className="why-survey-digit" key={digit} style={{ '--digit': digit }}>
+                    <span>{Array.from({ length: digit + 1 }, (_, value) => <span key={value}>{value}</span>)}</span>
+                  </span>
+                ))}
+              </span><small aria-hidden="true">명</small>
+            </strong>
+          </div>
+          <div>
+            <div className="why-survey-dots" aria-hidden="true">
+              {Array.from({ length: 67 }, (_, index) => <i key={index} className={index < 36 ? 'in-person' : ''} style={index < 36 ? { '--dot-index': index } : undefined} />)}
+            </div>
+            <p className="why-survey-legend"><span>● 대면 게릴라 인터뷰　36명 · 54%</span><span>● 챗봇 인터뷰　31명 · 46%</span></p>
           </div>
         </div>
-        <div className="why-positions">
-          {POSITIONS.map(([src, side, name, view, quote, book]) => (
-            <div key={name}>
-              <span>{side}</span>
-              <div className="why-who"><img src={img(src)} alt="" /><div><strong>{name}</strong><em>{view}</em></div></div>
-              <p>{quote}</p>
-              <cite>{book}</cite>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Ch.04 */}
-      <section className="why-sec dark">
-        <Head left={360} w={1120} eyebrow="FIELD RESEARCH — DATA" title="AI 트윈은 왜 ‘나’로 인정받지 못했을까"
-          body="직접 사람들에게 물었다. 2026년 10월, 67명의 답을 모았다. 많은 응답자는 AI 트윈을 자신과 다른 존재로 봤다. 닮은 기억보다 중요했던 건 감정과 의지, 그리고 관계를 직접 겪었는지였다."
-          meta={[['PERIOD', '2026. 10. 15 – 10. 16'], ['METHOD', '2인 1조 게릴라 인터뷰 · 챗봇 인터뷰'], ['SAMPLE', 'N = 67']]} />
-        <div className="why-chart">
-          <div className="why-tiles">
-            {TILES.map(([n, label]) => <div key={n}><strong>{n}</strong><p>{label}</p></div>)}
-          </div>
-          <div className="why-bar"><i style={{ width: 902, background: '#fff' }} /><i style={{ width: 776, background: '#8a9aa1' }} /></div>
-          <div className="why-bar-labels"><p>■ 대면 인터뷰  36명 · 54%</p><p>챗봇 인터뷰  31명 · 46% ■</p></div>
-        </div>
-        <div className="why-ranks">
-          <div className="why-ranks-head"><h3>‘나의 관계’가 아니라고 답한 이유</h3><span>RANKED BY MENTIONS</span></div>
-          {RANKS.map(([t, d], i) => (
-            <div className="why-rank" key={t}><b>{i + 1}</b><h3>{t}</h3><p>{d}</p></div>
-          ))}
-        </div>
-      </section>
-
-      {/* Ch.05 */}
-      <section className="why-sec light why-oneline">
-        <Head eyebrow="FINDINGS — HUMANITY" title={'왜냐면, AI는 “인간성”이 없기 때문!'}
-          body="응답자들은 AI가 따라 하기 어렵다고 느낀 감정, 변덕, 고유성, 직접 경험, 존엄성, 유일성을 꼽았다. 우리는 이 답변을 바탕으로 사람들이 말하는 ‘인간다움’의 모습을 여섯 가지로 정리했다."
-          meta={[['SOURCE', 'Field Research · N = 67']]} />
-        <div className="why-words">
-          {WORDS.map((row, r) => (
-            <div className="why-words-row" key={r}>
-              {row.map((w, i) => <div key={w}><span>{String(r * 3 + i + 1).padStart(2, '0')}</span><p>{w}</p></div>)}
-            </div>
-          ))}
-          <div className="why-equals">
-            <p>“이 관계에서 나는 관찰자에 지나지 않는다.”<br />— 필드리서치 응답 중</p>
-            <div><i>=</i><strong>인간성</strong></div>
-          </div>
-        </div>
-      </section>
-
-      {/* Ch.06 */}
-      <section className="why-sec mid">
-        <Head left={360} w={1120} eyebrow="REFRAMING — COUNTER-EVIDENCE" title={<>그러나 AI는 정말<br />그것을 가질 수 없는가</>}
-          body="사람들이 인간만의 영역이라 믿은 공감과 창의성, 그리고 ‘인간다움’은 최근 연구에서 잇따라 AI에 의해 재현되고 있다. 재현이 곧 소유를 뜻하지는 않는다. 그러나 그 경계가 빠르게 흐려지고 있다는 사실만큼은 분명하다."
-          meta={[['EVIDENCE', '학술 연구 4편'], ['PERIOD', '2023 – 2025']]} />
-        <div className="why-evidence">
-          {EVIDENCE.map(([tag, big, body, src]) => (
-            <div key={tag}><span>{tag}</span><strong>{big}</strong><p>{body}</p><cite>{src}</cite></div>
-          ))}
-        </div>
-      </section>
-
-      {/* Ch.07 크로노스 */}
-      <section className="why-kronos">
-        <div className="why-kronos-img"><img src={img('kronos.jpg')} alt="" /></div>
-        <div className="why-kronos-grad" />
-        {/* 그림 일부를 가리는 모자이크. Figma의 셰이더 결과를 그대로 내보낸 이미지다(180×181, 원형). */}
-        <div className="why-kronos-blur" />
-        <img className="why-kronos-mosaic" src={img('mosaic.png')} alt="" />
-        <div className="why-kronos-copy">
-          <span>CHAPTER 07 — HYPOTHESIS</span>
-          <h2>인간성은 지위를 지키기 위해<br />인간이 정한 경계선이 되었다</h2>
-          <p>자식에게 왕좌를 빼앗기지 않으려 했던 크로노스처럼.</p>
-        </div>
-        <p className="why-kronos-fig">Fig. 7   크로노스(사투르누스) 신화</p>
-      </section>
-
-      {/* Ch.07 연구 노트 */}
-      <section className="why-notes">
-        <div className="why-notes-row">
-          {NOTES.map(([tag, big, title, body, src]) => (
-            <div key={tag}><span>{tag}</span><strong>{big}</strong><h3>{title[0]}<br />{title[1]}</h3><p>{body}</p><cite>{src}</cite></div>
-          ))}
-        </div>
-        <div className="why-conclusion">
-          <p>인간성의 기준은 고정된 본질이 아니라,<br />AI가 다가설 때마다 한 걸음씩 물러나는 경계일지 모른다.</p>
-        </div>
-      </section>
-
-      {/* Ch.08 */}
-      <section className="why-mirror">
-        <img className="why-mirror-img" src={img('mirror.jpg')} alt="" />
-        <div className="why-mirror-shade" />
-        <div className="why-glass">
-          <span>CHAPTER 08 — OUR DEFINITION</span>
-          <h2>AI 시대의 오인이란,<br />AI가 재현한 ‘나’를 마주하며<br />그와 구별되는 인간성을 다시 정의하는 과정이다.</h2>
-          <i />
-          <p>인간성은 AI가 할 수 없는 무엇이 아니라,<br />인간이 앞으로 살아가기 위해 필요한 선택과 지향, 그리고 이해다.</p>
-        </div>
-      </section>
-
-      {/* Ch.09 */}
-      <section className="why-sec light">
-        <Head eyebrow="WORLDBUILDING — HUMAN QUOTIENT" title={<>인간다움이<br />점수로 매겨지는 도시</>}
-          body="우리는 이 질문을 하나의 세계로 옮겼다. 2045년, 인간다움을 수치화한 지표 HQ와 측정 장치 ‘휴미터’가 일상이 된 도시. 인터랙티브 스토리 필름 〈Human Quotient〉는 관객을 그 세계의 한가운데로 초대한다."
-          meta={[['FORMAT', 'Interactive Story Film'], ['SETTING', '2030s – 2069'], ['ENDINGS', '4']]} />
-        <div className="why-trailer">
-          <img src={img('trailer.jpg')} alt="" />
-          <div className="why-trailer-shade" />
-          <div className="why-trailer-play"><img src={img('play.svg')} alt="" /></div>
-          <p className="why-trailer-label">VIDEO   Human Quotient — Official Trailer</p>
-        </div>
-        <div className="why-eras">
-          {ERAS.map(([src, year, title, body]) => (
-            <div key={year}>
-              <img src={img(src)} alt="" />
-              <div><strong>{year}</strong><h3>{title}</h3><p>{body}</p></div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Ch.10 */}
-      <section className="why-sec mid" id="why-characters">
-        <Head left={280} w={1280} h={458} eyebrow="ENDINGS — YOUR CHOICE" title={<>이 세계에서,<br />당신은 어떤 사람이 될 것인가</>}
-          body="AI를 받아들일 것인가, HQ를 믿을 것인가. 두 개의 축 위에서 이어지는 선택은 네 가지 결말로 수렴한다."
-          meta={[['AXIS', 'AI 수용 × HQ 신뢰'], ['ENDINGS', '4']]} />
-        <div className="why-endings">
-          {ENDINGS.map(([src, no, axis, name, body]) => (
-            <div key={no}>
-              <img src={img(src)} alt="" />
-              <div>
-                <div className="why-ending-top"><span>{no}</span><em>{axis}</em></div>
-                <strong>{name}</strong>
-                <p>{body}</p>
+        <div className="why-humanity">
+          <p>이러한 응답을 바탕으로 사람들이 생각하는 ‘인간성’의 모습을 여섯 가지로 정리했다.</p>
+          <h3>그런데.. 정말 이게 인간성일까?</h3>
+          <div className="why-humanity-equation">
+            <div className="why-humanity-words" aria-label="감정, 변덕, 고유성, 직접 경험, 존엄성, 유일성">
+              <div className="why-humanity-reel" aria-hidden="true">
+                {['감정', '변덕', '고유성', '직접 경험', '존엄성', '유일성', '감정'].map((word, index) => (
+                  <span key={index}>{word}</span>
+                ))}
               </div>
             </div>
+            <b>=</b><strong>인간성</strong>
+          </div>
+        </div>
+      </section>
+
+      <section className="why-research why-research-evidence">
+        <ResearchIntro title={<>인간의 전유물이라 여겨졌던 것들이<br /> AI에 의해 재현된다면?</>}>
+          사람들이 인간만의 영역이라고 여겼던 생각하는 능력과 감정까지. 인간다움의 일부는 이제 AI에 의해 재현되고 있다.<br />관련 연구에서도 AI가 인간과 유사한 능력을 보인다는 결과가 잇따르고 있다. 그러나 능력이 닮았다고 해서 같은 존재로<br />받아들여지는 것은 아니다. 그렇다면 사람들은 여전히 AI와 인간 사이에 어떤 차이가 있다고 생각하는 것일까?
+        </ResearchIntro>
+        <div className="why-research-articles">
+          {RESEARCH_ARTICLES.map(([photo, source, headline, description]) => (
+            <article key={photo}>
+              <img src={img(`research-${photo}.png`)} alt="" loading="lazy" />
+              <cite>{source}</cite>
+              <h3>{headline}</h3>
+              <p>{description}</p>
+            </article>
           ))}
         </div>
-        <div className="why-cta">
-          <p>당신의 선택은,<br />또 하나의 기록으로 남는다.</p>
-          <div>
-            <button className="why-btn fill" onClick={start}>필름 플레이하기</button>
-            <button className="why-btn line" onClick={community}>커뮤니티 아카이브 보기</button>
-          </div>
+      </section>
+
+      <section className="why-kronos why-research-kronos">
+        <img src={img('kronos-full-bleed.png')} alt="" loading="lazy" />
+        <div className="why-kronos-copy">
+          <h2>인간성은 인간의 지위를 지키기 위해<br /> 인간이 정한 경계선이 되었다</h2>
+          <p>자신의 지위를 지키기 위해 자식마저 삼켰던 크로노스. 어쩌면 인간 역시 AI와의 차이를 증명하고, 인간만의 자리를 지키기 위해 ‘인간성’이라는 경계를 만들어낸 것은 아닐까?</p>
+        </div>
+      </section>
+
+      <section className="why-research-notes">
+        <div className="why-note-panels">
+          <article>
+            <h3>AI가 늘수록 줄어드는 ‘인간다움’</h3>
+            <p>AI가 잘하게 된 능력은, ‘인간다움’의 목록에서 조용히 빠졌다.</p>
+            <div className="why-ability-groups">
+              {[['AI도 하게 된 것', '지능', '언어', '창의'], ['인간의 것으로 남은 것', '성격', '도덕', '관계']].map(([label, ...words]) => (
+                <div key={label}><p>{label}</p><ul>{words.map(word => <li key={word}>{word}</li>)}</ul></div>
+              ))}
+            </div>
+            <cite>Santoro &amp; Monin, Journal of Experimental Social Psychology, 2023</cite>
+          </article>
+          <article>
+            <h3>사람과 닮을수록 커지는 위협</h3>
+            <p>사람을 닮을수록, ‘인간의 고유함’을 빼앗길 것 같은 불안도 커졌다.</p>
+            <div className="why-threat-chart" aria-label="기계형 로봇에서 안드로이드로 갈수록 위협 증가">
+              {['기계형 로봇', '휴머노이드', '안드로이드'].map((label, index) => (
+                <div key={label} style={{ '--bar-index': index }}><i /><span>{label}</span></div>
+              ))}
+            </div>
+            <cite>Ferrari, Paladino &amp; Jetten, International Journal of Social Robotics, 2016</cite>
+          </article>
+        </div>
+        <p>AI가 다가설 때마다, 인간성의 경계는 한 걸음씩 물러나고 있다</p>
+      </section>
+
+      <section className="why-mirror why-research-mirror">
+        <img src={img('research-mirror.png')} alt="" loading="lazy" />
+        <div className="why-mirror-shade" />
+        <div className="why-mirror-copy">
+          <p>AI 시대의 오인이란?</p>
+          <h2>AI가 재현한 ‘나’를 마주하며<br /> 그와 구별되는 인간성을 다시 정의하는 과정이다.</h2>
+          <span className="why-mirror-dots" aria-hidden="true"><i /><i /><i /></span>
+          <p>인간성은 AI가 할 수 없는 무엇이 아니라,<br /> 살아가기 위해 필요한 선택과 지향, 그리고 이해다.</p>
+        </div>
+      </section>
+
+      <section className="why-portfolio-world" id="why-worldbuilding">
+        <div className="why-prologue-head">
+          <span>Research</span>
+          <h2>인간다움이 점수로 매겨지는 도시</h2>
+        </div>
+        <p>2045년, ‘인간다움’마저 숫자로 증명해야 하는 도시. 모든 시민이 지표 HQ와 측정 기기 ‘휴미터’의 기준 아래 살아갑니다.<br />인터랙티브 스토리 필름 〈Human Quotient〉는 이 세계의 일상을 직접 경험하고 선택하게 만듭니다.</p>
+        <dl>
+          <div><dt>Format</dt><dd>Interactive Story Film</dd></div>
+          <div><dt>Period</dt><dd>2026. 09 – 2026. 11</dd></div>
+          <div><dt>Director</dt><dd>정아린, 권지민, 이민석, 윤유빈, 조효진</dd></div>
+        </dl>
+      </section>
+      <div className="why-trailer"><img src={img('portfolio-trailer.png')} alt="Human Quotient" loading="lazy" /></div>
+
+      <section className="why-portfolio-world why-portfolio-endings" id="why-characters">
+        <div className="why-prologue-head">
+          <span>Research</span>
+          <h2>당신은 어떤 사람이 되고 싶나요?</h2>
+        </div>
+        <p>AI를 받아들일 것인가, HQ를 믿을 것인가. 이야기가 흐르는 동안 관객은 끊임없이 엇갈리는 두 기준 앞에 서게 됩니다.<br />매 순간 내린 작은 판단들이 쌓여 전혀 다른 방향의 서사를 만들고, 그 끝에서 네 가지 결말과 마주하게 됩니다.</p>
+      </section>
+      <div className="why-ending-accordion" aria-label="네 가지 결말">
+        {ENDINGS.map(([src, no, axis, name, body], index) => (
+          <button key={no} type="button" className={index === activeEnding ? 'active' : ''}
+            aria-label={name} aria-pressed={index === activeEnding} onClick={() => setActiveEnding(activeEnding === index ? null : index)}>
+            <img src={img(src)} alt="" loading="lazy" />
+            <span className="why-ending-details">
+              <strong>{name}</strong>
+              {index === activeEnding && <><em>{axis}</em><span>{body}</span></>}
+            </span>
+          </button>
+        ))}
+      </div>
+      <section className="why-cta why-portfolio-cta">
+        <p>당신의 선택은,<br />또 하나의 기록으로 남습니다.</p>
+        <div>
+          <button className="why-btn line" onClick={community}>Community</button>
+          <button className="why-btn fill" onClick={start}>Play Now</button>
         </div>
       </section>
 
