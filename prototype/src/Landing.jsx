@@ -37,7 +37,7 @@ const FILM_CASES = [
 ]
 
 const PHILOSOPHERS = [
-  ['parfit', '데릭 파핏', '기억과 성격 등 심리적 연속성이\n이어진다면, 그 존재는\n나와 연결되어 있다.'],
+  ['parfit', '데릭 파핏', '기억과 성격 등 심리적 연속성이\n이어진다면, 그 존재는 나와 연결되어 있다.'],
   ['chalmers', '데이비드 채머스', '뇌의 기능적 구조가 이어진다면,\n의식도 이어질 수 있다.'],
   ['searle', '존 설', '기호를 다루는 능력만으로는\n진정한 이해를 증명할 수 없다.'],
   ['olson', '에릭 올슨', '인간은 기억이나 의식이 아니라,\n생물학적 유기체로 존재한다.'],
@@ -334,6 +334,7 @@ export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, 
           <div className="why-prologue-wash" aria-hidden="true" />
           <div className="why-prologue">
             <div className="why-prologue-head">
+              <span>Prologue</span>
               <h2>‘AI가 재현한 나’를 나라고 할 수 있을까?</h2>
             </div>
             <div className="why-prologue-body">
@@ -374,8 +375,8 @@ export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, 
       </section>
 
       <section className="why-research why-research-philosophy">
-        <ResearchIntro title="AI 시대, ‘나’를 정의하는 기준은 무엇인가?">
-          AI가 인간의 기억과 사고방식까지 닮아가는 시대, 인간과 인간을 닮은 존재를 가르는 기준은 무엇일까?<br />기억과 성격이 이어진다면 같은 사람일까? 반대로 몸과 의식이 다르다면 완전히 다른 존재일까?<br />철학자들은 기억, 의식, 신체 등 서로 다른 관점에서 인간의 정체성을 논의해 왔다.
+        <ResearchIntro eyebrow="Research" title="AI 시대, ‘나’를 정의하는 기준은 무엇인가?">
+          AI가 인간의 기억과 사고방식까지 닮아가는 시대,<br />인간과 인간을 닮은 존재를 가르는 기준은 무엇일까? 기억과 성격이 이어진다면 같은 사람일까?<br />반대로 몸과 의식이 다르다면 완전히 다른 존재일까?<br />철학자들은 기억, 의식, 신체 등 서로 다른 관점에서 인간의 정체성을 논의해 왔다.
         </ResearchIntro>
         <div ref={philosophy} className="why-philosophy-grid">
           {['AI를 나라고 볼 수 있다', 'AI를 나라고 볼 수 없다'].map((side, index) => (
@@ -441,7 +442,7 @@ export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, 
 
       <section className="why-research why-research-evidence">
         <ResearchIntro title="인간의 전유물이라 여겼던 것들이 AI에 의해 재현되고 있다.">
-          생각하는 능력과 감정은 오랫동안 인간만의 영역으로 여겨졌다.<br />하지만 최근 연구에서는 AI가 언어를 다루고, 감정 개념에 대응하는 내부 패턴을 형성한다는 사실이 드러났다.<br />이것이 AI가 인간처럼 생각하거나 감정을 느낀다는 뜻은 아니다. 다만 인간만의 것이라 여겼던 영역의 경계가 흔들리고 있다.
+          생각하는 능력과 감정은 오랫동안 인간만의 영역으로 여겨졌다. 하지만 최근 연구에서는 AI가 언어를 다루고,<br />감정 개념에 대응하는 내부 패턴을 형성한다는 사실이 드러났다. 이것이 AI가 인간처럼 생각하거나<br />감정을 느낀다는 뜻은 아니다. 다만 인간만의 것이라 여겼던 영역의 경계가 흔들리고 있다.
         </ResearchIntro>
         <div ref={researchArticles} className="why-research-articles">
           {RESEARCH_ARTICLES.map(([photo, source, headline, description]) => (
