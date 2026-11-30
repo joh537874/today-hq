@@ -2057,3 +2057,6 @@ button.wb-node.on { scale: 1.2; z-index: 1; }
 /* 결말 분포: 장표가 뜨면 누르지 않아도 막대가 바로 올라온다 */
 @keyframes deck-bar { from { height: 1px; } }
 .deck-slide.on .deck-bars i { animation: deck-bar 1s cubic-bezier(0.25, 0.6, 0.2, 1) 0.55s backwards; }
+
+/* 인사이트 카드: 줄바꿈을 글에 적힌 자리로 고정한다(카드가 작아질 때 줄이 다시 나뉘지 않게) */
+.deck-insights h2, .deck-insights p { white-space: nowrap; }
