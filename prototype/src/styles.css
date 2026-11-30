@@ -1831,9 +1831,8 @@ button.wb-node.on { scale: 1.2; z-index: 1; }
 .why-prologue-stage strong { --start: .60; }
 
 /* ───────── 발표용 뒷부분 장표 (Figma 3922:1700) — #/presentation 의 커뮤니티 맨 아래 버튼으로 열린다 */
-.cm-deck { display: flex; align-items: center; justify-content: space-between; gap: 40px; padding: 36px 40px; background: var(--paper); border: 1px solid var(--line); }
-.cm-deck h3 { font-family: var(--gothic); font-weight: 500; font-size: 32px; line-height: 1.4; letter-spacing: -0.05em; }
-.cm-deck p { margin-top: 6px; font-size: 24px; line-height: 1.4; letter-spacing: -0.5px; color: var(--ink-3); }
+/* 결말 탭과 같은 치수의 작은 버튼 하나. 글 목록 아래 오른쪽 끝에 놓인다. */
+.cm-deck { align-self: flex-end; font-family: var(--pretendard); }
 .deck { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 30; background: #1f2d33; overflow: hidden; animation: screen-in 0.4s ease both; }
 /* 들어오는 장표가 위에서 떠오르는 동안 나가는 장표는 아래에 그대로 있다가 사라진다(뒤 화면이 비치지 않게). */
 .deck-slide { position: absolute; inset: 0; overflow: hidden; background: #f1f3f4; color: #1f2d33; opacity: 0; transition: opacity 0s 0.45s; }

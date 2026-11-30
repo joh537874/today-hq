@@ -126,15 +126,7 @@ function Home({ posts, status, played, liked, onLike, onClose, onWrite, onDeck }
             </div>
           </div>
           {/* 발표용 판(#/presentation)에서만 뜬다. 누르면 발표 장표가 화면 전체로 열린다. */}
-          {onDeck && (
-            <section className="cm-deck">
-              <div>
-                <h3>발표 장표</h3>
-                <p>플레이테스트 결과와 논의를 정리한 장표입니다.</p>
-              </div>
-              <button className="cm-btn dark" onClick={onDeck}>장표 보기</button>
-            </section>
-          )}
+          {onDeck && <button className="cm-tab cm-deck" onClick={onDeck}>발표 장표</button>}
         </div>
       </div>
     </div>
