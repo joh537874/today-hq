@@ -1172,8 +1172,8 @@ function After({ state, dispatch }) {
    마지막 구획(Thanks to)이 화면 가운데에 멈추면 나머지는 사라지고, 그 구획만 크게 커졌다가 사라진 뒤 내 루트로 넘어간다.
    시간 배분은 styles.css의 .credits-* 애니메이션에 있다. */
 
-// 인터뷰 참여자 13명(Figma 3603:4626). 다섯 명씩 끊어 5·5·3으로 세 줄에 놓는다.
-const INTERVIEWEES = ['홍진하', '배다빈', '권소정', '이유리', '이상연', '신채연', '김민주', '조자영', '정윤서', '박재우', '임기주', '이경훈', '윤소연']
+// 인터뷰 참여자 14명(Figma 3603:4626의 13명에 박도울 추가). 다섯 명씩 끊어 5·5·4로 세 줄에 놓는다.
+const INTERVIEWEES = ['홍진하', '배다빈', '권소정', '이유리', '이상연', '신채연', '김민주', '조자영', '정윤서', '박재우', '임기주', '이경훈', '윤소연', '박도울']
 const PRODUCERS = [['정아린', 'Arin Jung'], ['권지민', 'Jimin Kwon'], ['윤유빈', 'Yubin Yoon'], ['이민석', 'Minsuk Lee'], ['조효진', 'Hyojin Jo']]
 
 function CreditGroup({ title, rows, children, className = '', onAnimationEnd }) {
