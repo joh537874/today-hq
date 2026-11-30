@@ -15,7 +15,6 @@ function ResearchIntro({ title, children }) {
   return (
     <header className="why-research-intro">
       <div className="why-prologue-head">
-        <span>Research</span>
         <h2>{title}</h2>
       </div>
       <p>{children}</p>
@@ -129,7 +128,6 @@ export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, 
       {/* Ch.01 */}
       <section className="why-prologue" id="why-overview">
         <div className="why-prologue-head">
-          <span>Prologue</span>
           <h2>AI가 나보다 나를 더 잘 알게 된다면?</h2>
         </div>
         <div className="why-prologue-body">
@@ -289,8 +287,7 @@ export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, 
 
       <section className="why-portfolio-world" id="why-worldbuilding">
         <div className="why-prologue-head">
-          <span>Research</span>
-          <h2>인간다움이 점수로 매겨지는 도시</h2>
+            <h2>인간다움이 점수로 매겨지는 도시</h2>
         </div>
         <p>2045년, ‘인간다움’마저 숫자로 증명해야 하는 도시. 모든 시민이 지표 HQ와 측정 기기 ‘휴미터’의 기준 아래 살아갑니다.<br />인터랙티브 스토리 필름 〈Human Quotient〉는 이 세계의 일상을 직접 경험하고 선택하게 만듭니다.</p>
         <dl>
@@ -303,8 +300,7 @@ export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, 
 
       <section className="why-portfolio-world why-portfolio-endings" id="why-characters">
         <div className="why-prologue-head">
-          <span>Research</span>
-          <h2>당신은 어떤 사람이 되고 싶나요?</h2>
+            <h2>당신은 어떤 사람이 되고 싶나요?</h2>
         </div>
         <p>AI를 받아들일 것인가, HQ를 믿을 것인가. 이야기가 흐르는 동안 관객은 끊임없이 엇갈리는 두 기준 앞에 서게 됩니다.<br />매 순간 내린 작은 판단들이 쌓여 전혀 다른 방향의 서사를 만들고, 그 끝에서 네 가지 결말과 마주하게 됩니다.</p>
       </section>
