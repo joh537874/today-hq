@@ -229,6 +229,7 @@ button { font: inherit; color: inherit; border: 0; background: none; }
   padding: 10px 24px; border: 1px solid var(--white); filter: var(--drop);
 }
 .continue span { font-family: var(--pretendard); font-weight: 400; font-size: 24px; line-height: 1.4; letter-spacing: -1.2px; }
+.continue span.en { font-family: var(--helvetica); letter-spacing: -0.48px; }
 .continue em { font-style: normal; font-family: var(--helvetica); font-weight: 300; font-size: 20px; letter-spacing: -0.4px; opacity: 0.5; }
 .continue:hover { background-color: rgba(255, 255, 255, 0.08); }
 .caption-actions { flex: none; display: flex; gap: 12px; align-items: center; pointer-events: auto; }

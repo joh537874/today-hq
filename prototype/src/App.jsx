@@ -1442,7 +1442,8 @@ function BranchTree({ state, dispatch, onRestart, onCards }) {
           <span>로 이끌었습니다.</span>
         </div>
         <div className="branch-buttons">
-          <button className={`continue ${pressed === 'restart' ? 'on' : ''}`} onClick={(e) => { origin(e); press('restart', onRestart) }}><span>다시 시작하기</span></button>
+          {/* 끝내기. 누르면 웹사이트의 첫 페이지로 돌아간다. */}
+          <button className={`continue ${pressed === 'restart' ? 'on' : ''}`} onClick={(e) => { origin(e); press('restart', onRestart) }}><span className="en">The end.</span></button>
           <button className={`continue ${pressed === 'cards' ? 'on' : ''}`} onClick={(e) => { origin(e); press('cards', onCards) }}><span>다른 결말 보기</span></button>
         </div>
       </footer>
