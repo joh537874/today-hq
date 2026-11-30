@@ -2043,3 +2043,9 @@ button.wb-node.on { scale: 1.2; z-index: 1; }
 .deck-slide.on .deck-dots i.lit { animation: deck-dot 0.36s cubic-bezier(0.3, 0.7, 0.3, 1) backwards, deck-lit 0.5s ease backwards; animation-delay: calc(var(--d, 0) * 1s + 0.3s + var(--j) * 40ms), calc(var(--d, 0) * 1s + 0.75s + var(--j) * 55ms); }
 .deck-stage { transition: translate 0.35s cubic-bezier(0.25, 0.6, 0.2, 1); }
 .deck-stage:hover { translate: 0 -10px; }
+
+/* 회고 장표: 사진이 먼저 온전히 1초 보이고, 연해지면서 제목과 소감 카드가 뜬다 */
+@keyframes deck-photo { 0%, 55% { opacity: 1; } }
+.deck-slide.on .deck-retro-bg { animation: deck-photo 2.2s ease backwards; animation-delay: 0s; }
+.deck-slide.on:has(.deck-retro-bg) .deck-head > *,
+.deck-slide.on .deck-retro article { animation-delay: calc(var(--d, 0) * 1s + 1.45s); }
