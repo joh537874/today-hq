@@ -141,7 +141,6 @@ function AppInner() {
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
-  const { scale, x, y } = useStageScale(ADMIN ? PANEL_W : 0)
   const beat = BEATS[state.idx]
 
   // 커뮤니티(Community.jsx). comm: null | 'home'(열람) | 'compose'(분기 트리 위에 뜨는 의견 작성 창).
@@ -160,6 +159,9 @@ function AppInner() {
   const [gate, setGate] = useState(false)
   const startGame = useCallback(() => dispatch({ type: 'START' }), [dispatch])
   const closeGate = useCallback(() => setGate(false), [])
+  // 웹사이트 화면(랜딩·세계관·커뮤니티 열람)은 창의 가로를 꽉 채우고, 게임 화면은 16:9 무대를 창 안에 맞춘다.
+  const fill = !ADMIN && !state.started && !gate
+  const { scale, x, y, h } = useStageScale(ADMIN ? PANEL_W : 0, fill)
   useEffect(() => { if (state.started && state.idx !== 0) setGate(false) }, [state.started, state.idx])
   const [asked, setAsked] = useState(false)
   useEffect(() => { if (!state.started) setAsked(false) }, [state.started])
@@ -207,7 +209,7 @@ function AppInner() {
     <>
     {ADMIN && <AdminPanel state={state} cfg={cfg} setCfg={setCfg} dispatch={dispatch} instant={instant} setInstant={setInstant} />}
     <div className="viewport" style={ADMIN ? { left: PANEL_W } : undefined}>
-      <div className="stage" style={{ left: x, top: y, transform: `scale(${scale})` }}>
+      <div className="stage" style={{ left: x, top: y, height: h, '--stage-h': `${h}px`, transform: `scale(${scale})` }}>
         {!state.started && !comm && !gate && world && <Worldbuilding onOverview={closeWorld} onCommunity={() => setComm('home')} />}
         {!state.started && !comm && !gate && !world && <Landing onWorld={openWorld} onStart={() => setGate(true)} onSkip={() => dispatch({ type: 'JUMP_ENDING', key: 'adapter' })} onCommunity={() => setComm('home')} muted={muted} onMute={() => setMutedState((m) => !m)} />}
         {!comm && gate && state.idx === 0 && <Gate exiting={state.started} onStart={startGame} onBack={closeGate} />}
@@ -250,20 +252,25 @@ function AppInner() {
 }
 
 // 1920×1080 무대를 창에 맞춘다. 무대 높이와 위치를 정수 픽셀에 맞춰 가장자리에 반 픽셀짜리 줄이 생기지 않게 한다.
-function useStageScale(offset = 0) {
-  const [fit, setFit] = useState({ scale: 1, x: 0, y: 0 })
+// fill이면 가로를 창에 꽉 채우고, 무대의 높이를 창 높이에 맞춰 늘이거나 줄인다(세로로 스크롤하는 웹사이트 화면용).
+function useStageScale(offset = 0, fill = false) {
+  const [fit, setFit] = useState({ scale: 1, x: 0, y: 0, h: 1080 })
   useEffect(() => {
     const update = () => {
       const W = window.innerWidth - offset
       const H = window.innerHeight
+      if (fill) {
+        const scale = W / 1920
+        return setFit({ scale, x: 0, y: 0, h: Math.ceil(H / scale) })
+      }
       const h = Math.floor(Math.min(W / 1920, H / 1080) * 1080)
       const scale = h / 1080
-      setFit({ scale, x: Math.round((W - 1920 * scale) / 2), y: Math.round((H - h) / 2) })
+      setFit({ scale, x: Math.round((W - 1920 * scale) / 2), y: Math.round((H - h) / 2), h: 1080 })
     }
     update()
     window.addEventListener('resize', update)
     return () => window.removeEventListener('resize', update)
-  }, [])
+  }, [fill])
   return fit
 }
 
