@@ -10,10 +10,14 @@ const PLAY_NOW_COVER = `${BASE}ui/play-now-cover.jpg`
 const PLAY_NOW_TITLE_MS = 2500
 // 표지 영상 재생 속도. 1이 원래 속도이며, 0.6이면 한 번 왕복에 약 20초가 걸린다.
 const TITLE_RATE = 0.6
+// 스페이스바가 멈추는 자리. 무대 바로 아래의 구획들(위에 붙어 다니는 메뉴는 제외)과, 화면보다 긴 구획 안쪽의 덩어리들이다.
+const STOPS = ':scope > :not(.why-nav-track), .why-case-twins, .why-survey-results, .why-humanity, .why-research-articles'
+// 구획 안쪽 덩어리는 위에 이만큼 여백을 두고 멈춘다.
+const STOP_LEAD = 120
 
 function ResearchIntro({ eyebrow = '', title, children }) {
   return (
-    <header className="why-research-intro">
+    <header className="why-research-intro" data-rv=".why-prologue-head > *, :scope > p">
       <div className="why-prologue-head">
         {eyebrow && <span>{eyebrow}</span>}
         <h2>{title}</h2>
@@ -42,15 +46,14 @@ const RESEARCH_ARTICLES = [
 ]
 
 const ENDINGS = [
-  ['ending-insurgent.png', 'E-02', 'AI 수용 · HQ 거부', 'The Insurgent', '인간을 규정하는 기준 자체를 무너뜨리려는 사람.'],
-  ['ending-zealot.png', 'E-01', 'AI 배척 · HQ 맹신', 'The Zealot', 'HQ를 신앙처럼 따르며, AI를 지워야 할 존재로 여기는 사람.'],
-  ['ending-adapter.png', 'E-03', 'AI 수용 · HQ 수용', 'The Adapter', 'AI와 공존하며, 기준에 맞춰 스스로를 바꿔 가는 사람.'],
-  ['ending-outlier.png', 'E-04', 'AI 배척 · HQ 거부', 'The Outlier', '기준 바깥으로 밀려나, 점수 없이 살아가는 사람.'],
+  ['ending-insurgent-wide.jpg', 'E-02', 'AI 수용 · HQ 거부', 'The Insurgent', '인간을 규정하는 기준 자체를 무너뜨리려는 사람.'],
+  ['ending-zealot-wide.jpg', 'E-01', 'AI 배척 · HQ 맹신', 'The Zealot', 'HQ를 신앙처럼 따르며, AI를 지워야 할 존재로 여기는 사람.'],
+  ['ending-adapter-wide.jpg', 'E-03', 'AI 수용 · HQ 수용', 'The Adapter', 'AI와 공존하며, 기준에 맞춰 스스로를 바꿔 가는 사람.'],
+  ['ending-outlier-wide.jpg', 'E-04', 'AI 배척 · HQ 거부', 'The Outlier', '기준 바깥으로 밀려나, 점수 없이 살아가는 사람.'],
 ]
 
 export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, onMute }) {
   const scroller = useRef(null)
-  const survey = useRef(null)
   const researchArticles = useRef(null)
   const philosophy = useRef(null)
   const kronos = useRef(null)
@@ -59,7 +62,6 @@ export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, 
   const notes = useRef(null)
   useEffect(() => {
     const viewport = scroller.current
-    const chart = survey.current
     const articles = researchArticles.current
     const trailerVideo = trailer.current.querySelector('video')
     let trailerTargetTime = null
@@ -92,9 +94,6 @@ export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, 
     }
     const update = () => {
       const bounds = viewport.getBoundingClientRect()
-      const distance = bounds.bottom - chart.getBoundingClientRect().top
-      const progress = Math.min(1, Math.max(0, distance / (bounds.height * 0.8)))
-      chart.style.setProperty('--survey-progress', progress)
       const articleBounds = articles.getBoundingClientRect()
       const revealLine = bounds.bottom - Math.min(articleBounds.height, bounds.height) * 0.18
       articles.classList.toggle('visible', articleBounds.top <= revealLine)
@@ -134,6 +133,28 @@ export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, 
       if (trailerFrame) cancelAnimationFrame(trailerFrame)
     }
   }, [])
+  // 순차 등장. data-rv가 붙은 묶음이 화면에 들어오면 한 번만 in을 붙이고, 안의 항목이 --rv-i 순서대로 나타난다(styles.css .rv-item).
+  // data-rv의 값은 항목을 고르는 선택자다. 비어 있으면 바로 아래 자식들이고, self이면 묶음 자신이 항목이다.
+  // 철학자·연구 기사·크로노스·연구 노트 안쪽·트레일러는 위의 스크롤 연출이 맡으므로 여기서 다루지 않는다.
+  useEffect(() => {
+    const root = scroller.current
+    const groups = [...root.querySelectorAll('[data-rv]')]
+    groups.forEach((group) => {
+      const pick = group.dataset.rv
+      const items = pick === 'self' ? [group] : [...group.querySelectorAll(pick || ':scope > *')]
+      items.forEach((item, i) => { item.classList.add('rv-item'); item.style.setProperty('--rv-i', i) })
+      group.classList.add('rv')
+    })
+    const seen = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return
+        entry.target.classList.add('in')
+        seen.unobserve(entry.target)
+      })
+    }, { root, rootMargin: '0px 0px -12% 0px' })
+    groups.forEach((group) => seen.observe(group))
+    return () => seen.disconnect()
+  }, [])
   const [activeEnding, setActiveEnding] = useState(null)
   useEffect(() => {
     const cover = new Image()
@@ -143,23 +164,57 @@ export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, 
   const community = onCommunity
   // 상단 메뉴로 해당 챕터까지 부드럽게 내려간다.
   const go = (id) => { const el = document.getElementById(id); if (el && scroller.current) scroller.current.scrollTo({ top: el.offsetTop, behavior: 'smooth' }) }
-  // Enter로 시작한다. Space와 방향키는 페이지를 읽어 내려가는 데 쓴다.
+  // Enter로 시작한다. Space와 PageDown은 다음 정지점으로, Shift+Space와 PageUp은 이전 정지점으로 간다. 방향키는 조금씩 움직인다.
+  // 정지점은 내용 덩어리(STOPS)의 시작 위치다. 이미 화면에 다 보이는 덩어리는 건너뛴다.
+  // 다음 정지점이 화면 높이보다 멀면 그 거리를 같은 크기의 걸음으로 나눠, 창이 낮아도 지나치는 내용이 없다.
+  const aim = useRef(null)
   useEffect(() => {
+    const el = scroller.current
+    const topOf = (node) => { let top = 0; for (let n = node; n && n !== el; n = n.offsetParent) top += n.offsetTop; return top }
+    const step = (dir) => {
+      const view = el.clientHeight
+      const max = el.scrollHeight - view
+      const cur = aim.current ?? el.scrollTop
+      const blocks = [...el.querySelectorAll(STOPS)].map((node) => {
+        const top = topOf(node)
+        return { top: Math.max(0, top - (node.parentElement === el ? 0 : STOP_LEAD)), bottom: top + node.offsetHeight }
+      }).sort((a, b) => a.top - b.top)
+      let to
+      if (dir > 0) {
+        const next = blocks.find((b) => b.top > cur + 8 && b.bottom > cur + view + 8)
+        const gap = Math.min(next ? next.top : max, max) - cur
+        to = gap > 0 ? cur + gap / Math.ceil(gap / view) : cur
+      } else {
+        const prev = blocks.filter((b) => b.top < cur - 8).pop()
+        const gap = cur - (prev ? prev.top : 0)
+        to = gap > 0 ? cur - gap / Math.ceil(gap / view) : cur
+      }
+      aim.current = to
+      el.scrollTo({ top: to, behavior: 'smooth' })
+    }
+    // 이동 중에 다시 누르면 도착할 자리를 기준으로 다음 정지점을 잡는다. 이동이 끝나거나 직접 스크롤하면 기준을 버린다.
+    const release = () => { aim.current = null }
     const onKey = (e) => {
-      const el = scroller.current
       if (e.repeat && e.code !== 'ArrowDown' && e.code !== 'ArrowUp') return
       if (e.code === 'Enter') { e.preventDefault(); onStart() }
       if (e.code === 'KeyS') onSkip()
-      if (!el) return
-      const by = (top) => { e.preventDefault(); el.scrollBy({ top, behavior: 'smooth' }) }
-      if (e.code === 'Space') by(e.shiftKey ? -900 : 900)
-      if (e.code === 'PageDown') by(900)
-      if (e.code === 'PageUp') by(-900)
+      const by = (top) => { e.preventDefault(); release(); el.scrollBy({ top, behavior: 'smooth' }) }
+      if (e.code === 'Space') { e.preventDefault(); step(e.shiftKey ? -1 : 1) }
+      if (e.code === 'PageDown') { e.preventDefault(); step(1) }
+      if (e.code === 'PageUp') { e.preventDefault(); step(-1) }
       if (e.code === 'ArrowDown') by(160)
       if (e.code === 'ArrowUp') by(-160)
     }
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    el.addEventListener('scrollend', release)
+    el.addEventListener('wheel', release, { passive: true })
+    el.addEventListener('touchstart', release, { passive: true })
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      el.removeEventListener('scrollend', release)
+      el.removeEventListener('wheel', release)
+      el.removeEventListener('touchstart', release)
+    }
   })
   return (
     <div className="why" ref={scroller}>
@@ -191,7 +246,7 @@ export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, 
       </section>
 
       {/* Ch.01 */}
-      <section className="why-prologue" id="why-overview">
+      <section className="why-prologue" id="why-overview" data-rv="h2, .why-prologue-body > *">
         <div className="why-prologue-head">
           <h2>AI가 나보다 나를 더 잘 알게 된다면?</h2>
         </div>
@@ -200,15 +255,15 @@ export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, 
           <strong>나와 똑같은 존재는 과연 또 다른 ‘나’가 될 수 있을까?</strong>
         </div>
       </section>
-      <section className="why-band"><img src={img('portfolio-band.png')} alt="" /></section>
+      <section className="why-band" data-rv="img"><img src={img('portfolio-band.png')} alt="" /></section>
 
       {/* Ch.02 */}
       <section className="why-cases">
-        <div className="why-cases-intro">
+        <div className="why-cases-intro" data-rv="">
           <h2>나를 닮은 존재에 대한 오래된 상상</h2>
           <p>영화와 문학은 오래전부터 나와 똑같은 존재가 만들어진다면 어떤 일이 벌어질지 상상해 왔다. 몸과 기억은 물론, 행동과 성격까지 닮은 또 다른 나. 복제된 존재를 둘러싼 상상은 인간의 정체성과 고유성에 대한 질문으로 이어져 왔다.</p>
         </div>
-        <div className="why-cases-row">
+        <div className="why-cases-row" data-rv="">
           {FILM_CASES.map(([src, title]) => (
             <div key={src}>
               <img src={img(src)} alt="" loading="lazy" />
@@ -216,7 +271,7 @@ export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, 
             </div>
           ))}
         </div>
-        <div className="why-case-twins">
+        <div className="why-case-twins" data-rv="">
           <div>
             <h2>또 다른 나와 마주하는 시대</h2>
             <p>링크드인 공동 창업자 리드 호프먼의 AI 트윈 사례는 이러한 상상이 새로운 국면에 접어들었음을<br />보여준다. 그는 20여 년간 축적한 자신의 글과 강연, 팟캐스트를 바탕으로 자신을 닮은 AI 트윈을<br />만들고, 이를 통해 또 다른 자신과 직접 대화를 나누었다. 개인의 말과 생각, 지식과 관점을 학습한<br />AI가 독립적인 대화의 상대가 되는 시대가 열린 것이다.</p>
@@ -253,7 +308,7 @@ export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, 
         <ResearchIntro eyebrow="Interview" title={<>여러 의견에도 불구하고, 대다수의 사람들은<br /> AI를 나와 같은 존재로 보지 않는다</>}>
           대다수의 응답자는 AI가 아무리 인간과 닮고 비슷하게 행동하더라도, 인간을 대체할 수 없는 도구적 존재에<br />머무른다고 생각했다. 그 이유로는 감정, 존엄성, 고유성 등 인간과 AI를 구분 짓는 다양한 기준이 언급되었다.
         </ResearchIntro>
-        <div ref={survey} className="why-survey-results">
+        <div className="why-survey-results" data-rv="">
           <div className="why-survey-total">
             <p>총 참여자</p>
             <strong aria-label="67명">
@@ -273,7 +328,7 @@ export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, 
             <p className="why-survey-legend"><span><i aria-hidden="true" />대면 게릴라 인터뷰　36명 · 54%</span><span><i aria-hidden="true" />챗봇 인터뷰　31명 · 46%</span></p>
           </div>
         </div>
-        <div className="why-humanity">
+        <div className="why-humanity" data-rv="">
           <p>이러한 응답을 바탕으로 사람들이 생각하는 ‘인간성’의 모습을 여섯 가지로 정리했다.</p>
           <h3>그런데.. 정말 이게 인간성일까?</h3>
           <div className="why-humanity-equation">
@@ -318,7 +373,7 @@ export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, 
       </section>
 
       <section ref={notes} className="why-research-notes">
-        <div className="why-note-panels">
+        <div className="why-note-panels" data-rv="">
           <article>
             <h3>AI가 늘수록 줄어드는 ‘인간다움’</h3>
             <p>AI가 잘하게 된 능력은, ‘인간다움’의 목록에서 조용히 빠졌다.</p>
@@ -340,13 +395,13 @@ export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, 
             <cite>Ferrari, Paladino &amp; Jetten, International Journal of Social Robotics, 2016</cite>
           </article>
         </div>
-        <p>AI가 다가설 때마다, 인간성의 경계는 한 걸음씩 물러나고 있다</p>
+        <p data-rv="self">AI가 다가설 때마다, 인간성의 경계는 한 걸음씩 물러나고 있다</p>
       </section>
 
       <section className="why-mirror why-research-mirror">
         <img src={img('research-mirror.png')} alt="" loading="lazy" />
         <div className="why-mirror-shade" />
-        <div className="why-mirror-copy">
+        <div className="why-mirror-copy" data-rv="">
           <p>AI 시대의 오인이란?</p>
           <h2>AI가 재현한 ‘나’를 마주하며<br /> 그와 구별되는 인간성을 다시 정의하는 과정이다.</h2>
           <span className="why-mirror-dots" aria-hidden="true"><i /><i /><i /></span>
@@ -354,7 +409,7 @@ export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, 
         </div>
       </section>
 
-      <section className="why-portfolio-world" id="why-worldbuilding">
+      <section className="why-portfolio-world" id="why-worldbuilding" data-rv="h2, :scope > p, dl > div">
         <div className="why-prologue-head">
             <h2>인간다움이 점수로 매겨지는 도시</h2>
         </div>
@@ -369,13 +424,13 @@ export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, 
         <video src={`${BASE}opening/prologue.mp4`} muted playsInline preload="auto" aria-hidden="true" />
       </div>
 
-      <section className="why-portfolio-world why-portfolio-endings" id="why-characters">
+      <section className="why-portfolio-world why-portfolio-endings" id="why-characters" data-rv="h2, :scope > p">
         <div className="why-prologue-head">
             <h2>당신은 어떤 사람이 되고 싶나요?</h2>
         </div>
         <p>AI를 받아들일 것인가, HQ를 믿을 것인가. 이야기가 흐르는 동안 관객은 끊임없이 엇갈리는 두 기준 앞에 서게 됩니다.<br />매 순간 내린 작은 판단들이 쌓여 전혀 다른 방향의 서사를 만들고, 그 끝에서 네 가지 결말과 마주하게 됩니다.</p>
       </section>
-      <div className="why-ending-accordion" aria-label="네 가지 결말">
+      <div className="why-ending-accordion" aria-label="네 가지 결말" data-rv="">
         {ENDINGS.map(([src, no, axis, name, body], index) => (
           <button key={no} type="button" className={index === activeEnding ? 'active' : ''}
             aria-label={name} aria-pressed={index === activeEnding} onClick={() => setActiveEnding(activeEnding === index ? null : index)}>
@@ -387,7 +442,7 @@ export default function Landing({ onStart, onSkip, onCommunity, onWorld, muted, 
           </button>
         ))}
       </div>
-      <section className="why-cta why-portfolio-cta">
+      <section className="why-cta why-portfolio-cta" data-rv="">
         <p>당신의 선택은,<br />또 하나의 기록으로 남습니다.</p>
         <div>
           <button className="why-btn line" onClick={community}>Community</button>

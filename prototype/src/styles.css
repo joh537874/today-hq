@@ -229,6 +229,8 @@ button { font: inherit; color: inherit; border: 0; background: none; }
 .continue em { font-style: normal; font-family: var(--helvetica); font-weight: 300; font-size: 20px; letter-spacing: -0.4px; opacity: 0.5; }
 .continue:hover { background-color: rgba(255, 255, 255, 0.08); }
 .caption-actions { flex: none; display: flex; gap: 12px; align-items: center; pointer-events: auto; }
+/* 결과·나의 선택 화면은 버튼이 막대 바로 아래에 놓인다. 막대가 클릭을 받지 않으므로 버튼에서 다시 받게 한다. */
+.caption-bar > .continue { pointer-events: auto; }
 
 /* ───────── 스캐너: 테두리 위를 도는 흰 빛 한 줄, 누르는 동안 차오르는 흰 테두리 */
 .scan { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
@@ -1294,11 +1296,14 @@ li.admin-chapter:hover { background: #0e1014; }
 .why-ending-accordion { display: flex; height: 742px; background: #12191d; }
 .why-ending-accordion button { position: relative; flex: 1; min-width: 0; overflow: hidden; color: #fff; cursor: pointer; text-align: left; transition: flex 420ms ease; }
 .why-ending-accordion button.active { flex: 3; }
+/* 사진은 가로로 넓은 원본을 카드 높이에 맞춰 놓는다. 카드가 넓어져도 사진은 커지지 않고 좌우로 더 보인다.
+   --shift는 좁은 카드에서 얼굴이 가운데 오도록 사진을 옮기는 값이다. */
 .why-ending-accordion img {
-  position: absolute; left: 50%; top: 50%; width: max(100%, 480px); height: auto;
-  aspect-ratio: 480 / 742; max-width: none; object-fit: fill; translate: -50% -50%;
-  filter: grayscale(1) brightness(.8); transition: filter 420ms ease;
+  position: absolute; left: 50%; top: 0; width: auto; height: 100%; max-width: none;
+  translate: calc(-50% + var(--shift, 0px)) 0;
+  filter: grayscale(1) brightness(.8); transition: filter 420ms ease, translate 420ms ease;
 }
+.why-ending-accordion button:nth-child(2):not(.active) { --shift: -120px; }
 .why-ending-accordion button.active img { filter: none; }
 .why-ending-accordion button.active::after { content: ""; position: absolute; inset: 40% 0 0; background: linear-gradient(transparent, #060a0bea); }
 .why-ending-details { position: absolute; z-index: 1; inset: auto 36px 54px; display: grid; gap: 12px; }
@@ -1329,7 +1334,10 @@ li.admin-chapter:hover { background: #0e1014; }
 .why-survey-number { display: inline-flex; vertical-align: bottom; font-variant-numeric: tabular-nums; }
 .why-survey-digit { display: block; height: 1.1em; overflow: hidden; }
 .why-survey-digit > span, .why-survey-digit > span > span { display: block; }
-.why-survey-results { --survey-progress: 0; }
+/* 설문 숫자와 점은 묶음이 화면에 들어오면(.in) 한 번 재생된다. 값을 숫자로 등록해야 시간에 따라 변한다. */
+@property --survey-progress { syntax: '<number>'; inherits: true; initial-value: 0; }
+.why-survey-results { --survey-progress: 0; transition: --survey-progress 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) 0.3s; }
+.why-survey-results.in { --survey-progress: 1; }
 .why-survey-digit > span {
   transform: translateY(calc(var(--survey-progress) * var(--digit) * -1.1em));
 }
@@ -1445,6 +1453,26 @@ li.admin-chapter:hover { background: #0e1014; }
   0%, 25%, 100% { opacity: 1; }
   33.333%, 91.666% { opacity: 0; }
 }
+
+/* ───────── 순차 등장. Landing.jsx가 data-rv 묶음에 rv를, 그 안의 항목에 rv-item과 순서(--rv-i)를 붙인다.
+   묶음이 화면에 들어오면 in이 붙고, 항목이 0.12초 간격으로 아래에서 떠오른다. 한 번만 재생된다. */
+.rv-item {
+  opacity: 0; translate: 0 44px;
+  transition: opacity 0.8s ease calc(var(--rv-i) * 0.12s), translate 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--rv-i) * 0.12s);
+}
+.rv.in .rv-item, .rv-item.in { opacity: 1; translate: 0 0; }
+/* 화면 폭을 채우는 띠 사진은 떠오르지 않고 제자리에서 밝아진다. 움직임은 아래의 스크롤 연동이 맡는다. */
+.why-band .rv-item { translate: none; transition: opacity 1.1s ease; }
+/* 결말 카드는 펼침(flex) 전환을 그대로 두고 등장 전환을 더한다. */
+.why-ending-accordion button.rv-item {
+  transition: flex 420ms ease, opacity 0.8s ease calc(var(--rv-i) * 0.12s), translate 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--rv-i) * 0.12s);
+}
+/* 거울: 점 세 개가 위에서부터 하나씩 켜진다. */
+.why-mirror-dots i { scale: 0; transition: scale 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) calc(0.45s + var(--n) * 0.16s); }
+.why-mirror-dots i:nth-child(1) { --n: 0; }
+.why-mirror-dots i:nth-child(2) { --n: 1; }
+.why-mirror-dots i:nth-child(3) { --n: 2; }
+.why-mirror-copy.in .why-mirror-dots i { scale: 1; }
 
 /* Keep Korean words together and preserve line breaks in Figma research copy. */
 .why:not(.wb) :is(p, h2, h3, dd, figcaption) { word-break: keep-all; }
