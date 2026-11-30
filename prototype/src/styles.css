@@ -1339,3 +1339,119 @@ li.admin-chapter:hover { background: #0e1014; }
 .cm-answer span { font-weight: 400; font-size: 20px; line-height: 24px; letter-spacing: -0.4px; text-align: right; color: var(--ink-3); }
 .cm-compose .cm-actions { gap: 20px; margin-top: 0; }
 .cm-compose .cm-btn { padding: 16px 28px; border-radius: 0; font-size: 24px; line-height: 29px; letter-spacing: -0.48px; }
+
+/* ───────── 세계관 페이지 (Figma 3707:21). 랜딩(.why)의 무대와 기본값을 그대로 쓰고, 밝은 바탕 위에 구획을 쌓는다. */
+.why.wb { background: #fff; }
+.wb button { text-align: left; }
+.wb-crop { position: absolute; max-width: none; }
+.wb-fit { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: bottom; }
+
+/* 상단 메뉴 */
+.wb-nav { position: sticky; top: 0; z-index: 3; width: 1920px; height: 80px; padding: 0 80px; display: flex; align-items: center; justify-content: space-between; background: #fff; }
+.wb-logo img { width: 231px; height: 24px; }
+.wb-menu { display: flex; gap: 36px; align-items: flex-start; font-family: var(--hedvig); font-size: 18px; line-height: normal; white-space: nowrap; }
+.wb-menu button { color: rgba(31, 45, 51, 0.5); transition: color 0.2s ease; }
+.wb-menu button:hover, .wb-menu button.on { color: #1f2d33; }
+
+/* 구획 머리 */
+.wb-title { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; white-space: nowrap; }
+.wb-title span { font-family: var(--helvetica); font-size: 28px; line-height: 1.3; color: #5d7476; }
+.wb-title h2 { font-weight: 600; font-size: 60px; line-height: 1.4; letter-spacing: -3.6px; color: #1f2d33; }
+
+/* Worldview */
+.wb-worldview { padding: 160px 120px; display: flex; flex-direction: column; gap: 100px; align-items: flex-start; }
+.wb-intro { width: 1148px; display: flex; flex-direction: column; gap: 36px; }
+.wb-intro > p { font-size: 24px; line-height: 1.7; letter-spacing: -1.2px; }
+.wb-timeline { position: relative; width: 100%; display: flex; flex-direction: column; gap: 60px; }
+.wb-line { width: 1680px; height: 1px; margin-top: -0.5px; margin-bottom: -0.5px; }
+.wb-dot { position: absolute; top: -8px; width: 16px; height: 16px; }
+.wb-eras { display: flex; gap: 36px; align-items: flex-start; }
+.wb-eras > div { flex: 1 0 0; min-width: 0; display: flex; flex-direction: column; gap: 20px; align-items: flex-start; }
+.wb-eras strong { font-family: var(--hedvig); font-size: 48px; line-height: 1.1; letter-spacing: -0.96px; white-space: nowrap; }
+.wb-eras h3 { font-weight: 600; font-size: 26px; line-height: 1.3; letter-spacing: -0.78px; white-space: nowrap; }
+.wb-eras p { font-size: 18px; line-height: 1.7; letter-spacing: -0.54px; color: #5d6e76; white-space: nowrap; }
+.wb-era-img { position: relative; width: 100%; height: 340px; }
+.wb-era-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+/* 휴미터 전면 이미지 */
+.wb-humeter { height: 776px; }
+
+/* HQ와 휴미터 */
+.wb-terms { padding: 120px; display: flex; gap: 36px; align-items: stretch; background: #fff; }
+.wb-terms > div { flex: 1 0 0; min-width: 0; padding: 60px; display: flex; flex-direction: column; gap: 36px; align-items: flex-start; background: rgba(241, 243, 244, 0.6); }
+.wb-term { display: flex; gap: 16px; align-items: baseline; white-space: nowrap; }
+.wb-term strong { font-weight: 600 !important; font-size: 100px; line-height: 1.1; letter-spacing: -4px; }
+.wb-term span { font-family: var(--hedvig); font-size: 22px; line-height: 1.5; color: #5d6e76; }
+.wb-terms i { width: 100%; height: 1px; background: rgba(31, 45, 51, 0.15); }
+.wb-term-body { width: 100%; display: flex; flex-direction: column; gap: 16px; }
+.wb-term-body h3 { font-weight: 600; font-size: 28px; line-height: 1.4; letter-spacing: -0.84px; white-space: nowrap; }
+.wb-term-body p { font-size: 24px; line-height: 1.75; letter-spacing: -0.72px; color: #5d6e76; word-break: break-word; }
+
+/* 인물 */
+.wb-cast { padding: 200px 120px; display: flex; flex-direction: column; gap: 60px; align-items: flex-start; }
+.wb-cast-row { width: 100%; display: flex; gap: 24px; align-items: center; }
+.wb-cast-row > button { flex: 1 0 0; min-width: 0; display: flex; flex-direction: column; gap: 16px; align-items: flex-start; }
+.wb-card { position: relative; width: 100%; border: 1px solid rgba(169, 185, 187, 0.5); border-radius: 4px; overflow: hidden; }
+.wb-card img { transition: scale 0.5s ease; }
+.wb-cast-row > button:hover .wb-card img { scale: 1.03; }
+.wb-cast-name { display: flex; gap: 8px; align-items: flex-end; white-space: nowrap; }
+.wb-cast-name strong { font-family: var(--hedvig); font-size: 40px; line-height: 1.2; color: #1f2d33; }
+.wb-cast-name span { font-size: 24px; line-height: 1.5; letter-spacing: -0.72px; color: #5d6e76; }
+
+/* 인물 관계도 */
+.wb-rel { padding: 200px 120px 120px; display: flex; flex-direction: column; gap: 28px; align-items: flex-start; }
+.wb-map { position: relative; width: 1680px; height: 1120px; border-radius: 8px; background: #fff; }
+.wb-edge { position: absolute; max-width: none; }
+.wb-edge { transition: opacity 0.3s ease; }
+.wb-edge.a { left: 245px; top: 234px; width: 1191px; height: 578.4px; }
+.wb-edge.a.left { clip-path: inset(0 50% 0 0); }
+.wb-edge.a.right { clip-path: inset(0 0 0 50%); }
+.wb-edge.b { left: 245px; top: 237.1px; width: 441px; height: 213.2px; scale: -1 1; }
+.wb-edge.c { left: 840.5px; top: 522.3px; width: 595.5px; height: 287px; scale: -1 1; }
+.wb-edge.dim { opacity: 0.4; }
+.wb-node { position: absolute; display: flex; flex-direction: column; align-items: center; white-space: nowrap; line-height: 1.4; }
+.wb-node strong { margin-top: 10px; font-family: var(--helvetica); font-size: 48px; letter-spacing: -1.44px; color: #1f2d33; }
+.wb-node span { font-size: 24px; letter-spacing: -0.96px; color: #5d6e76; }
+.wb-node.player { left: 690px; top: 373px; }
+.wb-node.player strong { font-size: 44px; letter-spacing: -1.32px; }
+.wb-avatar { position: relative; width: 300px; height: 300px; border-radius: 150px; overflow: hidden; background: #dde6e6; transition: background-color 0.3s ease; }
+.wb-node.player .wb-avatar { background: #87b8bc; }
+button.wb-node { transition: scale 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+button.wb-node.on { scale: 1.2; z-index: 1; }
+.wb-node .wb-photo, .wb-node strong, .wb-node span, .wb-label span { transition: opacity 0.3s ease; }
+.wb-node.dim .wb-avatar { background: #eef3f3; }
+.wb-node.dim .wb-photo, .wb-node.dim strong, .wb-node.dim span, .wb-label.dim span { opacity: 0.5; }
+.wb-photo { position: absolute; overflow: hidden; }
+.wb-photo .wb-fit { object-fit: fill; }
+.wb-label { position: absolute; padding: 10px 20px 8px; background: #fff; font-weight: 600; font-size: 24px; line-height: 1.4; letter-spacing: -1.2px; color: #87b8bc; white-space: nowrap; }
+
+/* 인물 상세 */
+.wb-person { display: flex; flex-direction: column; gap: 87px; align-items: flex-start; border-bottom: 1px solid #dde6e6; }
+.wb-person.last { border-bottom: 0; }
+.wb-person-row { width: 100%; height: 528px; display: flex; gap: 115px; align-items: flex-start; }
+.wb-portrait { position: relative; flex: none; width: 480px; height: 528px; border-radius: 4px; overflow: hidden; }
+.wb-info { flex: 1 0 0; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; }
+.wb-info-text { display: flex; flex-direction: column; gap: 20px; align-items: flex-start; }
+.wb-name { display: flex; align-items: baseline; white-space: nowrap; }
+.wb-name strong { font-family: var(--hedvig); font-size: 60px; line-height: 1; letter-spacing: -1.8px; color: #1f2d33; }
+.wb-name span { font-size: 32px; line-height: 1.5; letter-spacing: -0.96px; color: #5d6e76; }
+.wb-info-text p { font-size: 20px; line-height: 1.7; letter-spacing: -1.2px; color: rgba(31, 45, 51, 0.85); word-break: break-word; }
+.wb-panel { position: relative; flex: none; width: 1099px; height: 374px; overflow: hidden; }
+.wb-view { position: absolute; width: 313px; height: 1200px; overflow: hidden; }
+.wb-stills { width: 100%; display: flex; justify-content: space-between; align-items: flex-start; }
+.wb-stills > div { position: relative; flex: none; width: 565px; height: 306px; border-radius: 4px; overflow: hidden; }
+.wb-stills.square > div { border-radius: 0; }
+.wb-stills img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+/* Footer */
+.wb-footer { display: flex; align-items: flex-start; padding: 120px; background: #f1f3f4; color: #5d7476; }
+.wb-brand { width: 560px; display: flex; flex-direction: column; gap: 20px; white-space: nowrap; }
+.wb-brand strong { font-family: var(--hedvig); font-size: 44px; line-height: 1.15; color: #1f2d33; }
+.wb-brand p { font-size: 18px; line-height: 1.7; letter-spacing: -0.36px; }
+.wb-index, .wb-refs { display: flex; flex-direction: column; gap: 16px; align-items: flex-start; }
+.wb-index { width: 440px; }
+.wb-refs { flex: 1 0 0; min-width: 0; white-space: nowrap; }
+.wb-index span, .wb-refs span { font-family: var(--helvetica); font-size: 16px; line-height: 1.3; letter-spacing: 0.16px; }
+.wb-index > div, .wb-refs > div { display: flex; flex-direction: column; gap: 10px; }
+.wb-index p { font-size: 16px; line-height: 1.5; letter-spacing: -0.32px; white-space: pre; }
+.wb-refs p { font-family: var(--hedvig); font-size: 15px; line-height: 1.55; }

@@ -6,9 +6,13 @@ import { setBgm, setAmb, setVib, sfx, stopAll, setMuted, isMuted, ui, charge } f
 import { isAdmin, PANEL_W, AdminPanel, buildState, defaultCfg, loadAdmin, saveAdmin } from './Admin.jsx'
 import { setInstant as setTypeInstant } from './ui.jsx'
 import Community from './Community.jsx'
+import Worldbuilding from './Worldbuilding.jsx'
 import { BASE_HQ, markPlayed } from './community-store.js'
 
 const ADMIN = isAdmin()
+// 세계관 페이지의 주소.
+const WORLD_HASH = '#/worldbuilding'
+const isWorld = () => location.hash.replace(/\/$/, '') === WORLD_HASH
 
 const BASE = import.meta.env.BASE_URL
 
@@ -143,6 +147,15 @@ function AppInner() {
   // 커뮤니티(Community.jsx). comm: null | 'home'(열람) | 'compose'(분기 트리 위에 뜨는 의견 작성 창).
   // asked: 이번 플레이에서 의견 작성 창을 이미 띄웠는지. 창은 플레이마다 한 번만 뜬다.
   const [comm, setComm] = useState(null)
+  // 세계관 페이지(Worldbuilding.jsx). 주소(#/worldbuilding)와 맞물려, 주소를 공유하거나 뒤로 가기로 드나들 수 있다.
+  const [world, setWorld] = useState(isWorld)
+  useEffect(() => {
+    const onHash = () => setWorld(isWorld())
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [])
+  const openWorld = useCallback(() => { location.hash = WORLD_HASH }, [])
+  const closeWorld = useCallback(() => { history.pushState(null, '', location.pathname + location.search); setWorld(false) }, [])
   // 시작 직전 화면(Gate). 첫 페이지의 [Play Now]로 들어오고, 게임이 시작되면 닫힌다.
   const [gate, setGate] = useState(false)
   const startGame = useCallback(() => dispatch({ type: 'START' }), [dispatch])
@@ -195,7 +208,8 @@ function AppInner() {
     {ADMIN && <AdminPanel state={state} cfg={cfg} setCfg={setCfg} dispatch={dispatch} instant={instant} setInstant={setInstant} />}
     <div className="viewport" style={ADMIN ? { left: PANEL_W } : undefined}>
       <div className="stage" style={{ left: x, top: y, transform: `scale(${scale})` }}>
-        {!state.started && !comm && !gate && <Landing onStart={() => setGate(true)} onSkip={() => dispatch({ type: 'JUMP_ENDING', key: 'adapter' })} onCommunity={() => setComm('home')} muted={muted} onMute={() => setMutedState((m) => !m)} />}
+        {!state.started && !comm && !gate && world && <Worldbuilding onOverview={closeWorld} onCommunity={() => setComm('home')} />}
+        {!state.started && !comm && !gate && !world && <Landing onWorld={openWorld} onStart={() => setGate(true)} onSkip={() => dispatch({ type: 'JUMP_ENDING', key: 'adapter' })} onCommunity={() => setComm('home')} muted={muted} onMute={() => setMutedState((m) => !m)} />}
         {!comm && gate && state.idx === 0 && <Gate exiting={state.started} onStart={startGame} onBack={closeGate} />}
         {state.started && beat.type === 'after' && <After key={state.final} state={state} dispatch={dispatch} />}
         {state.started && beat.type === 'credits' && <Credits key={state.idx} dispatch={dispatch} />}
