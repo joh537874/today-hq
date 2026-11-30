@@ -6,7 +6,7 @@ const URL = import.meta.env.VITE_SUPABASE_URL
 const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY
 export const REMOTE = Boolean(URL && KEY)
 
-export const ANSWER_MAX = 60
+export const ANSWER_MAX = 150
 export const NICK_MAX = 8
 // 게임이 시작할 때 휴미터가 알려 주는 HQ. 도달 점수는 여기에 HQ 축 선택의 합을 더한다.
 export const BASE_HQ = 72

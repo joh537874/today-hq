@@ -6,12 +6,17 @@ create table if not exists public.hq_posts (
   id uuid primary key default gen_random_uuid(),
   ending text not null check (ending in ('adapter', 'insurgent', 'zealot', 'outlier')),
   hq int check (hq between 0 and 100),
-  answer text not null check (char_length(answer) between 1 and 60),
+  answer text not null check (char_length(answer) between 1 and 150),
   nick text not null check (char_length(nick) between 1 and 8),
   likes int not null default 0,
   hidden boolean not null default false,
   created_at timestamptz not null default now()
 );
+
+-- 기존 테이블에도 답변 길이 제한을 적용한다.
+alter table public.hq_posts drop constraint if exists hq_posts_answer_check;
+alter table public.hq_posts add constraint hq_posts_answer_check
+  check (char_length(answer) between 1 and 150);
 
 alter table public.hq_posts enable row level security;
 
