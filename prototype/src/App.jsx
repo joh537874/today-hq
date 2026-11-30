@@ -3,6 +3,7 @@ import { BEATS, CHAPTERS, ENDINGS, ENDING_ORDER, WHO_EN, CHOICE_LABELS, CHOICE_M
 import { useTypewriter } from './ui.jsx'
 import Landing, { Gate } from './Landing.jsx'
 import { setBgm, setAmb, setVib, sfx, stopAll, setMuted, isMuted, ui, charge } from './sound.js'
+import Deck from './Slides.jsx'
 import { isAdmin, PANEL_W, AdminPanel, buildState, defaultCfg, loadAdmin, saveAdmin } from './Admin.jsx'
 import { setInstant as setTypeInstant } from './ui.jsx'
 import Community from './Community.jsx'
@@ -11,6 +12,10 @@ import { BASE_HQ, markPlayed, saveResult } from './community-store.js'
 
 const ADMIN = isAdmin()
 // 세계관 페이지의 주소.
+// 발표용 판(#/presentation): 커뮤니티 맨 아래에 발표 장표로 가는 버튼이 하나 더 뜬다. 나머지는 같다.
+// 세계관으로 오가며 해시가 바뀌어도 유지되도록 처음 열 때 한 번만 읽는다.
+const isPresent = () => location.hash.replace(/\/$/, '') === '#/presentation'
+const PRESENT = isPresent()
 const WORLD_HASH = '#/worldbuilding'
 const isWorld = () => location.hash.replace(/\/$/, '') === WORLD_HASH
 
@@ -137,7 +142,7 @@ function AppInner() {
   setTypeInstant(ADMIN && instant)
   useEffect(() => { if (ADMIN && state.started) saveAdmin(state.idx, cfg) }, [state.idx, cfg])
   useEffect(() => {
-    const onHash = () => { if (isAdmin() !== ADMIN) location.reload() }
+    const onHash = () => { if (isAdmin() !== ADMIN || (isPresent() && !PRESENT)) location.reload() }
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
@@ -148,6 +153,8 @@ function AppInner() {
   const [comm, setComm] = useState(null)
   // 세계관 페이지(Worldbuilding.jsx). 주소(#/worldbuilding)와 맞물려, 주소를 공유하거나 뒤로 가기로 드나들 수 있다.
   const [world, setWorld] = useState(isWorld)
+  // 발표 장표(Slides.jsx). 발표용 판의 커뮤니티 맨 아래 버튼으로 연다.
+  const [deck, setDeck] = useState(false)
   useEffect(() => {
     const onHash = () => setWorld(isWorld())
     window.addEventListener('hashchange', onHash)
@@ -244,8 +251,10 @@ function AppInner() {
             onClose={() => setComm(null)}
             onStart={() => { setComm(null); dispatch({ type: 'START' }) }}
             onPosted={() => setComm(null)}
+            onDeck={PRESENT ? () => setDeck(true) : undefined} deckOpen={deck}
           />
         )}
+        {deck && <Deck onClose={() => setDeck(false)} />}
       </div>
       <Cursor scale={scale} minX={ADMIN ? PANEL_W : 0} />
     </div>

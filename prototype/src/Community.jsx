@@ -68,7 +68,7 @@ function Distribution({ counts, total }) {
 }
 
 // 커뮤니티 홈 (Figma 3550:2773 · 3550:3147 · 3550:3492)
-function Home({ posts, status, played, liked, onLike, onClose, onWrite }) {
+function Home({ posts, status, played, liked, onLike, onClose, onWrite, onDeck }) {
   const [tab, setTab] = useState('all')
   const [sort, setSort] = useState('new')
   // 스포일러 방지. 켜져 있으면 글 전체가 흐려진다. 플레이한 사람에게는 처음부터 꺼 둔다.
@@ -125,6 +125,16 @@ function Home({ posts, status, played, liked, onLike, onClose, onWrite }) {
               ))}
             </div>
           </div>
+          {/* 발표용 판(#/presentation)에서만 뜬다. 누르면 발표 장표가 화면 전체로 열린다. */}
+          {onDeck && (
+            <section className="cm-deck">
+              <div>
+                <h3>발표 장표</h3>
+                <p>플레이테스트 결과와 논의를 정리한 장표입니다.</p>
+              </div>
+              <button className="cm-btn dark" onClick={onDeck}>장표 보기</button>
+            </section>
+          )}
         </div>
       </div>
     </div>
@@ -199,7 +209,7 @@ function Compose({ me, onCancel, onDone }) {
 }
 
 // entry: 'home'(열람) | 'compose'(작성부터). me: 플레이를 마친 경우의 { ending, hq }.
-export default function Community({ entry = 'home', played, me = null, onClose, onStart, onPosted }) {
+export default function Community({ entry = 'home', played, me = null, onClose, onStart, onPosted, onDeck, deckOpen = false }) {
   const view = entry
   const [posts, setPosts] = useState([])
   const [status, setStatus] = useState('loading')
@@ -217,6 +227,8 @@ export default function Community({ entry = 'home', played, me = null, onClose, 
   // 커뮤니티가 떠 있는 동안에는 뒤 화면의 단축키(Space·←·M 등)가 먹지 않게 막는다. Esc로 닫는다(작성 창이 떠 있으면 그 창만 닫는다).
   useEffect(() => {
     const onKey = (e) => {
+      // 발표 장표가 위에 떠 있으면 키는 장표가 받는다.
+      if (deckOpen) return
       e.stopImmediatePropagation()
       if (e.key !== 'Escape') return
       if (writing) setWriting(false)
@@ -245,7 +257,7 @@ export default function Community({ entry = 'home', played, me = null, onClose, 
 
   return (
     <div className="cm">
-      {view === 'home' && <Home posts={posts} status={status} played={played} liked={liked} onLike={like} onClose={onClose} onWrite={() => setWriting(true)} />}
+      {view === 'home' && <Home posts={posts} status={status} played={played} liked={liked} onLike={like} onClose={onClose} onWrite={() => setWriting(true)} onDeck={onDeck} />}
       {view === 'home' && writing && <Compose me={writer} onCancel={() => setWriting(false)} onDone={done} />}
       {view === 'compose' && <Compose me={me} onCancel={onClose} onDone={done} />}
     </div>
