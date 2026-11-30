@@ -1036,7 +1036,7 @@ li.admin-chapter:hover { background: #0e1014; }
 .why-playnow:hover { background: rgba(255, 255, 255, 0.14); scale: 1.03; }
 
 /* Ch.01 프롤로그 */
-.why-prologue { padding: 200px 100px 160px; background: #fff; display: flex; flex-direction: column; gap: 36px; color: #1f2d33; }
+.why-prologue { padding: 120px; background: #fff; display: flex; flex-direction: column; gap: 36px; color: #1f2d33; }
 .why-prologue-head, .why-philo-head { display: flex; flex-direction: column; gap: 12px; }
 .why-prologue-head span, .why-philo-head span { font-family: var(--helvetica); font-size: 24px; line-height: 1.3; color: #5d7476; }
 .why-prologue-head h2 { font-weight: 600; font-size: 72px; line-height: 1.4; letter-spacing: -4.32px; white-space: nowrap; }
@@ -1053,120 +1053,15 @@ li.admin-chapter:hover { background: #0e1014; }
 .why-cases-row > div { position: relative; flex: none; height: 470px; border-radius: 20px; overflow: hidden; }
 .why-cases-row img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; max-width: none; }
 
-/* Ch.03 철학적 입장 */
-.why-sec.why-philo { padding: 160px 120px 180px; }
-.why-philo-head h2 { width: 1120px; font-weight: 600; font-size: 76px; line-height: 1.28; letter-spacing: -2.28px; }
-.why-philo .why-eyebrow, .why-philo .why-body { color: #5d6e76; }
-.why-positions { display: flex; gap: 24px; }
-.why-positions > div { flex: 1 0 0; min-width: 0; display: flex; flex-direction: column; gap: 16px; align-items: flex-start; padding-top: 28px; border-top: 1px solid rgba(31, 45, 51, 0.18); }
-.why-positions span { font-family: var(--hedvig); font-size: 14px; line-height: 1.3; letter-spacing: 2.24px; color: #5d6e76; white-space: nowrap; }
-.why-who { display: flex; gap: 20px; align-items: center; }
-.why-who img { width: 72px; height: 72px; border-radius: 999px; object-fit: cover; }
-.why-who > div { display: flex; flex-direction: column; gap: 4px; line-height: 1.4; white-space: nowrap; }
-.why-who strong { font-weight: 600 !important; font-size: 22px; letter-spacing: -0.44px; }
-.why-who em { font-size: 16px; letter-spacing: -0.32px; color: #5d6e76; }
-.why-positions p { width: 390px; font-size: 20px; line-height: 1.65; letter-spacing: -0.4px; }
-.why-positions cite { font-family: var(--hedvig); font-size: 14px; line-height: 1.4; color: #a9b5bb; white-space: nowrap; }
-
-/* 챕터 공통 */
-.why-sec { padding: 200px 120px; display: flex; flex-direction: column; gap: 88px; }
-.why-sec.light { background: #f1f3f4; }
-.why-sec.mid { background: #dde3e6; }
-.why-sec.dark { background: #1f2d33; color: #fff; }
-.why-head { display: flex; flex-direction: column; gap: 36px; }
-.why-rule { height: 1px; background: rgba(31, 45, 51, 0.18); }
-.dark .why-rule { background: rgba(255, 255, 255, 0.22); }
-.why-text { display: flex; flex-direction: column; gap: 32px; align-items: flex-start; word-break: break-word; }
-.why-eyebrow { font-family: var(--hedvig); font-size: 18px; line-height: 1.3; letter-spacing: 4.32px; color: #5d6e76; white-space: nowrap; }
-.dark .why-eyebrow { color: #a9b5bb; }
-.why-text h2 { width: 1120px; font-weight: 600; font-size: 76px; line-height: 1.28; letter-spacing: -2.28px; }
-.why-body { width: 860px; font-size: 24px; line-height: 1.8; letter-spacing: -0.48px; color: #5d6e76; }
-.dark .why-body { color: rgba(221, 227, 230, 0.85); }
-.why-oneline .why-text h2 { width: auto; white-space: nowrap; }
-.why-meta { display: flex; gap: 64px; padding-top: 8px; white-space: nowrap; }
-.why-meta > div { display: flex; flex-direction: column; gap: 6px; }
-.why-meta span { font-family: var(--hedvig); font-size: 14px; line-height: 1.3; letter-spacing: 2.8px; color: #a9b5bb; }
-.why-meta p { font-size: 18px; line-height: 1.5; letter-spacing: -0.36px; color: #5d6e76; }
-.dark .why-meta p { color: #dde3e6; }
-
-/* Ch.04 응답자 구성·이유 순위 */
-.why-chart { display: flex; flex-direction: column; gap: 32px; }
-.why-tiles { display: flex; gap: 24px; white-space: nowrap; }
-.why-tiles > div { flex: 1 0 0; display: flex; flex-direction: column; gap: 4px; padding-top: 24px; border-top: 1px solid rgba(255, 255, 255, 0.22); }
-.why-tiles strong { font-family: var(--hedvig); font-size: 160px; line-height: 1; letter-spacing: -6.4px; }
-.why-tiles p { font-size: 18px; line-height: 1.5; letter-spacing: -0.36px; color: #a9b5bb; }
-.why-bar { display: flex; gap: 2px; }
-.why-bar i { height: 16px; border-radius: 4px; }
-.why-bar-labels { display: flex; justify-content: space-between; font-size: 18px; line-height: 1.4; letter-spacing: -0.36px; color: #dde3e6; white-space: pre; }
-.why-ranks h3 { font-weight: 600; font-size: 30px; line-height: 1.4; letter-spacing: -0.6px; }
-.why-ranks-head { display: flex; justify-content: space-between; align-items: flex-start; padding-bottom: 28px; white-space: nowrap; }
-.why-ranks-head span { font-family: var(--hedvig); font-size: 14px; line-height: 1.3; letter-spacing: 2.8px; color: #a9b5bb; }
-.why-rank { display: flex; align-items: center; padding: 28px 0; border-top: 1px solid rgba(255, 255, 255, 0.22); }
-.why-rank b { width: 560px; font-family: var(--hedvig); font-size: 56px; line-height: 1; }
-.why-rank h3 { width: 520px; }
-.why-rank p { width: 600px; font-size: 20px; line-height: 1.6; letter-spacing: -0.4px; color: #a9b5bb; }
-
-/* Ch.05 여섯 낱말 */
-.why-words { display: flex; flex-direction: column; white-space: nowrap; }
-.why-words-row { display: flex; gap: 24px; }
-.why-words-row > div { flex: 1 0 0; display: flex; flex-direction: column; gap: 8px; padding: 24px 0 40px; border-top: 1px solid rgba(31, 45, 51, 0.18); }
-.why-words-row span { font-family: var(--hedvig); font-size: 16px; line-height: 1.3; letter-spacing: 2.56px; color: #5d6e76; }
-.why-words-row p { font-weight: 300; font-size: 112px; line-height: 1.2; letter-spacing: -4.48px; }
-.why-equals { display: flex; align-items: center; justify-content: space-between; padding-top: 40px; border-top: 1px solid rgba(31, 45, 51, 0.18); }
-.why-equals > p { font-weight: 300; font-size: 30px; line-height: 1.6; letter-spacing: -0.6px; color: #5d6e76; }
-.why-equals > div { display: flex; gap: 36px; align-items: center; }
-.why-equals i { font-family: var(--hedvig); font-size: 120px; line-height: 1; color: #a9b5bb; }
-.why-equals strong { font-weight: 700; font-size: 168px; line-height: 1.1; letter-spacing: -8.4px; }
-
-/* Ch.06 반증 카드 */
-.why-evidence { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
-.why-evidence > div {
-  display: flex; flex-direction: column; gap: 20px; align-items: flex-start; padding: 44px 48px 48px; border-radius: 4px;
-  background: rgba(255, 255, 255, 0.55); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-}
-.why-evidence span { font-family: var(--hedvig); font-size: 15px; line-height: 1.3; letter-spacing: 3px; color: #5d6e76; white-space: nowrap; }
-.why-evidence strong { font-family: var(--hedvig); font-size: 132px; line-height: 1.05; letter-spacing: -5.28px; white-space: nowrap; }
-.why-evidence p { width: 720px; font-size: 22px; line-height: 1.7; letter-spacing: -0.44px; }
-.why-evidence cite { width: 720px; font-family: var(--hedvig); font-size: 15px; line-height: 1.5; color: #5d6e76; }
-
 /* Ch.07 크로노스 */
 .why-kronos { height: 1180px; background: #1f2d33; color: #fff; }
-.why-kronos-img { position: absolute; inset: 0; overflow: hidden; }
-.why-kronos-img img { position: absolute; left: -1.94%; top: -123.66%; width: 104.02%; height: 352.23%; max-width: none; }
-.why-kronos-grad { position: absolute; inset: 0; background: linear-gradient(to right, rgba(31, 45, 51, 0.92), rgba(31, 45, 51, 0.45) 55%, rgba(31, 45, 51, 0.1)); }
-.why-kronos-blur { position: absolute; left: 1319px; top: 35px; width: 180px; height: 183px; border-radius: 2000px; background: rgba(217, 217, 217, 0.01); backdrop-filter: blur(20.8px); -webkit-backdrop-filter: blur(20.8px); }
-.why-kronos-mosaic { position: absolute; left: 1319px; top: 36px; width: 180px; height: 181px; }
-.why-kronos-copy { position: absolute; left: 120px; top: 724px; display: flex; flex-direction: column; gap: 32px; white-space: nowrap; }
-.why-kronos-copy span { font-family: var(--hedvig); font-size: 18px; line-height: 1.3; letter-spacing: 4.32px; color: #a9b5bb; }
-.why-kronos-copy h2 { font-weight: 600; font-size: 96px; line-height: 1.25; letter-spacing: -2.88px; }
-.why-kronos-copy p { font-weight: 300; font-size: 30px; line-height: 1.5; letter-spacing: -0.6px; color: #dde3e6; }
-.why-kronos-fig { position: absolute; left: 1567px; top: 1096px; font-size: 16px; line-height: 1.5; letter-spacing: -0.32px; color: rgba(221, 227, 230, 0.7); white-space: pre; }
-
-/* Ch.07 연구 노트 */
-.why-notes { padding: 140px 120px 200px; display: flex; flex-direction: column; gap: 120px; background: #1f2d33; color: #fff; }
-.why-notes-row { display: flex; gap: 24px; }
-.why-notes-row > div { flex: 1 0 0; display: flex; flex-direction: column; gap: 24px; align-items: flex-start; padding-top: 32px; border-top: 1px solid rgba(255, 255, 255, 0.22); }
-.why-notes span { font-family: var(--hedvig); font-size: 15px; line-height: 1.3; letter-spacing: 3px; color: #a9b5bb; white-space: nowrap; }
-.why-notes strong { font-family: var(--hedvig); font-size: 112px; line-height: 1.05; letter-spacing: -3.36px; white-space: nowrap; }
-.why-notes h3 { font-weight: 600; font-size: 40px; line-height: 1.4; letter-spacing: -0.8px; white-space: nowrap; }
-.why-notes-row p { width: 760px; font-size: 21px; line-height: 1.75; letter-spacing: -0.42px; color: rgba(221, 227, 230, 0.85); }
-.why-notes cite { width: 760px; font-family: var(--hedvig); font-size: 15px; line-height: 1.5; color: #a9b5bb; }
-.why-conclusion { padding-top: 72px; border-top: 1px solid rgba(255, 255, 255, 0.22); }
-.why-conclusion p { width: 1500px; font-weight: 300; font-size: 52px; line-height: 1.5; letter-spacing: -1.56px; }
-
-/* Ch.08 거울 */
-.why-mirror { height: 1240px; background: #1f2d33; color: #fff; }
-.why-mirror-img { position: absolute; left: -50px; top: -50px; width: 2020px; height: 1340px; object-fit: cover; filter: blur(12px); }
-.why-mirror-shade { position: absolute; inset: 0; background: rgba(31, 45, 51, 0.38); }
-.why-glass {
-  position: absolute; left: 99px; top: 241px; display: flex; flex-direction: column; gap: 48px; align-items: center;
-  padding: 110px 120px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.28);
-  background: rgba(255, 255, 255, 0.12); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); text-align: center;
+.why-kronos-copy {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
 }
-.why-glass span { font-family: var(--hedvig); font-size: 18px; line-height: 1.3; letter-spacing: 4.32px; color: rgba(255, 255, 255, 0.75); white-space: nowrap; }
-.why-glass h2 { width: 1480px; font-weight: 600; font-size: 64px; line-height: 1.4; letter-spacing: -1.92px; }
-.why-glass i { width: 120px; height: 1px; background: rgba(255, 255, 255, 0.5); }
-.why-glass p { width: 1200px; font-weight: 300; font-size: 30px; line-height: 1.65; letter-spacing: -0.6px; color: rgba(255, 255, 255, 0.9); }
+
+.why-mirror { position: relative; overflow: hidden; background: #1f2d33; color: #fff; }
+.why-mirror-shade { position: absolute; inset: 0; background: rgba(31, 45, 51, 0.38); }
 
 /* Ch.09 트레일러·연표 */
 .why-trailer { position: relative; height: 945px; overflow: hidden; }
@@ -1330,6 +1225,195 @@ li.admin-chapter:hover { background: #0e1014; }
 .cm-answer span { font-weight: 400; font-size: 20px; line-height: 24px; letter-spacing: -0.4px; text-align: right; color: var(--ink-3); }
 .cm-compose .cm-actions { gap: 20px; margin-top: 0; }
 .cm-compose .cm-btn { padding: 16px 28px; border-radius: 0; font-size: 24px; line-height: 29px; letter-spacing: -0.48px; }
+
+/* Portfolio frame 3497:3631 */
+.why-title { top: 804px; }
+.why-title h1 { font-size: 140px; }
+.why-hero .why-playnow { padding: 12px 20px 12px 12px; font-size: 24px; gap: 8px; }
+.why-hero .why-playnow img { width: 24px; height: 24px; }
+.why-prologue-head h2 { font-size: 60px; line-height: 1.4; }
+.why-prologue-head span { line-height: 1.5; }
+.why-prologue-body p, .why-prologue-body strong { font-size: 24px; line-height: 1.7; }
+.why-band img { inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.why-cases { position: relative; overflow: hidden; gap: 0; background: #fff; }
+.why-cases h2 { margin-bottom: 12px; font-size: 32px; line-height: 1.6; letter-spacing: -1.92px; font-weight: 600; }
+.why-cases p, .why-portfolio-world > p { font-size: 24px; line-height: 1.7; letter-spacing: -1.44px; }
+.why-cases-intro { width: 1266px; }
+.why-cases-row {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 100%; height: 365px; margin-top: 80px; gap: 28px; align-items: end;
+}
+.why-cases-row > div {
+  height: 325px; border-radius: 2px;
+  animation: why-film-color 7.111s ease-in-out infinite both;
+}
+.why-cases-row > div:nth-child(2) { animation-delay: -4.741s; }
+.why-cases-row > div:nth-child(3) { animation-delay: -2.370s; }
+@keyframes why-film-color {
+  0%, 25%, 100% { filter: grayscale(0); height: 365px; }
+  33.333%, 91.666% { filter: grayscale(1); height: 325px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .why-cases-row > div { animation: none; height: 365px; }
+  .why-cases-row > div:not(:first-child) { filter: grayscale(1); height: 325px; }
+}
+.why-case-twins { margin-top: 240px; display: grid; grid-template-columns: 968px 280px 280px; column-gap: 52px; }
+.why-case-twins > div { padding-right: 12px; }
+.why-case-twins figure { margin: 0; text-align: center; }
+.why-case-twins img { width: 280px; height: 280px; border-radius: 50%; object-fit: cover; }
+.why-case-twins figcaption { margin-top: 16px; font: 36px/1.2 var(--helvetica); }
+.why-portfolio-world { background: #fff; color: #1f2d33; padding: 160px 120px 100px; }
+.why-portfolio-world > p { margin-top: 36px; width: 1168px; }
+#why-worldbuilding .why-prologue-head span { font-size: 28px; line-height: 36px; }
+#why-worldbuilding > p { word-break: keep-all; white-space: nowrap; }
+#why-worldbuilding dl {
+  display: grid; grid-template-columns: 172px 160px max-content; gap: 64px;
+  width: 952px; padding: 24px 36px; margin: 48px 0 0;
+  border: 1px solid #d7dfe0; white-space: nowrap;
+}
+#why-worldbuilding dt { font: 600 16px/21px var(--helvetica); color: #a9b9bb; }
+#why-worldbuilding dd { margin: 4px 0 0; font-size: 20px; line-height: 30px; letter-spacing: -0.8px; }
+.why-trailer { height: 1080px; }
+.why-portfolio-endings { min-height: 510px; }
+.why-ending-accordion { display: flex; height: 742px; background: #12191d; }
+.why-ending-accordion button { position: relative; flex: 1; min-width: 0; overflow: hidden; color: #fff; cursor: pointer; text-align: left; transition: flex 420ms ease; }
+.why-ending-accordion button.active { flex: 3; }
+.why-ending-accordion img {
+  position: absolute; left: 50%; top: 50%; width: max(100%, 480px); height: auto;
+  aspect-ratio: 480 / 742; max-width: none; object-fit: fill; translate: -50% -50%;
+  filter: grayscale(1) brightness(.8); transition: filter 420ms ease;
+}
+.why-ending-accordion button.active img { filter: none; }
+.why-ending-accordion button.active::after { content: ""; position: absolute; inset: 40% 0 0; background: linear-gradient(transparent, #060a0bea); }
+.why-ending-details { position: absolute; z-index: 1; inset: auto 36px 54px; display: grid; gap: 12px; }
+.why-ending-details strong { font: 42px/1.1 var(--hedvig); white-space: nowrap; }
+.why-ending-details em, .why-ending-details > span { font-size: 21px; font-style: normal; }
+.why-portfolio-cta { padding: 160px 120px; min-height: 466px; align-items: flex-end; background: #fff; color: #1f2d33; border: none; }
+@media (prefers-reduced-motion: reduce) { .why-ending-accordion button { transition: none; } }
+
+.why-research { padding: 160px 120px; color: #1f2d33; }
+.why-research-intro > p { margin-top: 36px; width: 1168px; font-size: 24px; line-height: 1.7; letter-spacing: -1.44px; }
+.why-research-philosophy { background: #f1f3f4; min-height: 1289px; }
+.why-philosophy-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 100px; margin-top: 88px; }
+.why-philosophy-grid h3 { color: #5d7476; font: 36px/1.4 var(--helvetica); padding-bottom: 20px; border-bottom: 1px solid #c9d0d2; }
+.why-philosophy-grid figure { display: flex; align-items: center; gap: 36px; margin: 48px 0 0; }
+.why-philosophy-grid img { width: 160px; height: 160px; border-radius: 50%; object-fit: cover; }
+.why-philosophy-grid figcaption { width: 362px; font-size: 24px; line-height: 1.7; }
+.why-philosophy-grid figcaption p { color: #5d7476; margin-top: 8px; }
+.why-research-survey { min-height: 1899.56px; color: #f1f3f4; background: radial-gradient(ellipse 66% 38% at center bottom, #416e74, transparent), #1f2d33; }
+.why-research-survey .why-prologue-head span, .why-research-survey .why-research-intro > p { color: #a9b9bb; }
+.why-survey-results { display: grid; grid-template-columns: 520px 1fr; align-items: center; gap: 160px; margin-top: 160px; }
+.why-survey-total { padding-left: 48px; border-right: 1px solid #5d7476; }
+.why-survey-total p { font-size: 48px; color: #a9b9bb; }
+.why-survey-total strong { font: 150px/1.1 var(--hedvig); }
+.why-survey-total small { margin-left: 8px; font: 125px/1 var(--gothic); }
+.why-survey-dots { display: grid; grid-template-columns: repeat(17, 38px); gap: 18px; }
+.why-survey-dots i { height: 38px; border-radius: 50%; background: #5d7476; }
+.why-survey-number { display: inline-flex; vertical-align: bottom; font-variant-numeric: tabular-nums; }
+.why-survey-digit { display: block; height: 1.1em; overflow: hidden; }
+.why-survey-digit > span, .why-survey-digit > span > span { display: block; }
+.why-survey-results { --survey-progress: 0; }
+.why-survey-digit > span {
+  transform: translateY(calc(var(--survey-progress) * var(--digit) * -1.1em));
+}
+.why-survey-dots i.in-person {
+  background: color-mix(in srgb, #f1f3f4 calc(clamp(0, var(--survey-progress) * 36 - var(--dot-index), 1) * 100%), #5d7476);
+}
+@media (prefers-reduced-motion: reduce) {
+  .why-survey-results { --survey-progress: 1 !important; }
+}
+.why-survey-legend { display: flex; gap: 80px; margin-top: 44px; color: #a9b9bb; font-size: 22px; }
+.why-humanity { margin-top: 300px; text-align: center; }
+.why-humanity > p { font-size: 32px; color: #a9b9bb; }
+.why-humanity h3 { margin-top: 20px; font-size: 52px; font-weight: 600; }
+.why-humanity-equation { display: flex; justify-content: center; align-items: center; gap: 38px; margin-top: 118px; white-space: nowrap; }
+.why-humanity-equation b { font: 142px/1 var(--helvetica); color: #a9b9bb; }
+.why-humanity-equation strong { flex-shrink: 0; font-size: 152px; line-height: 1.2; }
+.why-humanity-words {
+  --slot-height: 140px;
+  flex: 0 0 460px;
+  height: var(--slot-height);
+  overflow: hidden;
+  border-inline: 12px solid #a9b9bb;
+}
+.why-humanity-reel { animation: why-humanity-roll 10s cubic-bezier(.45, 0, .55, 1) infinite; }
+.why-humanity-reel span { display: grid; place-items: center; height: var(--slot-height); font-size: 100px; line-height: 1; letter-spacing: -5px; }
+@keyframes why-humanity-roll {
+  0%, 10.666% { transform: translateY(0); }
+  16.666%, 27.333% { transform: translateY(calc(-1 * var(--slot-height))); }
+  33.333%, 44% { transform: translateY(calc(-2 * var(--slot-height))); }
+  50%, 60.666% { transform: translateY(calc(-3 * var(--slot-height))); }
+  66.666%, 77.333% { transform: translateY(calc(-4 * var(--slot-height))); }
+  83.333%, 94% { transform: translateY(calc(-5 * var(--slot-height))); }
+  100% { transform: translateY(calc(-6 * var(--slot-height))); }
+}
+@media (prefers-reduced-motion: reduce) { .why-humanity-reel { animation: none; } }
+.why-research-evidence { background: white; padding-block: 200px; min-height: 1617px; }
+.why-research-articles { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; margin-top: 120px; }
+.why-research-articles img { display: block; width: 810px; height: 412px; object-fit: cover; }
+.why-research-articles cite { display: block; margin: 12px 0 48px; font-size: 15px; color: #5d7476; font-style: normal; }
+.why-research-articles h3 { padding-top: 48px; border-top: 1px solid #c9d0d2; font-size: 28px; font-weight: 600; line-height: 1.4; }
+.why-research-articles p { font-size: 24px; line-height: 1.7; margin-top: 16px; }
+.why-research-kronos > img, .why-research-mirror > img { position: absolute; width: 100%; height: 100%; inset: 0; object-fit: cover; }
+.why-research-notes { padding: 200px 120px; min-height: 1191px; background: #1f2d33; color: #f1f3f4; text-align: center; }
+.why-note-panels { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; }
+.why-note-panels article { min-height: 650px; padding: 54px 30px 40px; background: #28373c; display: flex; flex-direction: column; align-items: center; }
+.why-note-panels h3 { font-weight: 600; font-size: 44px; }
+.why-note-panels article > p { margin-top: 16px; font-size: 22px; color: #dde6e6; }
+.why-note-panels cite { margin-top: auto; padding-top: 30px; font-size: 17px; font-style: normal; color: #a9b9bb; }
+.why-ability-groups { display: flex; gap: 48px; margin: 108px 0 50px; color: #dde6e6; }
+.why-ability-groups > div:first-child { color: #849396; }
+.why-ability-groups p { font-size: 24px; padding-bottom: 20px; border-bottom: 1px solid; }
+.why-ability-groups ul { display: flex; gap: 12px; list-style: none; padding: 24px 0 0; }
+.why-ability-groups li { display: grid; place-items: center; width: 94px; height: 94px; border: 1px solid; border-radius: 50%; font-size: 24px; }
+.why-threat-chart { display: flex; align-items: flex-end; height: 210px; margin: 88px 0 50px; }
+.why-threat-chart > div { width: 200px; display: grid; gap: 10px; text-align: left; color: #dde6e6; font-size: 20px; }
+.why-threat-chart i { height: calc(50px + 48px * var(--bar-index)); background: #f1f3f4; opacity: calc(.28 + .36 * var(--bar-index)); }
+.why-research-notes > p { margin-top: 65px; font-size: 50px; line-height: 1.56; letter-spacing: -2px; }
+.why-research-mirror { height: 1087px; }
+.why-research-mirror > img { inset: -50px 0 auto; height: 1137px; }
+.why-mirror-copy { position: absolute; inset: 211px 220px auto; text-align: center; display: grid; justify-items: center; gap: 24px; }
+.why-mirror-copy p { font-size: 36px; line-height: 1.7; }
+.why-mirror-copy h2 { font-size: 72px; font-weight: 600; line-height: 1.4; letter-spacing: -4px; }
+.why-mirror-dots { display: grid; gap: 36px; padding: 56px 0; }
+.why-mirror-dots i { width: 12px; height: 12px; border-radius: 50%; background: #f1f3f4; }
+.why-mirror-dots i:nth-child(2) { opacity: .6; }
+.why-mirror-dots i:nth-child(3) { opacity: .3; }
+.why-portfolio-endings, .why-portfolio-cta { background: #f1f3f4; }
+.why-portfolio-cta > p { font-weight: 500; }
+.why-portfolio-cta .why-btn {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 72px; padding: 16px 25px; border-radius: 0;
+  font: 400 30px/1.2 var(--helvetica); letter-spacing: -1.2px;
+}
+.why-portfolio-cta .why-btn.line { border-color: #5d7476; }
+.why-portfolio-cta .why-btn.fill { padding-left: 17px; }
+.why-portfolio-cta .why-btn img { width: 31px; height: 31px; }
+.why-ending-accordion button:not(.active) .why-ending-details { visibility: hidden; }
+
+.why-cases-row > div::after {
+  content: ""; position: absolute; inset: 46% 0 0;
+  background: linear-gradient(transparent, rgba(0, 0, 0, .5));
+  pointer-events: none;
+}
+.why-cases-row > div > span {
+  position: absolute; left: 32px; bottom: 25px; z-index: 1;
+  color: #f1f3f4; font-size: 28px; line-height: 1.5; letter-spacing: -1px; white-space: nowrap;
+  animation: why-film-caption 7.111s ease-in-out infinite both;
+  animation-delay: inherit;
+}
+@keyframes why-film-caption {
+  0%, 25%, 100% { opacity: 1; }
+  33.333%, 91.666% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .why-cases-row > div > span { animation: none; }
+  .why-cases-row > div:not(:first-child) > span { opacity: 0; }
+}
+
+/* Keep Korean words together and preserve line breaks in Figma research copy. */
+.why:not(.wb) :is(p, h2, h3, dd, figcaption) { word-break: keep-all; }
+.why-philosophy-grid figcaption p, .why-research-articles p { white-space: pre-line; }
 
 /* ───────── 세계관 페이지 (Figma 3707:21). 랜딩(.why)의 무대와 기본값을 그대로 쓰고, 밝은 바탕 위에 구획을 쌓는다. */
 .why.wb { background: #fff; }
