@@ -238,7 +238,11 @@ function Research({ sub }) {
         <b>기존의 인간성에 대한 기준에 의문을 제기</b>했습니다.
       </p>
       <i className="deck-rule deck-rs-rule" />
-      <p className="deck-prev">이번 연구에서는 ‘인간성이란 무엇인가?’라는 질문을 던지고, 기존의 인간성에 대한 기준에 의문을 제기하는 데 집중했다.</p>
+      {/* 위로 올라간 뒤의 윗문단. 앞 문장과 문구·강조를 같게 두어 같은 문장이 작아진 것으로 읽힌다. */}
+      <p className="deck-prev">
+        이번 연구에서는 <b>‘인간성이란 무엇인가?’</b>라는 질문을 던지고,<br />
+        <b>기존의 인간성에 대한 기준에 의문을 제기</b>했습니다.
+      </p>
       <img className="deck-line" src={img('line.svg')} alt="" />
       <span className="deck-tag big deck-next-tag">Next Research</span>
       <p className="deck-big deck-next">

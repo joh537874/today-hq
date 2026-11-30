@@ -1950,7 +1950,8 @@ button.wb-node.on { scale: 1.2; z-index: 1; }
 .deck-rs:not(.next) :is(.deck-next-tag, .deck-next) { opacity: 0; transform: translateY(160px); }
 .deck-rs.next .deck-next-tag { transition-delay: 0.45s; }
 .deck-rs.next .deck-next { transition-delay: 0.55s; }
-.deck-prev { position: absolute; left: 50%; top: 141px; width: 897px; translate: calc(-50% - 0.5px) 0; font-family: var(--gothic); font-weight: 400; font-size: 36px; line-height: 1.65; letter-spacing: -2.16px; text-align: center; color: #1f2d33; word-break: break-word; }
+.deck-prev { position: absolute; left: 50%; top: 141px; width: 897px; translate: calc(-50% - 0.5px) 0; font-family: var(--gothic); font-weight: 400; font-size: 36px; line-height: 1.65; letter-spacing: -2.16px; text-align: center; color: #5d7476; white-space: nowrap; }
+.deck-prev b { color: #1f2d33; }
 .deck-line { position: absolute; left: 960px; top: 361.33px; width: 136.667px; height: 21.333px; max-width: none; translate: -50% -50%; rotate: -90deg; }
 .deck-next-tag { position: absolute; left: 50%; top: 546px; translate: calc(-50% + 0.5px) 0; }
 .deck-next { position: absolute; left: 50%; top: 668px; translate: -50% 0; }
