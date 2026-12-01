@@ -2042,6 +2042,15 @@ button.wb-node.on { scale: 1.2; z-index: 1; }
 .deck-slide.on .deck-dots i.lit { animation: deck-dot 0.36s cubic-bezier(0.3, 0.7, 0.3, 1) backwards, deck-lit 0.5s ease backwards; animation-delay: calc(var(--d, 0) * 1s + 0.3s + var(--j) * 40ms), calc(var(--d, 0) * 1s + 0.75s + var(--j) * 55ms); }
 .deck-stage { transition: translate 0.35s cubic-bezier(0.25, 0.6, 0.2, 1); }
 .deck-stage:hover { translate: 0 -10px; }
+/* 넷째~여섯째 단계 강조: 다 나온 뒤 앞의 세 단계는 물러나고 뒤의 세 단계가 밝아진다 */
+@keyframes deck-stage-lo { to { opacity: 0.38; } }
+@keyframes deck-stage-hi { to { color: #fff; text-shadow: 0 0 26px rgba(221, 236, 238, 0.45); } }
+@keyframes deck-stage-no { to { color: #dde3e6; } }
+@keyframes deck-dot-hi { to { background: #fff; box-shadow: 0 0 20px rgba(221, 240, 242, 0.75); scale: 1.08; } }
+.deck-slide.on .deck-stage.lo { animation: deck-up 0.8s cubic-bezier(0.25, 0.6, 0.2, 1) backwards, deck-stage-lo 0.9s ease forwards; animation-delay: calc(var(--d, 0) * 1s), 2.3s; }
+.deck-slide.on .deck-stage.hi .deck-stage-name { animation: deck-stage-hi 0.9s ease 2.3s forwards; }
+.deck-slide.on .deck-stage.hi small { animation: deck-stage-no 0.9s ease 2.3s forwards; }
+.deck-slide.on .deck-stage.hi .deck-dots i.lit { animation: deck-dot 0.36s cubic-bezier(0.3, 0.7, 0.3, 1) backwards, deck-lit 0.5s ease backwards, deck-dot-hi 0.9s ease forwards; animation-delay: calc(var(--d, 0) * 1s + 0.3s + var(--j) * 40ms), calc(var(--d, 0) * 1s + 0.75s + var(--j) * 55ms), 2.3s; }
 
 /* 회고 장표: 사진 여섯 장이 다라락 지나가고, 마지막 사진이 온전히 나왔다가 연해지면서 제목과 소감 카드가 뜬다 */
 .deck-retro-flash { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; opacity: 0; pointer-events: none; }

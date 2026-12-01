@@ -180,7 +180,7 @@ function Stages() {
       <Glow file="glow-a.svg" box={[200, 666, 1520, 913]} bleed={[28.48, 17.11]} />
       <div className="deck-stages">
         {STAGES.map(([en, ko, lit], i) => (
-          <div className="deck-stage" key={en} style={{ '--d': 0.25 + i * 0.12 }}>
+          <div className={'deck-stage ' + (i >= 3 ? 'hi' : 'lo')} key={en} style={{ '--d': 0.25 + i * 0.12 }}>
             <small>{String(i + 1).padStart(2, '0')}</small>
             <div className="deck-stage-name">
               <strong>{en}</strong>
